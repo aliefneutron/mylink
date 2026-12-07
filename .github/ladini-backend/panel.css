@@ -1,4 +1,12 @@
 .admin-entry { position: fixed; z-index: 2; bottom: 14px; right: 14px; border: 1px solid #79edc55c; padding: 8px 15px; border-radius: 24px; color: var(--green); background: #17243d; font-size: 13px; font-weight: 650; }
+.brand { min-width:0; }
+.brand > span:last-child { min-width:0; }
+.brand small { max-width:300px; white-space:normal; line-height:1.4; }
+.brand-mark { position:relative; flex-shrink:0; }
+.brand-mark img[data-default-brand="true"] { position:absolute; width:200%; height:200%; max-width:none; left:-47%; top:-70%; margin:0; object-fit:fill; }
+.logo-glass[data-default-brand="true"] { position:relative; aspect-ratio:1.35; overflow:hidden; padding:0; background:#f0f0f0; }
+.logo-glass img[data-default-brand="true"] { position:absolute; width:118.519%; max-width:none; height:auto; left:-11.111%; top:-56.25%; padding:0; border-radius:0; }
+@media(max-width:600px) { .brand strong { font-size:20px; } .brand small { max-width:230px; font-size:10px; } }
 .admin-entry:hover { background: #224258; }
 .admin-dialog { width: min(1040px, calc(100% - 28px)); max-height: calc(100dvh - 30px); padding: clamp(18px, 3vw, 32px); background: radial-gradient(ellipse at 100% 0, #24566235, transparent 55%), #111d32; border-color: #8acecf38; border-radius: 22px; }
 .admin-dialog form { margin: 0; }

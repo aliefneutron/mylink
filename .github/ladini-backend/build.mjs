@@ -49,7 +49,7 @@ html = html.replace(/<a\b([^>]*?)href="([^"]+)"([^>]*)>([\s\S]*?)<\/a>/g, (all,b
   const start = sourceHTML.lastIndexOf('<article',offset);
   const insideCard = start >= 0 && sourceHTML.indexOf('</article>',start) > offset;
   const context = insideCard ? plain(sourceHTML.slice(start,offset)).slice(0,700) : '';
-  index.set(id, {id,kind,title:title.slice(0,160),url:href.replace(/&amp;/g,'&'),description:context || 'Tautan bawaan LADINI'});
+  index.set(id, {id,kind,title:title.slice(0,160),url:href.replace(/&amp;/g,'&'),description:context || 'Tautan bawaan TERAS DINKES'});
   return '<a' + before.replace(/ data-link-key="[^"]*"/g,'') + 'href="' + href + '"' +
     after.replace(/ data-link-key="[^"]*"/g,'') + ' data-link-key="' + id + '">' + body + '</a>';
 });
@@ -57,7 +57,7 @@ html = html.replace(/<button\b([^>]*data-video="([^"]+)"[^>]*)>/g,(all,attribute
   const title = attributes.match(/data-title="([^"]+)"/)?.[1] || attributes.match(/aria-label="Putar ([^"]+)"/)?.[1];
   if (!title || !/^[\w-]{11}$/.test(id)) return all;
   const contentId = key('video:'+id);
-  index.set(contentId,{id:contentId,kind:'video',title:plain(title),url:'https://www.youtube.com/watch?v='+id,description:'Video bawaan LADINI'});
+  index.set(contentId,{id:contentId,kind:'video',title:plain(title),url:'https://www.youtube.com/watch?v='+id,description:'Video bawaan TERAS DINKES'});
   return '<button'+attributes.replace(/ data-link-key="[^"]*"/g,'')+' data-link-key="'+contentId+'">';
 });
 const textOccurrences = new Map();
@@ -74,7 +74,7 @@ html = publicHTML.replace(/<(p|h[1-4]|li)\b([^>]*)>([\s\S]*?)<\/\1>/g,(all,tag,a
   const count = textOccurrences.get(signature) || 0;
   textOccurrences.set(signature,count+1);
   const id = existingKey || key('text:'+signature+':'+count);
-  index.set(id,{id,kind:'teks',title:content.slice(0,160),description:'Isi teks bawaan LADINI',body:content,url:''});
+  index.set(id,{id,kind:'teks',title:content.slice(0,160),description:'Isi teks bawaan TERAS DINKES',body:content,url:''});
   return '<'+tag+attributes.replace(/ data-text-key="[^"]*"/g,'')+' data-text-key="'+id+'">'+body+'</'+tag+'>';
 }) + publicTail;
 const contentIndex = '<script type="application/json" id="ladini-content-index">' +
@@ -88,12 +88,12 @@ function insertBefore(marker, markup) {
   html = html.replace(marker, () => markup + '\n' + marker);
 }
 if (!html.includes('function openVideo(') || !html.includes('const directoryPages = new Map(')) {
-  throw new Error('Versi halaman LADINI tidak cocok.');
+  throw new Error('Versi halaman TERAS DINKES tidak cocok.');
 }
 const apiTag = '<meta name="ladini-api" content="' + apiOrigin + '">';
 if (html.includes('id="admin-dialog"')) {
   const existing = /<meta name="ladini-api" content="[^"]*">/;
-  if (!existing.test(html)) throw new Error('Konfigurasi API LADINI tidak ditemukan.');
+  if (!existing.test(html)) throw new Error('Konfigurasi API TERAS DINKES tidak ditemukan.');
   html = html.replace(existing, () => apiTag);
   const css = /<style>\.admin-entry[\s\S]*?<\/style>/;
   const panel = /<button type="button" class="admin-entry"[\s\S]*?<\/template>/;

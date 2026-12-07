@@ -28,6 +28,7 @@
   const appearance = activate('admin-appearance');
   const tabForm = activate('admin-tab-form');
   const originalLogo = [...document.querySelectorAll('.brand-mark img,.logo-glass img')].map(node=>({node,src:node.src}));
+  const originalFavicon = document.querySelector('link[rel="icon"]')?.href || originalLogo[0].src;
   const originalBrandTitle = document.querySelector('.brand strong').textContent;
   const originalBrandSubtitle = document.querySelector('.brand small').textContent;
   const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'dark',accent:'#79edc5',background:'#0d1228',logoId:'',backgroundId:'',tabs:[]};
@@ -206,7 +207,8 @@
     dashboard.hidden = false;
     dialog.classList.remove('admin-login-mode');
     dialog.setAttribute('aria-labelledby', 'admin-title');
-    activate('admin-account').textContent = account.name + ' · ' + (account.role === 'owner' ? 'Pemilik' : 'Editor');
+    const accountName = account.name === 'Pemilik LADINI' ? 'Pemilik TERAS DINKES' : account.name;
+    activate('admin-account').textContent = accountName + ' · ' + (account.role === 'owner' ? 'Pemilik' : 'Editor');
     activate('admin-accounts-tab').hidden = account.role !== 'owner';
     activate('admin-appearance-tab').hidden = account.role !== 'owner';
     siteSettings = {value:{...defaultSettings,...(settings?.value||{})},version:settings?.version||0};
@@ -222,7 +224,7 @@
 
     activate('admin-accounts').replaceChildren(...accounts.map((account) => {
       const disabled = account.disabled ? 'Dicabut' : account.role === 'owner' ? 'Pemilik' : 'Editor aktif';
-      if (account.role !== 'editor' || account.disabled) return row(account.name, disabled);
+      if (account.role !== 'editor' || account.disabled) return row(account.name === 'Pemilik LADINI' ? 'Pemilik TERAS DINKES' : account.name, disabled);
       return row(account.name, disabled, action('Cabut akses', async () => {
         if (!window.confirm('Cabut akses untuk “' + account.name + '”?')) return;
         await request('admin/accounts/' + account.id, { method: 'DELETE', auth: true });
@@ -323,7 +325,7 @@
       upload.reset();
       clearPreview();
       await Promise.all([refreshDashboard(), refreshGallery()]);
-      notice('Gambar sudah tampil di galeri LADINI.');
+      notice('Gambar sudah tampil di galeri TERAS DINKES.');
     });
   });
   activate('admin-change-code').addEventListener('submit', (event) => {
@@ -389,7 +391,7 @@
       });
       clearEdit();
       await Promise.all([refreshDashboard(), refreshContent()]);
-      notice('Tautan tersimpan dan sudah tampil di LADINI.');
+      notice('Tautan tersimpan dan sudah tampil di TERAS DINKES.');
     });
   });
   accountForm.addEventListener('submit', (event) => {
@@ -486,6 +488,8 @@
     document.querySelector('.footer strong').textContent=config.title;
     for(const logo of originalLogo) {
       logo.node.src=config.logoId?root+'/api/images/'+config.logoId:logo.src;
+      logo.node.dataset.defaultBrand=String(!config.logoId);
+      if(logo.node.closest('.logo-glass'))logo.node.closest('.logo-glass').dataset.defaultBrand=String(!config.logoId);
       if(logo.node.closest('.brand-mark')) {
         logo.node.style.width=config.logoId?'100%':'';
         logo.node.style.marginLeft=config.logoId?'0':'';
@@ -494,7 +498,7 @@
     }
     let favicon=document.querySelector('link[rel="icon"]');
     if(!favicon){favicon=element('link');favicon.rel='icon';document.head.append(favicon);}
-    favicon.href=config.logoId?root+'/api/images/'+config.logoId:originalLogo[0].src;
+    favicon.href=config.logoId?root+'/api/images/'+config.logoId:originalFavicon;
     for(const page of customPages.splice(0)) {
       directoryPages.delete(page.dataset.directoryPage);
       const index=visiblePages.indexOf(page);
@@ -546,7 +550,7 @@
     for(const field of ['logoId']){
       const select=appearance.elements[field];
       function option(label,value) { const node=element('option',label);node.value=value;return node; }
-      select.replaceChildren(option(field==='logoId'?'Logo bawaan LADINI':'Tanpa gambar background',''));
+      select.replaceChildren(option(field==='logoId'?'Logo bawaan TERAS DINKES':'Tanpa gambar background',''));
       for(const image of images)select.add(option(image.caption,image.id));
       if(config[field]&&!images.some(image=>image.id===config[field]))select.add(option('Gambar yang sebelumnya dipilih',config[field]));
     }
