@@ -14,6 +14,7 @@ if (endpoint) {
 
 const asset = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 let html = readFileSync(input, 'utf8');
+html = html.replace('<html lang="id">','<html lang="id" data-theme="dark">');
 const sapaStart=html.indexOf('<div data-directory-page="layanan/penjadwalan-kegiatan"');
 if(sapaStart<0)throw new Error('Halaman penjadwalan tidak ditemukan.');
 const sapaEnd=html.indexOf('<div data-directory-page=',sapaStart+10);
@@ -101,11 +102,11 @@ if (html.includes('id="admin-dialog"')) {
   if (![css, panel, script].every((pattern) => pattern.test(html))) {
     throw new Error('Struktur integrasi admin tidak cocok.');
   }
-  html = html.replace(css, () => '<style>' + asset('panel.css') + '</style>')
+  html = html.replace(css, () => '<style>' + asset('panel.css') + '\n' + asset('theme.css') + '</style>')
     .replace(panel, () => panelHTML.trim())
     .replace(script, () => contentIndex + '\n<script>' + panelJS + '</script>');
 } else {
-  insertBefore('</head>', apiTag + '\n<style>' + asset('panel.css') + '</style>');
+  insertBefore('</head>', apiTag + '\n<style>' + asset('panel.css') + '\n' + asset('theme.css') + '</style>');
   insertBefore('<section aria-labelledby="video-title"', '<section id="managed-extras" class="glass content-card block" aria-labelledby="managed-title" hidden><h2 id="managed-title">Pengumuman dan tautan tambahan</h2><ul class="managed-items"></ul></section>');
   insertBefore('</body>', panelHTML + '\n' + contentIndex + '\n<script>' + panelJS + '</script>');
 }

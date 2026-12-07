@@ -31,7 +31,7 @@
   const originalFavicon = document.querySelector('link[rel="icon"]')?.href || originalLogo[0].src;
   const originalBrandTitle = document.querySelector('.brand strong').textContent;
   const originalBrandSubtitle = document.querySelector('.brand small').textContent;
-  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'dark',accent:'#79edc5',background:'#0d1228',logoId:'',backgroundId:'',tabs:[]};
+  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'dark',accent:'#5bc8ff',background:'#0b1e2e',logoId:'',backgroundId:'',tabs:[]};
   const deviceTheme = matchMedia('(prefers-color-scheme: light)');
   const customPages = [];
   const customNav = element('nav','','custom-tabs shell');
@@ -480,8 +480,8 @@
     const config = {...defaultSettings,...siteSettings.value};
     const light = config.theme==='auto' ? deviceTheme.matches : config.theme==='light';
     document.documentElement.dataset.theme=light?'light':'dark';
-    document.documentElement.style.setProperty('--green',light&&config.accent===defaultSettings.accent?'#086246':config.accent);
-    document.documentElement.style.setProperty('--site-background',light&&config.background===defaultSettings.background?'#f2f7f4':config.background);
+    document.documentElement.style.setProperty('--green',light&&config.accent===defaultSettings.accent?'#006b9e':config.accent);
+    document.documentElement.style.setProperty('--site-background',light&&config.background===defaultSettings.background?'#f2f7fb':config.background);
     document.body.style.backgroundImage='';
     document.querySelector('.brand strong').textContent=config.title;
     document.querySelector('.brand small').textContent=config.subtitle;
