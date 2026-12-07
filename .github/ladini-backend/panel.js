@@ -31,14 +31,14 @@
   const originalFavicon = document.querySelector('link[rel="icon"]')?.href || originalLogo[0].src;
   const originalBrandTitle = document.querySelector('.brand strong').textContent;
   const originalBrandSubtitle = document.querySelector('.brand small').textContent;
-  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'dark',accent:'#5bc8ff',background:'#0b1e2e',logoId:'',backgroundId:'',tabs:[]};
+  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'light',accent:'#5bc8ff',background:'#0b1e2e',logoId:'',backgroundId:'',tabs:[]};
   const deviceTheme = matchMedia('(prefers-color-scheme: light)');
   const customPages = [];
   const customNav = element('nav','','custom-tabs shell');
   customNav.setAttribute('aria-label','Tab tambahan');
   document.querySelector('.header').append(customNav);
   const headerObserver = new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--header-height',document.querySelector('.header').getBoundingClientRect().height+'px');
+    document.documentElement.style.setProperty('--header-height',(document.querySelector('.dashboard-topbar')||document.querySelector('.header')).getBoundingClientRect().height+'px');
   });
   headerObserver.observe(document.querySelector('.header'));
   let previewImageURL;
