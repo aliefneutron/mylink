@@ -5,11 +5,11 @@ html:root[data-theme] dialog.welcome-screen{position:fixed;inset:0;width:100%;ma
 .welcome-screen::backdrop{background:#153953}
 body.welcome-open{overflow:hidden}
 .welcome-scene,.welcome-shade{position:fixed;inset:0;z-index:-2;pointer-events:none}
-.welcome-scene{background:#153953 url('assets/dinkes-cinematic-front.jpg') center 58%/cover no-repeat;animation:welcome-pan 32s ease-in-out infinite alternate;transform:scale(1.04)}
+.welcome-scene{background:#153953 url('assets/dinkes-cinematic-front.jpg') center 58%/cover no-repeat;animation:welcome-pan 14s linear infinite alternate;transform:scale(1.12) translate(-2.4%,.8%);will-change:transform;backface-visibility:hidden}
 .welcome-side .welcome-scene{background-image:url('assets/dinkes-cinematic-side.jpg')}
 .welcome-shade{z-index:-1;background:linear-gradient(90deg,rgba(3,25,47,.83),rgba(4,31,47,.49) 56%,rgba(3,25,47,.28)),linear-gradient(0deg,rgba(3,25,47,.38),transparent 50%)}
 .welcome-paused .welcome-scene,.welcome-screen:not([open]) .welcome-scene{animation-play-state:paused}
-@keyframes welcome-pan{from{transform:scale(1.04) translateX(-.7%)}to{transform:scale(1.12) translateX(.7%)}}
+@keyframes welcome-pan{from{transform:scale(1.12) translate(-2.4%,.8%)}to{transform:scale(1.26) translate(2.4%,-.8%)}}
 .welcome-frame{width:min(1260px,100%);flex-shrink:0;display:grid;grid-template-columns:62px minmax(0,1fr);border:1px solid #ffffff40;border-radius:28px;background:linear-gradient(125deg,#1235477a,#ffffff0a);box-shadow:0 28px 100px #001a3980;overflow:hidden;backdrop-filter:blur(2px)}
 .welcome-rail{background:#ffffff12;border-right:1px solid #ffffff26;display:flex;align-items:center;flex-direction:column;padding:28px 12px;gap:30px}
 .welcome-rail>span{font-weight:800;letter-spacing:-2px;font-size:22px}.welcome-rail i{width:22px;height:2px;background:#9fe2ff}.welcome-rail svg{width:22px}.welcome-rail small{writing-mode:vertical-rl;letter-spacing:5px;margin-top:auto;font-size:10px}
