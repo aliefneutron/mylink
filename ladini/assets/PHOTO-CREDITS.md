@@ -1,5 +1,14 @@
 # Terrace background photograph
 
+## Current reception background
+
+- File: `reception-teras-dinkes.jpg`
+- Adapted from the user's supplied `download (4).jpg` using the built-in image_gen tool.
+- The user requested removal of the person, replacement of TS branding with the supplied TERAS DINKES logo, and adaptation for the application.
+- This is a photorealistic edited reception visualization.
+
+## Previous decorative stock photograph
+
 - File: `porch-garden-pexels.jpg`
 - Photographer: Magda Ehlers
 - Source: https://www.pexels.com/photo/charming-garden-entrance-of-modern-building-34515223/
