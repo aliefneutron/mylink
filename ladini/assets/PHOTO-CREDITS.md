@@ -2,6 +2,12 @@
 
 ## Current reception background
 
+- Current full-bleed assets: `reception-closeup.jpg` and `reception-closeup-mobile.jpg`.
+- Built-in image_gen edits of the previous reception visualization: closer framing, solid side walls replacing the doorway, preserved TERAS DINKES logo, and clear wall space for real HTML menu lettering.
+- Menu lettering is rendered by the website and remains keyboard accessible and clickable; it is not baked into the images.
+
+### Previous reception visualization
+
 - File: `reception-teras-dinkes.jpg`
 - Adapted from the user's supplied `download (4).jpg` using the built-in image_gen tool.
 - The user requested removal of the person, replacement of TS branding with the supplied TERAS DINKES logo, and adaptation for the application.
