@@ -14,7 +14,20 @@
       </div>
       <svg class="welcome-hills" aria-hidden="true" viewBox="0 0 1440 180" preserveAspectRatio="none"><path fill="#236762" fill-opacity=".7" d="M0 60Q240 170 480 100T960 90T1440 45V180H0Z"/><path fill="#103f3e" d="M0 110Q250 30 550 140T1100 110T1440 100V180H0Z"/><path fill="#082f31" d="M0 145Q240 100 520 160T1050 150T1440 145V180H0Z"/></svg>
     </div>
-    <section class="welcome-explore" aria-labelledby="welcome-about-title"><div class="welcome-about"><span class="welcome-eyebrow">KENALI TERAS DINKES</span><h2 id="welcome-about-title">Satu ruang digital.<br><em>Banyak kemudahan.</em></h2><p>Menghubungkan kebutuhan regulasi, administrasi, dan kepegawaian agar layanan semakin mudah dijangkau.</p></div><div class="welcome-features"><a href="#informasi/lege-lex-dan-jure"><span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v17M5 20h14M4 7h16M6 7l-4 7h8L6 7Zm12 0-4 7h8l-4-7Z"/></svg></span><span class="welcome-feature-number">01 / REGULASI</span><h3>Referensi yang terhubung</h3><p>Temukan peraturan dan informasi hukum yang mendukung pekerjaan Anda.</p><span class="welcome-feature-link">Jelajahi informasi <b aria-hidden="true">↗</b></span></a><a href="#layanan"><span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-12 4h3m2 0h3m-8 3h3"/></svg></span><span class="welcome-feature-number">02 / ADMINISTRASI</span><h3>Layanan dalam jangkauan</h3><p>Akses kebutuhan administrasi dan penjadwalan kegiatan melalui satu portal.</p><span class="welcome-feature-link">Lihat layanan <b aria-hidden="true">↗</b></span></a><a href="#layanan/hukum-kepegawaian-dan-umum"><span class="welcome-feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2M19 4a4 4 0 0 1 0 8M22 21v-2a7 7 0 0 0-2-5"/></svg></span><span class="welcome-feature-number">03 / SUMBER DAYA MANUSIA</span><h3>Mendukung setiap langkah</h3><p>Informasi umum dan kepegawaian untuk menunjang kebutuhan aparatur.</p><span class="welcome-feature-link">Buka kepegawaian <b aria-hidden="true">↗</b></span></a></div><footer class="welcome-bottom"><span>Dinas Kesehatan Kabupaten Sumenep</span><a href="#beranda">Masuk ke dashboard <span aria-hidden="true">↗</span></a></footer></section>`;
+    <section class="welcome-explore porch-journey" aria-labelledby="welcome-about-title">
+      <div class="porch-stage">
+        <header class="porch-greeting"><span>TERAS PENYAMBUTAN</span><h2 id="welcome-about-title">Selamat datang di kantor kami.</h2><p>Silakan pilih layanan atau informasi pada papan di dinding teras.</p></header>
+        <div class="porch-camera"><div class="porch-room">
+          <div class="porch-ceiling" aria-hidden="true"><i></i><i></i><i></i></div><div class="porch-wall-left" aria-hidden="true"></div><div class="porch-wall-right" aria-hidden="true"></div><div class="porch-floor" aria-hidden="true"></div><div class="porch-column porch-column-left" aria-hidden="true"></div><div class="porch-column porch-column-right" aria-hidden="true"></div>
+          <div class="porch-brand"><img src="assets/teras-dinkes-icon.svg" alt="" width="40" height="40"><div><strong>TERAS DINKES</strong><span>Dinas Kesehatan Kabupaten Sumenep</span></div></div>
+          <nav class="porch-board porch-services" aria-labelledby="porch-services-title"><div class="porch-board-top"><span aria-hidden="true">01</span><h3 id="porch-services-title">Layanan</h3></div><p>Kami siap membantu Anda.</p><a href="#layanan/hukum-kepegawaian-dan-umum"><span>Umum &amp; Kepegawaian</span><b aria-hidden="true">↗</b></a><a href="#layanan/penjadwalan-kegiatan"><span>Penjadwalan Kegiatan</span><b aria-hidden="true">↗</b></a><a href="#layanan/penomoran-arsip"><span>Penomoran Arsip</span><b aria-hidden="true">↗</b></a><a href="#layanan" class="porch-board-all"><span>Semua layanan</span><b aria-hidden="true">→</b></a></nav>
+          <div class="porch-entrance" aria-hidden="true"><div class="porch-interior"><div class="porch-reception">SELAMAT DATANG</div></div><div class="porch-door porch-door-left"></div><div class="porch-door porch-door-right"></div><div class="porch-transom"></div></div>
+          <nav class="porch-board porch-information" aria-labelledby="porch-information-title"><div class="porch-board-top"><span aria-hidden="true">02</span><h3 id="porch-information-title">Informasi</h3></div><p>Temukan referensi yang Anda perlukan.</p><a href="#informasi/lege-lex-dan-jure"><span>Regulasi &amp; Dasar Hukum</span><b aria-hidden="true">↗</b></a><a href="#informasi/sosialisasi"><span>Sosialisasi</span><b aria-hidden="true">↗</b></a><a href="#informasi/pksksb"><span>PKS / KSB</span><b aria-hidden="true">↗</b></a><a href="#informasi" class="porch-board-all"><span>Semua informasi</span><b aria-hidden="true">→</b></a></nav>
+          <div class="porch-plant porch-plant-left" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><div class="porch-plant porch-plant-right" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><div class="porch-mat" aria-hidden="true">SILAKAN MASUK</div>
+        </div></div>
+        <footer class="porch-help"><button type="button" class="porch-back">↑ Kembali ke halaman depan</button><span>Selamat datang · Silakan pilih menu</span><a href="#beranda">Buka dashboard <span aria-hidden="true">↗</span></a></footer>
+      </div>
+    </section>`;
   document.body.append(welcome);
   const replayWelcome=element('button','Layar sambutan','welcome-replay');
   replayWelcome.type='button';topbar.insertBefore(replayWelcome,searchTrigger);
@@ -45,18 +58,29 @@
   let welcomeScrollFrame;
   function updateWelcomeParallax(){
     welcomeScrollFrame=undefined;
-    if(welcomeMotion.matches||welcome.classList.contains('welcome-paused'))return;
-    const offset=Math.min(welcome.scrollTop,900);
-    welcome.style.setProperty('--welcome-depth',offset*.16+'px');
-    welcome.style.setProperty('--welcome-foreground',offset*.05+'px');
+    const journey=welcome.querySelector('.porch-journey');
+    const progress=Math.max(0,Math.min(1,(welcome.scrollTop-journey.offsetTop)/Math.max(1,journey.offsetHeight-welcome.clientHeight)));
+    const reduced=welcomeMotion.matches||welcome.classList.contains('welcome-paused');
+    welcome.style.setProperty('--porch-scale',reduced?'1':String(.88+progress*.12));
+    welcome.style.setProperty('--porch-tilt',reduced?'0deg':(1-progress)*2+'deg');
+    welcome.classList.toggle('porch-arrived',reduced||progress>.6);
+    if(!reduced){
+      const offset=Math.min(welcome.scrollTop,900);
+      welcome.style.setProperty('--welcome-depth',offset*.16+'px');
+      welcome.style.setProperty('--welcome-foreground',offset*.05+'px');
+    }
   }
   welcome.addEventListener('scroll',()=>{
     if(!welcomeScrollFrame)welcomeScrollFrame=requestAnimationFrame(updateWelcomeParallax);
   },{passive:true});
-  welcome.querySelector('.welcome-scroll').addEventListener('click',()=>welcome.scrollTo({top:welcome.querySelector('.welcome-explore').offsetTop,behavior:welcomeMotion.matches?'instant':'smooth'}));
+  welcome.querySelector('.welcome-scroll').textContent='Gulir menuju teras ↓';
+  welcome.querySelector('.welcome-scroll').addEventListener('click',()=>{const journey=welcome.querySelector('.porch-journey');const entry=matchMedia('(max-width: 800px)').matches?journey.offsetTop:journey.offsetTop+journey.offsetHeight-welcome.clientHeight;welcome.scrollTo({top:entry,behavior:welcomeMotion.matches?'instant':'smooth'});});
+  welcome.querySelector('.porch-back').addEventListener('click',()=>welcome.scrollTo({top:0,behavior:welcomeMotion.matches?'instant':'smooth'}));
   function updateWelcomeBrand(){
     welcome.querySelector('.welcome-brand strong').textContent=document.querySelector('.brand strong').textContent;
     welcome.querySelector('.welcome-brand img').src=document.querySelector('.brand-mark img').src;
+    welcome.querySelector('.porch-brand strong').textContent=document.querySelector('.brand strong').textContent;
+    welcome.querySelector('.porch-brand img').src=document.querySelector('.brand-mark img').src;
     welcome.querySelector('.welcome-subtitle').textContent=document.querySelector('.brand small').textContent;
   }
   new MutationObserver(updateWelcomeBrand).observe(document.querySelector('.brand'),{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
@@ -72,6 +96,7 @@
     welcomeOpener=document.activeElement;setSidebar(false);
     updateWelcomeTime();welcome.showModal();
     welcome.scrollTop=0;welcome.style.setProperty('--welcome-depth','0px');welcome.style.setProperty('--welcome-foreground','0px');
+    updateWelcomeParallax();
     document.body.classList.add('welcome-open');
     welcome.querySelector('.welcome-enter').focus();
     welcomeTimer=setInterval(updateWelcomeTime,30000);
