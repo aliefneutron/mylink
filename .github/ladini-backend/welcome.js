@@ -10,22 +10,18 @@
           <section class="welcome-intro"><span class="welcome-eyebrow"><i aria-hidden="true"></i> TERHUBUNG UNTUK MELAYANI</span><h1 id="welcome-title">Mulai langkah<br>lebih mudah<br><em>bersama kami.</em></h1><p class="welcome-subtitle">Tata Kelola Regulasi, Administrasi, dan SDM</p><p class="welcome-description">Satu pintu untuk layanan, informasi, dan kebutuhan administrasi Dinas Kesehatan Kabupaten Sumenep.</p><button type="button" class="welcome-enter">Jelajahi dashboard <span aria-hidden="true">↗</span></button><div class="welcome-location"><span aria-hidden="true">◉</span> Kabupaten Sumenep, Jawa Timur</div></section>
           <aside class="welcome-cards" aria-label="Waktu lokal"><div class="welcome-time-card"><span>Waktu lokal Anda</span><time class="welcome-clock"></time><p class="welcome-date"></p></div></aside>
         </div>
-        <footer class="welcome-footer"><button type="button" class="welcome-scroll">Gulir untuk mengenal <span aria-hidden="true">↓</span></button><div><span class="welcome-photo-label">Ilustrasi Dinkes · Tampak depan</span><div class="welcome-photos" role="group" aria-label="Pilih foto latar"><button type="button" aria-label="Foto tampak depan" aria-pressed="true"><img src="assets/dinkes-illustrated-front.jpg" alt="" width="64" height="40"></button><button type="button" aria-label="Foto tampak samping" aria-pressed="false"><img src="assets/dinkes-illustrated-side.jpg" alt="" width="64" height="40"></button></div></div></footer>
+        <footer class="welcome-footer"><button type="button" class="welcome-scroll">Gulir untuk mengenal <span aria-hidden="true">↓</span></button><div><span class="welcome-photo-label">Kantor Dinkes · Tampak depan</span><div class="welcome-photos" role="group" aria-label="Pilih foto latar"><button type="button" aria-label="Foto tampak depan" aria-pressed="true"><img src="assets/dinkes-cinematic-front.jpg" alt="" width="64" height="40"></button><button type="button" aria-label="Foto tampak samping" aria-pressed="false"><img src="assets/dinkes-cinematic-side.jpg" alt="" width="64" height="40"></button></div></div></footer>
       </div>
-      <svg class="welcome-hills" aria-hidden="true" viewBox="0 0 1440 180" preserveAspectRatio="none"><path fill="#236762" fill-opacity=".7" d="M0 60Q240 170 480 100T960 90T1440 45V180H0Z"/><path fill="#103f3e" d="M0 110Q250 30 550 140T1100 110T1440 100V180H0Z"/><path fill="#082f31" d="M0 145Q240 100 520 160T1050 150T1440 145V180H0Z"/></svg>
     </div>
     <section class="welcome-explore porch-journey" aria-labelledby="welcome-about-title">
       <div class="porch-stage">
         <header class="porch-greeting"><span>TERAS PENYAMBUTAN</span><h2 id="welcome-about-title">Selamat datang di kantor kami.</h2><p>Silakan pilih layanan atau informasi pada papan di dinding teras.</p></header>
         <div class="porch-camera"><div class="porch-room">
-          <div class="porch-ceiling" aria-hidden="true"><i></i><i></i><i></i></div><div class="porch-wall-left" aria-hidden="true"></div><div class="porch-wall-right" aria-hidden="true"></div><div class="porch-floor" aria-hidden="true"></div><div class="porch-column porch-column-left" aria-hidden="true"></div><div class="porch-column porch-column-right" aria-hidden="true"></div>
           <div class="porch-brand"><img src="assets/teras-dinkes-icon.svg" alt="" width="40" height="40"><div><strong>TERAS DINKES</strong><span>Dinas Kesehatan Kabupaten Sumenep</span></div></div>
           <nav class="porch-board porch-services" aria-labelledby="porch-services-title"><div class="porch-board-top"><span aria-hidden="true">01</span><h3 id="porch-services-title">Layanan</h3></div><p>Kami siap membantu Anda.</p><a href="#layanan/hukum-kepegawaian-dan-umum"><span>Umum &amp; Kepegawaian</span><b aria-hidden="true">↗</b></a><a href="#layanan/penjadwalan-kegiatan"><span>Penjadwalan Kegiatan</span><b aria-hidden="true">↗</b></a><a href="#layanan/penomoran-arsip"><span>Penomoran Arsip</span><b aria-hidden="true">↗</b></a><a href="#layanan" class="porch-board-all"><span>Semua layanan</span><b aria-hidden="true">→</b></a></nav>
-          <div class="porch-entrance" aria-hidden="true"><div class="porch-interior"><div class="porch-reception">SELAMAT DATANG</div></div><div class="porch-door porch-door-left"></div><div class="porch-door porch-door-right"></div><div class="porch-transom"></div></div>
           <nav class="porch-board porch-information" aria-labelledby="porch-information-title"><div class="porch-board-top"><span aria-hidden="true">02</span><h3 id="porch-information-title">Informasi</h3></div><p>Temukan referensi yang Anda perlukan.</p><a href="#informasi/lege-lex-dan-jure"><span>Regulasi &amp; Dasar Hukum</span><b aria-hidden="true">↗</b></a><a href="#informasi/sosialisasi"><span>Sosialisasi</span><b aria-hidden="true">↗</b></a><a href="#informasi/pksksb"><span>PKS / KSB</span><b aria-hidden="true">↗</b></a><a href="#informasi" class="porch-board-all"><span>Semua informasi</span><b aria-hidden="true">→</b></a></nav>
-          <div class="porch-plant porch-plant-left" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><div class="porch-plant porch-plant-right" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div><div class="porch-mat" aria-hidden="true">SILAKAN MASUK</div>
         </div></div>
-        <footer class="porch-help"><button type="button" class="porch-back">↑ Kembali ke halaman depan</button><span>Selamat datang · Silakan pilih menu</span><a href="#beranda">Buka dashboard <span aria-hidden="true">↗</span></a></footer>
+        <footer class="porch-help"><button type="button" class="porch-back">↑ Kembali ke halaman depan</button><a class="porch-photo-credit" href="https://www.pexels.com/photo/charming-garden-entrance-of-modern-building-34515223/" target="_blank" rel="noopener noreferrer">Foto suasana teras · Magda Ehlers / Pexels</a><a href="#beranda">Buka dashboard <span aria-hidden="true">↗</span></a></footer>
       </div>
     </section>`;
   document.body.append(welcome);
@@ -109,14 +105,14 @@
     else{topbarTitle.tabIndex=-1;topbarTitle.focus();}
   });
   welcome.querySelector('.welcome-enter').addEventListener('click',()=>{location.hash='#beranda';welcome.close();});
-  welcome.querySelectorAll('a[href]').forEach(link=>link.addEventListener('click',()=>welcome.close()));
+  welcome.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>welcome.close()));
   window.addEventListener('hashchange',()=>{if(welcome.open)welcome.close();});
   const photoButtons=[...welcome.querySelectorAll('.welcome-photos button')];
   function selectWelcomePhoto(index){
     welcomePhotoIndex=index;
     welcome.classList.toggle('welcome-side',index===1);
     photoButtons.forEach((node,i)=>node.setAttribute('aria-pressed',String(i===index)));
-    welcome.querySelector('.welcome-photo-label').textContent='Ilustrasi Dinkes · Tampak '+(index?'samping':'depan');
+    welcome.querySelector('.welcome-photo-label').textContent='Kantor Dinkes · Tampak '+(index?'samping':'depan');
   }
   photoButtons.forEach((button,index)=>button.addEventListener('click',()=>{
     selectWelcomePhoto(index);scheduleWelcomePhoto();
