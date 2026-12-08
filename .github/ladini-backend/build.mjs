@@ -25,7 +25,7 @@ sapaPage=sapaPage.replace(/<details\b[^>]*>[\s\S]*?<\/details>/g,card=>card.incl
 sapaPage=sapaPage.replace('<div class="directory-content">',asset('sapa-public.html')+'\n<div class="directory-content">');
 html=html.slice(0,sapaStart)+sapaPage+html.slice(sapaEnd);
 const panelHTML=asset('panel.html').replace('<!-- SAPA ADMIN -->',()=>asset('sapa-admin.html'));
-const panelJS=asset('panel.js').replace(/\}\)\(\);\s*$/,()=>asset('sapa-panel.js')+'\n'+asset('dashboard.js')+'\n})();');
+const panelJS=asset('panel.js').replace(/\}\)\(\);\s*$/,()=>asset('sapa-panel.js')+'\n'+asset('dashboard.js')+'\n'+asset('welcome.js')+'\n})();');
 // The existing carousel now displays uploads from the gallery API.
 html = html.replace(/<div class="gallery">[\s\S]*?<\/div>/, '<div class="gallery"><p class="gallery-empty">Memuat galeri…</p></div>');
 html = html.replace(/(<span id="gallery-status"[^>]*>)[\s\S]*?(<\/span>)/, '$1–$2');
@@ -103,11 +103,11 @@ if (html.includes('id="admin-dialog"')) {
   if (![css, panel, script].every((pattern) => pattern.test(html))) {
     throw new Error('Struktur integrasi admin tidak cocok.');
   }
-  html = html.replace(css, () => '<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '</style>')
+  html = html.replace(css, () => '<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '\n' + asset('welcome.css') + '</style>')
     .replace(panel, () => panelHTML.trim())
     .replace(script, () => contentIndex + '\n<script>' + panelJS + '</script>');
 } else {
-  insertBefore('</head>', apiTag + '\n<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '</style>');
+  insertBefore('</head>', apiTag + '\n<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '\n' + asset('welcome.css') + '</style>');
   insertBefore('<section aria-labelledby="video-title"', '<section id="managed-extras" class="glass content-card block" aria-labelledby="managed-title" hidden><h2 id="managed-title">Pengumuman dan tautan tambahan</h2><ul class="managed-items"></ul></section>');
   insertBefore('</body>', panelHTML + '\n' + contentIndex + '\n<script>' + panelJS + '</script>');
 }
