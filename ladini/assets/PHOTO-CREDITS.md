@@ -2,6 +2,8 @@
 
 ## Current reception background
 
+- `oak-wall-board.png` and `oak-desk-sign.png` are transparent accessories generated with built-in image_gen, using the current reception as a material reference. They use matching pale oak wood grain. Titles, menu links and desk-button labels are rendered as accessible HTML.
+
 - Current full-bleed assets: `reception-closeup.jpg` and `reception-closeup-mobile.jpg`.
 - Built-in image_gen edits of the previous reception visualization: closer framing, solid side walls replacing the doorway, preserved TERAS DINKES logo, and clear wall space for real HTML menu lettering.
 - Menu lettering is rendered by the website and remains keyboard accessible and clickable; it is not baked into the images.
