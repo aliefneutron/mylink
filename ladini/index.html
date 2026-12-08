@@ -765,7 +765,10 @@ html:root[data-theme] dialog.welcome-screen{position:fixed;inset:0;width:100%;ma
 body.welcome-open{overflow:hidden}
 .welcome-scene,.welcome-shade{position:fixed;inset:0;z-index:-2;pointer-events:none}
 .welcome-scene{background:#153953 url('assets/dinkes-cinematic-front.jpg') center 58%/cover no-repeat;animation:welcome-pan 14s linear infinite alternate;transform:scale(1.12) translate(-2.4%,.8%);will-change:transform;backface-visibility:hidden}
-.welcome-side .welcome-scene{background-image:url('assets/dinkes-cinematic-side.jpg')}
+.welcome-scene{opacity:1;transition:opacity 1.4s ease}
+.welcome-scene--side{background-image:url('assets/dinkes-cinematic-side.jpg');opacity:0}
+.welcome-side .welcome-scene:not(.welcome-scene--side){opacity:0}
+.welcome-side .welcome-scene--side{opacity:1}
 .welcome-shade{z-index:-1;background:linear-gradient(90deg,rgba(3,25,47,.83),rgba(4,31,47,.49) 56%,rgba(3,25,47,.28)),linear-gradient(0deg,rgba(3,25,47,.38),transparent 50%)}
 .welcome-paused .welcome-scene,.welcome-screen:not([open]) .welcome-scene{animation-play-state:paused}
 @keyframes welcome-pan{from{transform:scale(1.12) translate(-2.4%,.8%)}to{transform:scale(1.26) translate(2.4%,-.8%)}}
@@ -795,7 +798,7 @@ html:root[data-theme] .welcome-replay{margin-left:auto;background:transparent;bo
 @media(min-width:801px) and (max-height:800px){html:root[data-theme] dialog.welcome-screen{padding:24px}.welcome-content{padding:24px 32px}.welcome-grid{padding:28px 0}.welcome-footer{padding-top:16px}.welcome-location{margin-top:18px}}
 @media(max-width:800px){.welcome-frame{grid-template-columns:minmax(0,1fr)}.welcome-rail{display:none}.welcome-grid{grid-template-columns:minmax(0,1fr);padding:34px 0 26px;gap:30px}.welcome-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.welcome-time-card{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;align-items:center;padding:16px}.welcome-clock{grid-column:2;grid-row:1/3;font-size:36px;margin:0;letter-spacing:-1px}.welcome-screen .welcome-date{grid-column:1;margin:4px 0 0}.welcome-shortcut{padding:13px!important}.welcome-shortcut-icon{display:none}.welcome-screen[open]{align-items:safe center}.welcome-scene{background-position:58% center}.welcome-header{gap:10px}.welcome-brand img{width:42px;height:42px}.welcome-brand span{font-size:9px}.welcome-brand strong{font-size:13px!important}.welcome-pause{font-size:10px!important;padding:8px 10px!important}.welcome-footer p{display:none}}
 @media(max-width:480px){html:root[data-theme] dialog.welcome-screen{padding:12px}.welcome-content{padding:22px}.welcome-frame{border-radius:22px}.welcome-brand span{max-width:150px;line-height:1.4}.welcome-header{align-items:flex-start}.welcome-grid{padding-top:30px}.welcome-screen h1{letter-spacing:-1.3px!important}.welcome-description{font-size:12px!important}.welcome-enter{width:100%}.welcome-location{margin-top:18px}.welcome-shortcut>span:last-child{display:none}.welcome-replay{font-size:10px!important;padding:9px!important}.dashboard-search span{display:none!important}}
-@media(prefers-reduced-motion:reduce){.welcome-screen *{scroll-behavior:auto!important}}
+@media(prefers-reduced-motion:reduce){.welcome-screen *{scroll-behavior:auto!important}.welcome-scene{transition:none}}
 </style>
 </head>
 <body class="dashboard-layout">
@@ -2413,6 +2416,7 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
   welcome.id='welcome-screen';welcome.setAttribute('aria-labelledby','welcome-title');
   welcome.innerHTML=`
     <div class="welcome-scene" aria-hidden="true"></div>
+    <div class="welcome-scene welcome-scene--side" aria-hidden="true"></div>
     <div class="welcome-shade" aria-hidden="true"></div>
     <div class="welcome-frame">
       <div class="welcome-rail" aria-hidden="true"><span>TD</span><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><small>SUMENEP</small></div>
@@ -2429,6 +2433,8 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
   const replayWelcome=element('button','Layar sambutan','welcome-replay');
   replayWelcome.type='button';topbar.insertBefore(replayWelcome,searchTrigger);
   let welcomeTimer;
+  let welcomePhotoTimer;
+  let welcomePhotoIndex=0;
   let welcomeOpener;
   const welcomeMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const pauseWelcome=welcome.querySelector('.welcome-pause');
@@ -2436,7 +2442,17 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
     welcome.classList.toggle('welcome-paused',paused);
     pauseWelcome.textContent=paused?'Putar animasi':'Jeda animasi';
     pauseWelcome.setAttribute('aria-pressed',String(paused));
+    scheduleWelcomePhoto();
   }
+  function scheduleWelcomePhoto(){
+    clearTimeout(welcomePhotoTimer);
+    if(!welcome.open||document.hidden||welcome.classList.contains('welcome-paused'))return;
+    welcomePhotoTimer=setTimeout(()=>{
+      selectWelcomePhoto((welcomePhotoIndex+1)%2);
+      scheduleWelcomePhoto();
+    },8000);
+  }
+  document.addEventListener('visibilitychange',scheduleWelcomePhoto);
   setWelcomeMotion(welcomeMotion.matches);
   welcomeMotion.addEventListener('change',event=>setWelcomeMotion(event.matches));
   pauseWelcome.addEventListener('click',()=>setWelcomeMotion(!welcome.classList.contains('welcome-paused')));
@@ -2460,9 +2476,10 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
     document.body.classList.add('welcome-open');
     welcome.querySelector('.welcome-enter').focus();
     welcomeTimer=setInterval(updateWelcomeTime,30000);
+    scheduleWelcomePhoto();
   }
   welcome.addEventListener('close',()=>{
-    clearInterval(welcomeTimer);document.body.classList.remove('welcome-open');
+    clearInterval(welcomeTimer);clearTimeout(welcomePhotoTimer);document.body.classList.remove('welcome-open');
     try{sessionStorage.setItem('teras-welcome-seen','1');}catch{}
     if(welcomeOpener===replayWelcome)replayWelcome.focus();
     else{topbarTitle.tabIndex=-1;topbarTitle.focus();}
@@ -2471,10 +2488,14 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
   welcome.querySelectorAll('a[href]').forEach(link=>link.addEventListener('click',()=>welcome.close()));
   window.addEventListener('hashchange',()=>{if(welcome.open)welcome.close();});
   const photoButtons=[...welcome.querySelectorAll('.welcome-photos button')];
-  photoButtons.forEach((button,index)=>button.addEventListener('click',()=>{
+  function selectWelcomePhoto(index){
+    welcomePhotoIndex=index;
     welcome.classList.toggle('welcome-side',index===1);
     photoButtons.forEach((node,i)=>node.setAttribute('aria-pressed',String(i===index)));
     welcome.querySelector('.welcome-photo-label').textContent='Kantor Dinkes · Tampak '+(index?'samping':'depan');
+  }
+  photoButtons.forEach((button,index)=>button.addEventListener('click',()=>{
+    selectWelcomePhoto(index);scheduleWelcomePhoto();
   }));
   replayWelcome.addEventListener('click',showWelcome);
   let seenWelcome=false;try{seenWelcome=sessionStorage.getItem('teras-welcome-seen')==='1';}catch{}

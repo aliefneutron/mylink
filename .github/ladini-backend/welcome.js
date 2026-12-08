@@ -2,6 +2,7 @@
   welcome.id='welcome-screen';welcome.setAttribute('aria-labelledby','welcome-title');
   welcome.innerHTML=`
     <div class="welcome-scene" aria-hidden="true"></div>
+    <div class="welcome-scene welcome-scene--side" aria-hidden="true"></div>
     <div class="welcome-shade" aria-hidden="true"></div>
     <div class="welcome-frame">
       <div class="welcome-rail" aria-hidden="true"><span>TD</span><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><small>SUMENEP</small></div>
@@ -18,6 +19,8 @@
   const replayWelcome=element('button','Layar sambutan','welcome-replay');
   replayWelcome.type='button';topbar.insertBefore(replayWelcome,searchTrigger);
   let welcomeTimer;
+  let welcomePhotoTimer;
+  let welcomePhotoIndex=0;
   let welcomeOpener;
   const welcomeMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const pauseWelcome=welcome.querySelector('.welcome-pause');
@@ -25,7 +28,17 @@
     welcome.classList.toggle('welcome-paused',paused);
     pauseWelcome.textContent=paused?'Putar animasi':'Jeda animasi';
     pauseWelcome.setAttribute('aria-pressed',String(paused));
+    scheduleWelcomePhoto();
   }
+  function scheduleWelcomePhoto(){
+    clearTimeout(welcomePhotoTimer);
+    if(!welcome.open||document.hidden||welcome.classList.contains('welcome-paused'))return;
+    welcomePhotoTimer=setTimeout(()=>{
+      selectWelcomePhoto((welcomePhotoIndex+1)%2);
+      scheduleWelcomePhoto();
+    },8000);
+  }
+  document.addEventListener('visibilitychange',scheduleWelcomePhoto);
   setWelcomeMotion(welcomeMotion.matches);
   welcomeMotion.addEventListener('change',event=>setWelcomeMotion(event.matches));
   pauseWelcome.addEventListener('click',()=>setWelcomeMotion(!welcome.classList.contains('welcome-paused')));
@@ -49,9 +62,10 @@
     document.body.classList.add('welcome-open');
     welcome.querySelector('.welcome-enter').focus();
     welcomeTimer=setInterval(updateWelcomeTime,30000);
+    scheduleWelcomePhoto();
   }
   welcome.addEventListener('close',()=>{
-    clearInterval(welcomeTimer);document.body.classList.remove('welcome-open');
+    clearInterval(welcomeTimer);clearTimeout(welcomePhotoTimer);document.body.classList.remove('welcome-open');
     try{sessionStorage.setItem('teras-welcome-seen','1');}catch{}
     if(welcomeOpener===replayWelcome)replayWelcome.focus();
     else{topbarTitle.tabIndex=-1;topbarTitle.focus();}
@@ -60,10 +74,14 @@
   welcome.querySelectorAll('a[href]').forEach(link=>link.addEventListener('click',()=>welcome.close()));
   window.addEventListener('hashchange',()=>{if(welcome.open)welcome.close();});
   const photoButtons=[...welcome.querySelectorAll('.welcome-photos button')];
-  photoButtons.forEach((button,index)=>button.addEventListener('click',()=>{
+  function selectWelcomePhoto(index){
+    welcomePhotoIndex=index;
     welcome.classList.toggle('welcome-side',index===1);
     photoButtons.forEach((node,i)=>node.setAttribute('aria-pressed',String(i===index)));
     welcome.querySelector('.welcome-photo-label').textContent='Kantor Dinkes · Tampak '+(index?'samping':'depan');
+  }
+  photoButtons.forEach((button,index)=>button.addEventListener('click',()=>{
+    selectWelcomePhoto(index);scheduleWelcomePhoto();
   }));
   replayWelcome.addEventListener('click',showWelcome);
   let seenWelcome=false;try{seenWelcome=sessionStorage.getItem('teras-welcome-seen')==='1';}catch{}
