@@ -4,7 +4,9 @@
 
 - `oak-wall-board.png` and `oak-desk-sign.png` are transparent accessories generated with built-in image_gen, using the current reception as a material reference. They use matching pale oak wood grain. Titles, menu links and desk-button labels are rendered as accessible HTML.
 
-- Current full-bleed assets: `reception-closeup.jpg` and `reception-closeup-mobile.jpg`.
+- Current full-bleed assets: `reception-integrated.jpg` and `reception-integrated-mobile.jpg`.
+- Edited with built-in image_gen from the closeup reception images. Two blank pale oak tabletop signs are integrated into the front countertop, keeping the vase and lamp visible. The sign lettering is rendered by the website script, positioned in image coordinates, and is not baked into the photographs.
+- Previous full-bleed assets: `reception-closeup.jpg` and `reception-closeup-mobile.jpg`.
 - Built-in image_gen edits of the previous reception visualization: closer framing, solid side walls replacing the doorway, preserved TERAS DINKES logo, and clear wall space for real HTML menu lettering.
 - Menu lettering is rendered by the website and remains keyboard accessible and clickable; it is not baked into the images.
 

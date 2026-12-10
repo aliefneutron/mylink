@@ -21,10 +21,28 @@
           <nav class="porch-board porch-services" aria-labelledby="porch-services-title"><div class="porch-board-top"><h3 id="porch-services-title">Layanan</h3></div><p>Kami siap membantu Anda.</p><a href="#layanan/hukum-kepegawaian-dan-umum"><span>Umum &amp; Kepegawaian</span><b aria-hidden="true">↗</b></a><a href="#layanan/penjadwalan-kegiatan"><span>Penjadwalan Kegiatan</span><b aria-hidden="true">↗</b></a><a href="#layanan/penomoran-arsip"><span>Penomoran Arsip</span><b aria-hidden="true">↗</b></a><a href="#layanan" class="porch-board-all"><span>Semua layanan</span><b aria-hidden="true">→</b></a></nav>
           <nav class="porch-board porch-information" aria-labelledby="porch-information-title"><div class="porch-board-top"><h3 id="porch-information-title">Informasi</h3></div><p>Temukan referensi yang Anda perlukan.</p><a href="#informasi/lege-lex-dan-jure"><span>Regulasi &amp; Dasar Hukum</span><b aria-hidden="true">↗</b></a><a href="#informasi/sosialisasi"><span>Sosialisasi</span><b aria-hidden="true">↗</b></a><a href="#informasi/pksksb"><span>PKS / KSB</span><b aria-hidden="true">↗</b></a><a href="#informasi" class="porch-board-all"><span>Semua informasi</span><b aria-hidden="true">→</b></a></nav>
         </div></div>
-        <footer class="porch-help"><button type="button" class="porch-back">← Halaman depan</button><a class="porch-photo-credit" href="assets/reception-closeup.jpg" target="_blank" rel="noopener noreferrer">Lihat gambar resepsionis</a><a class="porch-desk-dashboard" href="#beranda">Dashboard <span aria-hidden="true">→</span></a></footer>
+        <footer class="porch-help"><button type="button" class="porch-back">← Halaman depan</button><a class="porch-photo-credit" href="assets/reception-integrated.jpg" target="_blank" rel="noopener noreferrer">Lihat gambar resepsionis</a><a class="porch-desk-dashboard" href="#beranda">Dashboard <span aria-hidden="true">→</span></a></footer>
       </div>
     </section>`;
   document.body.append(welcome);
+  const deskRoom=welcome.querySelector('.porch-room');
+  deskRoom.append(welcome.querySelector('.porch-help'));
+  const deskMobile=matchMedia('(max-width: 800px)');
+  function alignDeskLabels(){
+    const width=deskRoom.clientWidth,height=deskRoom.clientHeight;
+    if(!width||!height)return;
+    const mobile=deskMobile.matches;
+    const photo=mobile?{width:1024,height:1536,signs:[[189,1040,241,42],[601,1040,234,42]]}:{width:1672,height:941,signs:[[528,590,225,43],[912,590,225,43]]};
+    const scale=Math.max(width/photo.width,height/photo.height);
+    const offsetX=(width-photo.width*scale)/2,offsetY=(height-photo.height*scale)/2;
+    [welcome.querySelector('.porch-back'),welcome.querySelector('.porch-desk-dashboard')].forEach((node,index)=>{
+      const [x,y,w,h]=photo.signs[index];
+      const hitHeight=Math.max(40,h*scale);
+      Object.assign(node.style,{left:offsetX+x*scale+'px',top:offsetY+(y+h/2)*scale-hitHeight/2+'px',width:w*scale+'px',height:hitHeight+'px',fontSize:Math.max(9,Math.min(18,(mobile?24:20)*scale))+'px'});
+    });
+  }
+  new ResizeObserver(alignDeskLabels).observe(deskRoom);
+  deskMobile.addEventListener('change',alignDeskLabels);
   const replayWelcome=element('button','Layar sambutan','welcome-replay');
   replayWelcome.type='button';topbar.insertBefore(replayWelcome,searchTrigger);
   let welcomeTimer;
@@ -91,6 +109,7 @@
     if(welcome.open)return;
     welcomeOpener=document.activeElement;setSidebar(false);
     updateWelcomeTime();welcome.showModal();
+    alignDeskLabels();
     welcome.scrollTop=0;welcome.style.setProperty('--welcome-depth','0px');welcome.style.setProperty('--welcome-foreground','0px');
     updateWelcomeParallax();
     document.body.classList.add('welcome-open');
