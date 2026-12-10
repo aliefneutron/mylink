@@ -1,44 +1,44 @@
 /* Reception palette: pale oak, warm ivory, and sage green. */
 :root {
-  --site-background:#202b25;
+  --site-background:#30251e;
   --green:#b8cba5;
-  --ink:#f6f0e5;
-  --muted:#bdc6b6;
-  --stroke:#c5b18b38;
-  --glass:#303e32bd;
+  --ink:#f7eddf;
+  --muted:#cbbbA5;
+  --stroke:#c9aa8038;
+  --glass:#48372abd;
   --brand-blue:#486342;
   --brand-green:#b3ce99;
   --brand-yellow:#e3bf87;
   --brand-soft:#bda37a1c;
-  --theme-header:#27362be8;
-  --theme-surface:#2c3b30;
-  --theme-input:#223026;
-  --theme-card:linear-gradient(135deg,#3b4b39c9,#2b3a30c7);
-  --theme-footer:#253329;
+  --theme-header:#3b2c22e8;
+  --theme-surface:#49372a;
+  --theme-input:#35271f;
+  --theme-card:linear-gradient(135deg,#584331c9,#403126c7);
+  --theme-footer:#392b22;
   --theme-glow-blue:#c99f651c;
   --theme-glow-green:#7f986a0e;
 }
 :root[data-theme="light"] {
-  --site-background:#f5f0e7;
+  --site-background:#d9be96;
   --green:#486342;
-  --ink:#293b2c;
-  --muted:#65705d;
-  --stroke:#8d79582b;
-  --glass:#ffffffd9;
+  --ink:#3c3024;
+  --muted:#73634e;
+  --stroke:#896b432b;
+  --glass:#f7e8cfd9;
   --brand-green:#486342;
   --brand-yellow:#82613a;
   --brand-soft:#48634211;
-  --theme-header:#fbf7efe8;
-  --theme-surface:#ffffff;
-  --theme-input:#f5f1e8;
+  --theme-header:#f5e5cae8;
+  --theme-surface:#f6e7ce;
+  --theme-input:#f5e7d0;
   --theme-card:linear-gradient(135deg,#fffffff2,#ecebdcdc);
-  --theme-footer:#e9e2d3;
+  --theme-footer:#cdb089;
   --theme-glow-blue:#c99f6511;
   --theme-glow-green:#7f986a08;
 }
 html:root[data-theme] body {
-  background-color:var(--site-background,#202b25);
-  background-image:radial-gradient(ellipse 65% 580px at 90% 8%,var(--theme-glow-blue),transparent),radial-gradient(ellipse 60% 500px at 2% 45%,var(--theme-glow-green),transparent);
+  background-color:var(--site-background,#30251e);
+  background-image:repeating-linear-gradient(92deg,#8c603b08 0 1px,transparent 1px 7px,#fff3d909 7px 8px,transparent 8px 21px),radial-gradient(ellipse 85% 650px at 80% 0,#f8dfb438,transparent);
 }
 html:root[data-theme] :focus-visible { outline-color:var(--green); }
 html:root[data-theme] .header { background:var(--theme-header); }
@@ -129,3 +129,9 @@ html:root[data-theme] .sapa-table tbody tr:hover { background:var(--sage-soft); 
 html:root[data-theme] .sapa-fields input:focus,html:root[data-theme] .sapa-fields textarea:focus,html:root[data-theme] .sapa-fields select:focus { border-color:var(--green); }
 html:root[data-theme] .profile-art { box-shadow:0 14px 0 -3px #526344,0 26px 38px #25302140,inset 0 1px 0 #fff7; }
 html:root[data-theme] .logo-glass { border-color:var(--stroke); }
+
+/* Oak is the dominant material; green is reserved for interactive accents. */
+:root { --sidebar-bg:linear-gradient(155deg,#60482f,#3d2c21); --sidebar-ink:#f8ead4; --sidebar-muted:#ddc7a7; --sidebar-active:#e8d2ac; }
+:root[data-theme="light"] { --sidebar-bg:repeating-linear-gradient(92deg,#8c603b09 0 1px,transparent 1px 10px),linear-gradient(155deg,#e7cea7,#c49e6f); --sidebar-ink:#3d3021; --sidebar-muted:#645039; --sidebar-active:#f6ebd8; }
+html:root[data-theme] .profile-hero { background:radial-gradient(ellipse at 100% 100%,#c3995b2b,transparent 65%),var(--theme-card); }
+html:root[data-theme] .profile-art { background:linear-gradient(135deg,#c5a16b55,#a6b38c23); }

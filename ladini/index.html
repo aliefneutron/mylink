@@ -524,45 +524,45 @@ body { background-color: var(--site-background,#0d1228); background-size: cover;
 
 /* Reception palette: pale oak, warm ivory, and sage green. */
 :root {
-  --site-background:#202b25;
+  --site-background:#30251e;
   --green:#b8cba5;
-  --ink:#f6f0e5;
-  --muted:#bdc6b6;
-  --stroke:#c5b18b38;
-  --glass:#303e32bd;
+  --ink:#f7eddf;
+  --muted:#cbbbA5;
+  --stroke:#c9aa8038;
+  --glass:#48372abd;
   --brand-blue:#486342;
   --brand-green:#b3ce99;
   --brand-yellow:#e3bf87;
   --brand-soft:#bda37a1c;
-  --theme-header:#27362be8;
-  --theme-surface:#2c3b30;
-  --theme-input:#223026;
-  --theme-card:linear-gradient(135deg,#3b4b39c9,#2b3a30c7);
-  --theme-footer:#253329;
+  --theme-header:#3b2c22e8;
+  --theme-surface:#49372a;
+  --theme-input:#35271f;
+  --theme-card:linear-gradient(135deg,#584331c9,#403126c7);
+  --theme-footer:#392b22;
   --theme-glow-blue:#c99f651c;
   --theme-glow-green:#7f986a0e;
 }
 :root[data-theme="light"] {
-  --site-background:#f5f0e7;
+  --site-background:#d9be96;
   --green:#486342;
-  --ink:#293b2c;
-  --muted:#65705d;
-  --stroke:#8d79582b;
-  --glass:#ffffffd9;
+  --ink:#3c3024;
+  --muted:#73634e;
+  --stroke:#896b432b;
+  --glass:#f7e8cfd9;
   --brand-green:#486342;
   --brand-yellow:#82613a;
   --brand-soft:#48634211;
-  --theme-header:#fbf7efe8;
-  --theme-surface:#ffffff;
-  --theme-input:#f5f1e8;
+  --theme-header:#f5e5cae8;
+  --theme-surface:#f6e7ce;
+  --theme-input:#f5e7d0;
   --theme-card:linear-gradient(135deg,#fffffff2,#ecebdcdc);
-  --theme-footer:#e9e2d3;
+  --theme-footer:#cdb089;
   --theme-glow-blue:#c99f6511;
   --theme-glow-green:#7f986a08;
 }
 html:root[data-theme] body {
-  background-color:var(--site-background,#202b25);
-  background-image:radial-gradient(ellipse 65% 580px at 90% 8%,var(--theme-glow-blue),transparent),radial-gradient(ellipse 60% 500px at 2% 45%,var(--theme-glow-green),transparent);
+  background-color:var(--site-background,#30251e);
+  background-image:repeating-linear-gradient(92deg,#8c603b08 0 1px,transparent 1px 7px,#fff3d909 7px 8px,transparent 8px 21px),radial-gradient(ellipse 85% 650px at 80% 0,#f8dfb438,transparent);
 }
 html:root[data-theme] :focus-visible { outline-color:var(--green); }
 html:root[data-theme] .header { background:var(--theme-header); }
@@ -653,6 +653,12 @@ html:root[data-theme] .sapa-table tbody tr:hover { background:var(--sage-soft); 
 html:root[data-theme] .sapa-fields input:focus,html:root[data-theme] .sapa-fields textarea:focus,html:root[data-theme] .sapa-fields select:focus { border-color:var(--green); }
 html:root[data-theme] .profile-art { box-shadow:0 14px 0 -3px #526344,0 26px 38px #25302140,inset 0 1px 0 #fff7; }
 html:root[data-theme] .logo-glass { border-color:var(--stroke); }
+
+/* Oak is the dominant material; green is reserved for interactive accents. */
+:root { --sidebar-bg:linear-gradient(155deg,#60482f,#3d2c21); --sidebar-ink:#f8ead4; --sidebar-muted:#ddc7a7; --sidebar-active:#e8d2ac; }
+:root[data-theme="light"] { --sidebar-bg:repeating-linear-gradient(92deg,#8c603b09 0 1px,transparent 1px 10px),linear-gradient(155deg,#e7cea7,#c49e6f); --sidebar-ink:#3d3021; --sidebar-muted:#645039; --sidebar-active:#f6ebd8; }
+html:root[data-theme] .profile-hero { background:radial-gradient(ellipse at 100% 100%,#c3995b2b,transparent 65%),var(--theme-card); }
+html:root[data-theme] .profile-art { background:linear-gradient(135deg,#c5a16b55,#a6b38c23); }
 
 /* Sidebar dashboard layout. Existing navigation and content stay in the same routes. */
 html:root { --sidebar-width:264px; scroll-padding-top:116px; }
@@ -785,6 +791,28 @@ html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group:has(>a.cu
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current { background:#eee6d4; color:#30492e; }
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover { background:#ffffff20; color:#fff; }
 html:root[data-theme] .dashboard-layout .sidebar-navigation summary:hover { background:#ffffff20; }
+/* Wood sidebar, with sage accents on navigation and controls. */
+html:root[data-theme] .dashboard-layout .header { background:var(--sidebar-bg); color:var(--sidebar-ink); border-right-color:#b28d5e; }
+html:root[data-theme] .dashboard-layout .header .brand strong,
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a,
+html:root[data-theme] .dashboard-layout .header .admin-entry { color:var(--sidebar-ink); }
+.dashboard-layout .header .brand small,.sidebar-label,.sidebar-note,
+.dashboard-layout .sidebar-navigation .nav-group summary { color:var(--sidebar-muted); }
+html:root[data-theme] .dashboard-layout .sidebar-navigation .current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover { background:var(--sidebar-active); color:#3d5b35; box-shadow:inset 3px 0 0 #6f8555; }
+html:root[data-theme] .dashboard-layout .header .admin-entry { background:#fff1d515; border-color:#8c683d50; }
+.dashboard-layout .sidebar-toggle { display:inline-grid; flex-shrink:0; }
+html:root[data-theme] .dashboard-layout .sidebar-close { display:inline-grid; position:absolute; top:6px; right:8px; width:28px; height:28px; color:var(--sidebar-ink); background:#fff1d520; border-color:#8c683d30; font-size:22px; }
+@media(min-width:1001px) {
+  html:root[data-theme] body.dashboard-layout.sidebar-collapsed { padding-left:0; }
+  html:root[data-theme] .dashboard-layout.sidebar-collapsed .header { transform:translateX(-105%); visibility:hidden; }
+}
 
 /* Illustrated, layered landing screen inspired by the supplied motion reference. */
 html:root[data-theme] dialog.welcome-screen{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#082f31;color:#fff;overflow:auto;isolation:isolate;font-family:inherit;scrollbar-color:#408e82 #082f31;scrollbar-width:thin}
@@ -1523,7 +1551,7 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
   const originalFavicon = document.querySelector('link[rel="icon"]')?.href || originalLogo[0].src;
   const originalBrandTitle = document.querySelector('.brand strong').textContent;
   const originalBrandSubtitle = document.querySelector('.brand small').textContent;
-  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'light',accent:'#486342',background:'#f5f0e7',logoId:'',backgroundId:'',tabs:[]};
+  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'light',accent:'#486342',background:'#d9be96',logoId:'',backgroundId:'',tabs:[]};
   const deviceTheme = matchMedia('(prefers-color-scheme: light)');
   const customPages = [];
   const customNav = element('nav','','custom-tabs shell');
@@ -1972,7 +2000,7 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
     const config={...defaultSettings,...siteSettings.value};
     // Upgrade the previous built-in palette while keeping custom admin colors.
     if(['#5bc8ff','#006b9e'].includes(config.accent.toLowerCase()))config.accent=defaultSettings.accent;
-    if(['#0b1e2e','#f2f7fb'].includes(config.background.toLowerCase()))config.background=defaultSettings.background;
+    if(['#0b1e2e','#f2f7fb','#f5f0e7'].includes(config.background.toLowerCase()))config.background=defaultSettings.background;
     return config;
   }
   function applyAppearance() {
@@ -1980,7 +2008,7 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
     const light = config.theme==='auto' ? deviceTheme.matches : config.theme==='light';
     document.documentElement.dataset.theme=light?'light':'dark';
     document.documentElement.style.setProperty('--green',config.accent===defaultSettings.accent?(light?'#486342':'#b8cba5'):config.accent);
-    document.documentElement.style.setProperty('--site-background',config.background===defaultSettings.background?(light?'#f5f0e7':'#202b25'):config.background);
+    document.documentElement.style.setProperty('--site-background',config.background===defaultSettings.background?(light?'#d9be96':'#30251e'):config.background);
     document.body.style.backgroundImage='';
     document.querySelector('.brand strong').textContent=config.title;
     document.querySelector('.brand small').textContent=config.subtitle;
@@ -2442,18 +2470,21 @@ if (requestedButton && location.protocol !== 'file:') openVideo(requestedButton)
   backdrop.type='button';backdrop.hidden=true;backdrop.tabIndex=-1;
   backdrop.setAttribute('aria-label','Tutup menu samping');sidebar.after(backdrop);
   const mobileSidebar=matchMedia('(max-width: 1000px)');
+  let desktopSidebarCollapsed=false;
   function setSidebar(open,restoreFocus=false){
-    const expanded=Boolean(open&&mobileSidebar.matches);
-    document.body.classList.toggle('sidebar-open',expanded);
+    const mobile=mobileSidebar.matches;
+    const expanded=mobile?Boolean(open):!desktopSidebarCollapsed;
+    document.body.classList.toggle('sidebar-open',mobile&&expanded);
+    document.body.classList.toggle('sidebar-collapsed',!mobile&&desktopSidebarCollapsed);
     menuToggle.setAttribute('aria-expanded',String(expanded));
     menuToggle.setAttribute('aria-label',expanded?'Tutup menu samping':'Buka menu samping');
-    sidebar.inert=mobileSidebar.matches&&!expanded;
-    backdrop.hidden=!expanded;
-    if(expanded)sidebarClose.focus();
+    sidebar.inert=!expanded;
+    backdrop.hidden=!(mobile&&expanded);
+    if(mobile&&expanded)sidebarClose.focus();
     else if(restoreFocus)menuToggle.focus();
   }
-  menuToggle.addEventListener('click',event=>{event.stopPropagation();setSidebar(!document.body.classList.contains('sidebar-open'));updateDashboardHeading();});
-  sidebarClose.addEventListener('click',()=>setSidebar(false,true));
+  menuToggle.addEventListener('click',event=>{event.stopPropagation();if(!mobileSidebar.matches)desktopSidebarCollapsed=!desktopSidebarCollapsed;setSidebar(!document.body.classList.contains('sidebar-open'));updateDashboardHeading();});
+  sidebarClose.addEventListener('click',()=>{if(!mobileSidebar.matches)desktopSidebarCollapsed=true;setSidebar(false,true);});
   backdrop.addEventListener('click',()=>setSidebar(false,true));
   sidebar.addEventListener('click',event=>{if(event.target.closest('a[href]')||event.target.closest('#admin-open'))setSidebar(false);});
   document.addEventListener('keydown',event=>{

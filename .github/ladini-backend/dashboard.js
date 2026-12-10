@@ -29,18 +29,21 @@
   backdrop.type='button';backdrop.hidden=true;backdrop.tabIndex=-1;
   backdrop.setAttribute('aria-label','Tutup menu samping');sidebar.after(backdrop);
   const mobileSidebar=matchMedia('(max-width: 1000px)');
+  let desktopSidebarCollapsed=false;
   function setSidebar(open,restoreFocus=false){
-    const expanded=Boolean(open&&mobileSidebar.matches);
-    document.body.classList.toggle('sidebar-open',expanded);
+    const mobile=mobileSidebar.matches;
+    const expanded=mobile?Boolean(open):!desktopSidebarCollapsed;
+    document.body.classList.toggle('sidebar-open',mobile&&expanded);
+    document.body.classList.toggle('sidebar-collapsed',!mobile&&desktopSidebarCollapsed);
     menuToggle.setAttribute('aria-expanded',String(expanded));
     menuToggle.setAttribute('aria-label',expanded?'Tutup menu samping':'Buka menu samping');
-    sidebar.inert=mobileSidebar.matches&&!expanded;
-    backdrop.hidden=!expanded;
-    if(expanded)sidebarClose.focus();
+    sidebar.inert=!expanded;
+    backdrop.hidden=!(mobile&&expanded);
+    if(mobile&&expanded)sidebarClose.focus();
     else if(restoreFocus)menuToggle.focus();
   }
-  menuToggle.addEventListener('click',event=>{event.stopPropagation();setSidebar(!document.body.classList.contains('sidebar-open'));updateDashboardHeading();});
-  sidebarClose.addEventListener('click',()=>setSidebar(false,true));
+  menuToggle.addEventListener('click',event=>{event.stopPropagation();if(!mobileSidebar.matches)desktopSidebarCollapsed=!desktopSidebarCollapsed;setSidebar(!document.body.classList.contains('sidebar-open'));updateDashboardHeading();});
+  sidebarClose.addEventListener('click',()=>{if(!mobileSidebar.matches)desktopSidebarCollapsed=true;setSidebar(false,true);});
   backdrop.addEventListener('click',()=>setSidebar(false,true));
   sidebar.addEventListener('click',event=>{if(event.target.closest('a[href]')||event.target.closest('#admin-open'))setSidebar(false);});
   document.addEventListener('keydown',event=>{

@@ -129,3 +129,25 @@ html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group:has(>a.cu
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current { background:#eee6d4; color:#30492e; }
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover { background:#ffffff20; color:#fff; }
 html:root[data-theme] .dashboard-layout .sidebar-navigation summary:hover { background:#ffffff20; }
+/* Wood sidebar, with sage accents on navigation and controls. */
+html:root[data-theme] .dashboard-layout .header { background:var(--sidebar-bg); color:var(--sidebar-ink); border-right-color:#b28d5e; }
+html:root[data-theme] .dashboard-layout .header .brand strong,
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a,
+html:root[data-theme] .dashboard-layout .header .admin-entry { color:var(--sidebar-ink); }
+.dashboard-layout .header .brand small,.sidebar-label,.sidebar-note,
+.dashboard-layout .sidebar-navigation .nav-group summary { color:var(--sidebar-muted); }
+html:root[data-theme] .dashboard-layout .sidebar-navigation .current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover { background:var(--sidebar-active); color:#3d5b35; box-shadow:inset 3px 0 0 #6f8555; }
+html:root[data-theme] .dashboard-layout .header .admin-entry { background:#fff1d515; border-color:#8c683d50; }
+.dashboard-layout .sidebar-toggle { display:inline-grid; flex-shrink:0; }
+html:root[data-theme] .dashboard-layout .sidebar-close { display:inline-grid; position:absolute; top:6px; right:8px; width:28px; height:28px; color:var(--sidebar-ink); background:#fff1d520; border-color:#8c683d30; font-size:22px; }
+@media(min-width:1001px) {
+  html:root[data-theme] body.dashboard-layout.sidebar-collapsed { padding-left:0; }
+  html:root[data-theme] .dashboard-layout.sidebar-collapsed .header { transform:translateX(-105%); visibility:hidden; }
+}
