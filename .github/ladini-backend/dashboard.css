@@ -129,7 +129,7 @@ html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group:has(>a.cu
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current { background:#eee6d4; color:#30492e; }
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover { background:#ffffff20; color:#fff; }
 html:root[data-theme] .dashboard-layout .sidebar-navigation summary:hover { background:#ffffff20; }
-/* Wood sidebar, with sage accents on navigation and controls. */
+/* Sage sidebar with oak navigation plaques. */
 html:root[data-theme] .dashboard-layout .header { background:var(--sidebar-bg); color:var(--sidebar-ink); border-right-color:#b28d5e; }
 html:root[data-theme] .dashboard-layout .header .brand strong,
 html:root[data-theme] .dashboard-layout .sidebar-navigation > a,
@@ -143,11 +143,26 @@ html:root[data-theme] .dashboard-layout .sidebar-navigation .current,
 html:root[data-theme] .dashboard-layout .sidebar-navigation > a:hover,
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a:hover,
 html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current,
-html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover { background:var(--sidebar-active); color:#3d5b35; box-shadow:inset 3px 0 0 #6f8555; }
-html:root[data-theme] .dashboard-layout .header .admin-entry { background:#fff1d515; border-color:#8c683d50; }
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover { background:var(--sidebar-active); color:#3f3826; box-shadow:inset 3px 0 0 #b48a52,inset 0 1px 0 #fff6,0 5px 14px #1b2e221a; }
+html:root[data-theme] .dashboard-layout .header .admin-entry { background:#fff1d515; border-color:#e4cfaa60; }
 .dashboard-layout .sidebar-toggle { display:inline-grid; flex-shrink:0; }
 html:root[data-theme] .dashboard-layout .sidebar-close { display:inline-grid; position:absolute; top:6px; right:8px; width:28px; height:28px; color:var(--sidebar-ink); background:#fff1d520; border-color:#8c683d30; font-size:22px; }
 @media(min-width:1001px) {
   html:root[data-theme] body.dashboard-layout.sidebar-collapsed { padding-left:0; }
   html:root[data-theme] .dashboard-layout.sidebar-collapsed .header { transform:translateX(-105%); visibility:hidden; }
 }
+/* Softly lit panels echo oak joinery, warm lighting and greenery in the reception. */
+html:root[data-theme] .dashboard-layout .dashboard-topbar { border-color:#bd98614d; box-shadow:0 8px 28px #634b2710,inset 0 1px 0 #fff4; }
+html:root[data-theme] .dashboard-layout .glass { border-color:#bf9d6a40; box-shadow:0 8px 26px #654b2410,inset 0 1px 0 #fff4; }
+html:root[data-theme] .dashboard-layout .hero { background:radial-gradient(ellipse at 85% 30%,#8a9d6b1c,transparent 65%),var(--theme-card); }
+html:root[data-theme] .dashboard-layout .service,
+html:root[data-theme] .dashboard-layout .source-card { border-color:#bd986140; transition:box-shadow .18s ease,border-color .18s ease; }
+html:root[data-theme] .dashboard-layout .service:hover,
+html:root[data-theme] .dashboard-layout .source-card:hover { border-color:#82916a99; box-shadow:0 6px 20px #6c54291c; }
+html:root[data-theme] .dashboard-layout .header .custom-tabs a[aria-current] { background:var(--sidebar-active); color:#3f3826; }
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a:hover { color:#3f3826; }
+.sidebar-note::after { width:72px; background:linear-gradient(90deg,#d9b981,#f1dfbd); box-shadow:0 0 12px #eed5a626; }
+@media(prefers-reduced-motion:reduce) { .dashboard-layout .service,.dashboard-layout .source-card { transition:none!important; } }

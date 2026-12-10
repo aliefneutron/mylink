@@ -130,8 +130,8 @@ html:root[data-theme] .sapa-fields input:focus,html:root[data-theme] .sapa-field
 html:root[data-theme] .profile-art { box-shadow:0 14px 0 -3px #526344,0 26px 38px #25302140,inset 0 1px 0 #fff7; }
 html:root[data-theme] .logo-glass { border-color:var(--stroke); }
 
-/* Oak is the dominant material; green is reserved for interactive accents. */
-:root { --sidebar-bg:linear-gradient(155deg,#60482f,#3d2c21); --sidebar-ink:#f8ead4; --sidebar-muted:#ddc7a7; --sidebar-active:#e8d2ac; }
-:root[data-theme="light"] { --sidebar-bg:repeating-linear-gradient(92deg,#8c603b09 0 1px,transparent 1px 10px),linear-gradient(155deg,#e7cea7,#c49e6f); --sidebar-ink:#3d3021; --sidebar-muted:#645039; --sidebar-active:#f6ebd8; }
+/* Oak content surfaces paired with the sage walls of the reception. */
+:root { --sidebar-bg:linear-gradient(155deg,#536447,#354a37); --sidebar-ink:#fff7e8; --sidebar-muted:#e0e5cf; --sidebar-active:repeating-linear-gradient(92deg,#8a5e330b 0 1px,transparent 1px 7px),linear-gradient(110deg,#ebd1a6,#d7b484); }
+:root[data-theme="light"] { --sidebar-bg:linear-gradient(155deg,#6a7958,#405a40); --sidebar-ink:#fff8e9; --sidebar-muted:#e3e7d5; }
 html:root[data-theme] .profile-hero { background:radial-gradient(ellipse at 100% 100%,#c3995b2b,transparent 65%),var(--theme-card); }
 html:root[data-theme] .profile-art { background:linear-gradient(135deg,#c5a16b55,#a6b38c23); }
