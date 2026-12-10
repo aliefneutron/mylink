@@ -37,7 +37,7 @@
     document.body.classList.toggle('sidebar-collapsed',!mobile&&desktopSidebarCollapsed);
     menuToggle.setAttribute('aria-expanded',String(expanded));
     menuToggle.setAttribute('aria-label',expanded?'Tutup menu samping':'Buka menu samping');
-    sidebar.inert=!expanded;
+    sidebar.inert=mobile&&!expanded;
     backdrop.hidden=!(mobile&&expanded);
     if(mobile&&expanded)sidebarClose.focus();
     else if(restoreFocus)menuToggle.focus();
@@ -57,6 +57,11 @@
   });
   mobileSidebar.addEventListener('change',()=>setSidebar(false));setSidebar(false);
   function updateDashboardHeading(){
+    sidebar.querySelectorAll('.sidebar-navigation > a,.nav-group > a,.custom-tabs a,#admin-open').forEach(control=>{
+      const label=control.textContent.trim();
+      control.title=label;
+      control.setAttribute('aria-label',label);
+    });
     const route=location.hash.slice(1).split('?',1)[0];
     topbarTitle.textContent=route==='profil'?'Profil':directoryPages.get(route)?.dataset.pageTitle||'Dashboard';
     topbarCaption.textContent=document.querySelector('.brand strong').textContent;
