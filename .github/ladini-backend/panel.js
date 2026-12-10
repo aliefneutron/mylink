@@ -31,7 +31,7 @@
   const originalFavicon = document.querySelector('link[rel="icon"]')?.href || originalLogo[0].src;
   const originalBrandTitle = document.querySelector('.brand strong').textContent;
   const originalBrandSubtitle = document.querySelector('.brand small').textContent;
-  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'light',accent:'#5bc8ff',background:'#0b1e2e',logoId:'',backgroundId:'',tabs:[]};
+  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'light',accent:'#486342',background:'#f5f0e7',logoId:'',backgroundId:'',tabs:[]};
   const deviceTheme = matchMedia('(prefers-color-scheme: light)');
   const customPages = [];
   const customNav = element('nav','','custom-tabs shell');
@@ -476,12 +476,19 @@
     document.querySelector('.video-grid').append(article);
   }
 
+  function appearanceSettings() {
+    const config={...defaultSettings,...siteSettings.value};
+    // Upgrade the previous built-in palette while keeping custom admin colors.
+    if(['#5bc8ff','#006b9e'].includes(config.accent.toLowerCase()))config.accent=defaultSettings.accent;
+    if(['#0b1e2e','#f2f7fb'].includes(config.background.toLowerCase()))config.background=defaultSettings.background;
+    return config;
+  }
   function applyAppearance() {
-    const config = {...defaultSettings,...siteSettings.value};
+    const config = appearanceSettings();
     const light = config.theme==='auto' ? deviceTheme.matches : config.theme==='light';
     document.documentElement.dataset.theme=light?'light':'dark';
-    document.documentElement.style.setProperty('--green',light&&config.accent===defaultSettings.accent?'#006b9e':config.accent);
-    document.documentElement.style.setProperty('--site-background',light&&config.background===defaultSettings.background?'#f2f7fb':config.background);
+    document.documentElement.style.setProperty('--green',config.accent===defaultSettings.accent?(light?'#486342':'#b8cba5'):config.accent);
+    document.documentElement.style.setProperty('--site-background',config.background===defaultSettings.background?(light?'#f5f0e7':'#202b25'):config.background);
     document.body.style.backgroundImage='';
     document.querySelector('.brand strong').textContent=config.title;
     document.querySelector('.brand small').textContent=config.subtitle;
@@ -546,7 +553,7 @@
   window.addEventListener('hashchange',applyApplicationTitle);
 
   function fillAppearance(images) {
-    const config={...defaultSettings,...siteSettings.value};
+    const config=appearanceSettings();
     for(const field of ['logoId']){
       const select=appearance.elements[field];
       function option(label,value) { const node=element('option',label);node.value=value;return node; }
