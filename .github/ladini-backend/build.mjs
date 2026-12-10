@@ -14,7 +14,7 @@ if (endpoint) {
 
 const asset = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 let html = readFileSync(input, 'utf8');
-html = html.replace(/<html lang="id"(?: data-theme="(?:dark|light)")?>/,'<html lang="id" data-theme="light">');
+html = html.replace(/<html lang="id"(?: data-theme="(?:dark|light)")?>/,'<html lang="id" data-theme="dark">');
 html = html.replace('<body>','<body class="dashboard-layout">');
 const sapaStart=html.indexOf('<div data-directory-page="layanan/penjadwalan-kegiatan"');
 if(sapaStart<0)throw new Error('Halaman penjadwalan tidak ditemukan.');
@@ -103,11 +103,11 @@ if (html.includes('id="admin-dialog"')) {
   if (![css, panel, script].every((pattern) => pattern.test(html))) {
     throw new Error('Struktur integrasi admin tidak cocok.');
   }
-  html = html.replace(css, () => '<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '\n' + asset('welcome.css') + '\n' + asset('porch-photo.css') + '</style>')
+  html = html.replace(css, () => '<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '\n' + asset('welcome.css') + '\n' + asset('porch-photo.css') + '\n' + asset('glass.css') + '</style>')
     .replace(panel, () => panelHTML.trim())
     .replace(script, () => contentIndex + '\n<script>' + panelJS + '</script>');
 } else {
-  insertBefore('</head>', apiTag + '\n<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '\n' + asset('welcome.css') + '\n' + asset('porch-photo.css') + '</style>');
+  insertBefore('</head>', apiTag + '\n<style>' + asset('panel.css') + '\n' + asset('theme.css') + '\n' + asset('dashboard.css') + '\n' + asset('welcome.css') + '\n' + asset('porch-photo.css') + '\n' + asset('glass.css') + '</style>');
   insertBefore('<section aria-labelledby="video-title"', '<section id="managed-extras" class="glass content-card block" aria-labelledby="managed-title" hidden><h2 id="managed-title">Pengumuman dan tautan tambahan</h2><ul class="managed-items"></ul></section>');
   insertBefore('</body>', panelHTML + '\n' + contentIndex + '\n<script>' + panelJS + '</script>');
 }

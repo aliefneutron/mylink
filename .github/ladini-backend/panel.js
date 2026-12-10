@@ -31,7 +31,7 @@
   const originalFavicon = document.querySelector('link[rel="icon"]')?.href || originalLogo[0].src;
   const originalBrandTitle = document.querySelector('.brand strong').textContent;
   const originalBrandSubtitle = document.querySelector('.brand small').textContent;
-  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'light',accent:'#486342',background:'#d9be96',logoId:'',backgroundId:'',tabs:[]};
+  const defaultSettings = {title:originalBrandTitle,subtitle:originalBrandSubtitle,theme:'dark',accent:'#a8d0c1',background:'#04211d',logoId:'',backgroundId:'',tabs:[]};
   const deviceTheme = matchMedia('(prefers-color-scheme: light)');
   const customPages = [];
   const customNav = element('nav','','custom-tabs shell');
@@ -479,16 +479,16 @@
   function appearanceSettings() {
     const config={...defaultSettings,...siteSettings.value};
     // Upgrade the previous built-in palette while keeping custom admin colors.
-    if(['#5bc8ff','#006b9e'].includes(config.accent.toLowerCase()))config.accent=defaultSettings.accent;
-    if(['#0b1e2e','#f2f7fb','#f5f0e7'].includes(config.background.toLowerCase()))config.background=defaultSettings.background;
+    if(['#5bc8ff','#006b9e','#486342'].includes(config.accent.toLowerCase()))config.accent=defaultSettings.accent;
+    if(['#0b1e2e','#f2f7fb','#f5f0e7','#d9be96'].includes(config.background.toLowerCase()))config.background=defaultSettings.background;
     return config;
   }
   function applyAppearance() {
     const config = appearanceSettings();
     const light = config.theme==='auto' ? deviceTheme.matches : config.theme==='light';
     document.documentElement.dataset.theme=light?'light':'dark';
-    document.documentElement.style.setProperty('--green',config.accent===defaultSettings.accent?(light?'#486342':'#b8cba5'):config.accent);
-    document.documentElement.style.setProperty('--site-background',config.background===defaultSettings.background?(light?'#d9be96':'#30251e'):config.background);
+    document.documentElement.style.setProperty('--green',config.accent===defaultSettings.accent?(light?'#254d45':'#a8d0c1'):config.accent);
+    document.documentElement.style.setProperty('--site-background',config.background===defaultSettings.background?(light?'#d9e5d8':'#04211d'):config.background);
     document.body.style.backgroundImage='';
     document.querySelector('.brand strong').textContent=config.title;
     document.querySelector('.brand small').textContent=config.subtitle;
