@@ -989,6 +989,29 @@ html:root[data-theme] .welcome-screen .porch-slider{top:10%;width:94%}
 .porch-slider-viewport{scroll-behavior:auto}
 }
 
+/* Kartu layanan aktif (tengah): latar gambar samar sesuai layanan di balik teks, teks tetap terbaca. */
+.porch-card.is-active:nth-child(1){background-image:linear-gradient(rgba(247,246,233,.80),rgba(247,246,233,.74)),url('assets/reception-integrated.jpg');background-size:cover;background-position:center}
+.porch-card.is-active:nth-child(2){background-image:linear-gradient(rgba(247,246,233,.80),rgba(247,246,233,.74)),url('assets/oak-wall-board.png');background-size:cover;background-position:center}
+.porch-card.is-active:nth-child(3){background-image:linear-gradient(rgba(247,246,233,.80),rgba(247,246,233,.74)),url('assets/reception-teras-dinkes.jpg');background-size:cover;background-position:center}
+.porch-card.is-active:nth-child(4){background-image:linear-gradient(rgba(247,246,233,.80),rgba(247,246,233,.74)),url('assets/dinkes-cinematic-front.jpg');background-size:cover;background-position:center}
+.porch-card.is-active:nth-child(5){background-image:linear-gradient(rgba(247,246,233,.80),rgba(247,246,233,.74)),url('assets/dinkes-cinematic-side.jpg');background-size:cover;background-position:center}
+.porch-card.is-active:nth-child(6){background-image:linear-gradient(rgba(247,246,233,.80),rgba(247,246,233,.74)),url('assets/dinkes-illustrated-front.jpg');background-size:cover;background-position:center}
+.porch-card.is-active h3,.porch-card.is-active p{text-shadow:0 1px 2px rgba(247,246,233,.9)}
+
+/* Tombol meja layanan di atas: "Halaman depan" dan "Dashboard" jadi bilah atas area meja layanan, tidak lagi menempel di foto meja. */
+html:root[data-theme] .welcome-screen .porch-help{top:0;bottom:auto;left:0;right:0;height:auto;display:flex!important;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 16px;z-index:4;background:linear-gradient(rgba(7,59,58,.45),rgba(7,59,58,0));pointer-events:none}
+html:root[data-theme] .welcome-screen .porch-help>*{pointer-events:auto}
+html:root[data-theme] .welcome-screen .porch-back,.porch-help .porch-desk-dashboard{position:static!important;top:auto!important;left:auto!important;width:auto!important;height:auto!important;min-height:40px;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;padding:10px 16px!important;background:#e6c87a!important;border:2px solid #e6c87a!important;border-radius:999px!important;box-shadow:0 6px 16px rgba(0,0,0,.30)!important;filter:none!important;transform:none!important;font-size:13px!important;font-weight:700!important;color:#073b3a!important;text-shadow:none!important;white-space:nowrap}
+html:root[data-theme] .welcome-screen .porch-back:hover,.porch-help .porch-desk-dashboard:hover{filter:brightness(1.08)!important;text-decoration:underline;text-underline-offset:3px}
+html:root[data-theme] .welcome-screen .porch-back:focus-visible,.porch-help .porch-desk-dashboard:focus-visible{outline:2px solid #e6c87a!important;outline-offset:2px}
+.porch-help .porch-photo-credit{display:none!important}
+@media(max-width:800px){
+html:root[data-theme] .welcome-screen .porch-help{padding:8px 10px}
+html:root[data-theme] .welcome-screen .porch-back,.porch-help .porch-desk-dashboard{min-height:36px;padding:8px 12px!important;font-size:11px!important}
+html:root[data-theme] .welcome-screen .porch-greeting{top:56px}
+html:root[data-theme] .welcome-screen .porch-slider{top:17%}
+}
+
 /* Reference palette: ivory #E6E2C2, champagne #E6C87A, dark teal #073B3A, deep teal #0F5257, teal #0F766E and mint #A8D0C1. */
 html:root[data-theme] {
   --site-background:#073b3a; --green:#a8d0c1; --ink:#f1f2e3; --muted:#b8cdc3;
@@ -2801,16 +2824,12 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   deskRoom.append(welcome.querySelector('.porch-help'));
   const deskMobile=matchMedia('(max-width: 800px)');
   function alignDeskLabels(){
-    const width=deskRoom.clientWidth,height=deskRoom.clientHeight;
-    if(!width||!height)return;
-    const mobile=deskMobile.matches;
-    const photo=mobile?{width:1024,height:1536,signs:[[189,1040,241,42],[601,1040,234,42]]}:{width:1672,height:941,signs:[[528,590,225,43],[912,590,225,43]]};
-    const scale=Math.max(width/photo.width,height/photo.height);
-    const offsetX=(width-photo.width*scale)/2,offsetY=(height-photo.height*scale)/2;
-    [welcome.querySelector('.porch-back'),welcome.querySelector('.porch-desk-dashboard')].forEach((node,index)=>{
-      const [x,y,w,h]=photo.signs[index];
-      const hitHeight=Math.max(40,h*scale);
-      Object.assign(node.style,{left:offsetX+x*scale+'px',top:offsetY+(y+h/2)*scale-hitHeight/2+'px',width:w*scale+'px',height:hitHeight+'px',fontSize:Math.max(9,Math.min(18,(mobile?24:20)*scale))+'px'});
+    // Tombol "Halaman depan" dan "Dashboard" kini berada di bilah atas area meja
+    // layanan (diatur CSS), bukan lagi menempel pada rambu meja di foto. Bersihkan
+    // posisi inline lama supaya tidak menimpa aturan bilah atas.
+    [welcome.querySelector('.porch-back'),welcome.querySelector('.porch-desk-dashboard')].forEach((node)=>{
+      if(!node)return;
+      ['left','top','width','height','fontSize'].forEach((prop)=>{node.style[prop]='';});
     });
   }
   new ResizeObserver(alignDeskLabels).observe(deskRoom);
@@ -2820,7 +2839,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     const porchViewport=porchSlider.querySelector('.porch-slider-viewport');
     const porchCards=Array.from(porchSlider.querySelectorAll('.porch-card'));
     const porchDots=Array.from(porchSlider.querySelectorAll('.porch-slider-dot'));
-    let porchIndex=0,porchScrollTimer;
+    let porchIndex=0,porchTarget=0,porchScrollTimer,porchSettleTimer,porchProgrammatic=false,porchSettleAt=0;
     function porchMark(index){
       porchCards.forEach((card,i)=>card.classList.toggle('is-active',i===index));
       porchDots.forEach((dot,i)=>{dot.classList.toggle('is-active',i===index);dot.setAttribute('aria-current',i===index?'true':'false');});
@@ -2830,21 +2849,39 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       const target=card.offsetLeft+card.offsetWidth/2-porchViewport.clientWidth/2;
       porchViewport.scrollTo({left:target,behavior:(welcomeMotion.matches||welcome.classList.contains('welcome-paused'))?'auto':'smooth'});
     }
-    function porchGo(index){
-      porchIndex=(index+porchCards.length)%porchCards.length;
+    function porchSettle(){
+      porchProgrammatic=false;
+      porchViewport.style.scrollSnapType='';
+      porchSettleAt=Date.now();
+      porchIndex=porchTarget;
       porchMark(porchIndex);
-      porchCenter(porchIndex);
     }
-    porchSlider.querySelector('.porch-slider-prev').addEventListener('click',()=>porchGo(porchIndex-1));
-    porchSlider.querySelector('.porch-slider-next').addEventListener('click',()=>porchGo(porchIndex+1));
+    function porchGo(index){
+      const clamped=Math.max(0,Math.min(porchCards.length-1,index));
+      porchTarget=clamped;
+      porchIndex=clamped;
+      porchMark(porchIndex);
+      porchProgrammatic=true;
+      porchViewport.style.scrollSnapType='none';
+      porchCenter(porchIndex);
+      clearTimeout(porchSettleTimer);
+      porchSettleTimer=setTimeout(porchSettle,700);
+    }
+    porchSlider.querySelector('.porch-slider-prev').addEventListener('click',()=>porchGo(porchTarget-1));
+    porchSlider.querySelector('.porch-slider-next').addEventListener('click',()=>porchGo(porchTarget+1));
     porchDots.forEach((dot,i)=>dot.addEventListener('click',()=>porchGo(i)));
     porchViewport.addEventListener('scroll',()=>{
       clearTimeout(porchScrollTimer);
+      if(porchProgrammatic){
+        porchScrollTimer=setTimeout(porchSettle,180);
+        return;
+      }
+      if(Date.now()-porchSettleAt<400)return;
       porchScrollTimer=setTimeout(()=>{
         const mid=porchViewport.scrollLeft+porchViewport.clientWidth/2;
         let best=0,bestDist=Infinity;
         porchCards.forEach((card,i)=>{const c=card.offsetLeft+card.offsetWidth/2;const d=Math.abs(c-mid);if(d<bestDist){bestDist=d;best=i;}});
-        if(best!==porchIndex){porchIndex=best;porchMark(porchIndex);}
+        if(best!==porchIndex){porchIndex=best;porchTarget=best;porchMark(porchIndex);}
       },120);
     },{passive:true});
     new ResizeObserver(()=>porchCenter(porchIndex)).observe(porchViewport);
