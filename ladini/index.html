@@ -1523,6 +1523,19 @@ html:root[data-theme] body.dashboard-layout{
     linear-gradient(135deg,#e9f7f0 0%,#cdeaf0 34%,#f7ecd2 68%,#d3efe0 100%);
   background-attachment:fixed;
 }
+/* Header sidebar: spasi antar baris judul dirapikan agar blok
+   judul+subjudul sejajar rapi dengan logo (permintaan Zahra 20:01).
+   Judul 20px lh 1.05 + jarak 3px + subjudul 2 baris 10px lh 1.35
+   = ±51px, logo 48px, keduanya rata tengah vertikal. */
+html:root[data-theme] .dashboard-layout .header .brand{align-items:center;gap:12px;margin-bottom:26px}
+html:root[data-theme] .dashboard-layout .header .brand>span:last-child{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0}
+html:root[data-theme] .dashboard-layout .header .brand strong{line-height:1.05;margin:0}
+html:root[data-theme] .dashboard-layout .header .brand small{line-height:1.35;margin:0;text-wrap:balance}
+html:root[data-theme] .dashboard-layout .header .brand-mark{width:48px;height:48px;flex-shrink:0}
+@media(max-width:600px){
+  html:root[data-theme] .dashboard-layout .header .brand{gap:10px}
+  html:root[data-theme] .dashboard-layout .header .brand-mark{width:46px;height:46px}
+}
 </style>
 </head>
 <body class="dashboard-layout">
