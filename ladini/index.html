@@ -1059,6 +1059,51 @@ html:root[data-theme] .sidebar-note::after { background:linear-gradient(90deg,#e
 @supports not (backdrop-filter:blur(1px)) {
   html:root[data-theme] .dashboard-layout .glass,html:root[data-theme] .dashboard-layout .dashboard-topbar,html:root[data-theme] .source-card { background:var(--theme-surface); }
 }
+
+/* Panel 3 seperti gambar referensi: menu samping TERANG (ivory), konten utama tetap gelap. */
+html:root[data-theme],
+:root[data-theme="light"] {
+  --sidebar-bg:linear-gradient(180deg,#f4f1e4,#e6e2c2);
+  --sidebar-ink:#073b3a;
+  --sidebar-muted:#4a6b66;
+}
+html:root[data-theme] .dashboard-layout .header {
+  background:linear-gradient(180deg,#f4f1e4,#e6e2c2);
+  color:#073b3a;
+  border-right:3px solid #e6c87a;
+  box-shadow:8px 0 32px rgba(7,59,58,.10);
+}
+html:root[data-theme] .dashboard-layout .header .brand strong { color:#073b3a; }
+html:root[data-theme] .dashboard-layout .header .brand small,
+html:root[data-theme] .dashboard-layout .sidebar-label,
+html:root[data-theme] .dashboard-layout .sidebar-note,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group summary { color:#4a6b66; }
+html:root[data-theme] .dashboard-layout .sidebar-note strong { color:#073b3a; }
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a { color:#073b3a; }
+html:root[data-theme] .dashboard-layout .header .custom-tabs { border-top:1px solid rgba(7,59,58,.15); }
+html:root[data-theme] .dashboard-layout .sidebar-navigation .current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a[aria-current] {
+  background:#073b3a; color:#e6e2c2;
+  box-shadow:inset 3px 0 0 #e6c87a,0 5px 14px rgba(7,59,58,.18);
+}
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation summary:hover,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a:hover {
+  background:#a8d0c1; color:#073b3a;
+}
+html:root[data-theme] .dashboard-layout .header .admin-entry {
+  background:#073b3a; color:#e6e2c2; border-color:#073b3a;
+}
+html:root[data-theme] .dashboard-layout .header .admin-entry:hover { background:#e6c87a; color:#073b3a; border-color:#e6c87a; }
+html:root[data-theme] .dashboard-layout .sidebar-footer { border-top:1px solid rgba(7,59,58,.15); }
 </style>
 </head>
 <body class="dashboard-layout">
