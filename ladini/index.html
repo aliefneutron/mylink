@@ -2949,7 +2949,6 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     clearInterval(welcomeTimer);clearTimeout(welcomePhotoTimer);document.body.classList.remove('welcome-open');
     welcome.classList.remove('welcome-leaving');welcomeClosing=false;
     setTimeout(()=>document.body.classList.remove('dashboard-entering'),650);
-    try{sessionStorage.setItem('teras-welcome-seen','1');}catch{}
     if(welcomeOpener===replayWelcome)replayWelcome.focus();
     else{topbarTitle.tabIndex=-1;topbarTitle.focus();}
   });
@@ -2968,8 +2967,8 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     selectWelcomePhoto(index);scheduleWelcomePhoto();
   }));
   replayWelcome.addEventListener('click',showWelcome);
-  let seenWelcome=false;try{seenWelcome=sessionStorage.getItem('teras-welcome-seen')==='1';}catch{}
-  if(!seenWelcome&&(!location.hash||location.hash==='#beranda'))showWelcome();
+  try{sessionStorage.removeItem('teras-welcome-seen');}catch{}
+  if(!location.hash||location.hash==='#beranda')showWelcome();
 
 })();</script>
 </body>
