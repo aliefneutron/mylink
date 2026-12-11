@@ -1026,6 +1026,24 @@ html:root[data-theme] .welcome-screen .porch-greeting{top:56px}
 html:root[data-theme] .welcome-screen .porch-slider{top:17%}
 }
 
+/* Layar sambutan saja (meja layanan dihilangkan): background foto agak blur
+   namun masih jelas, tulisan di atasnya dibuat kontras dan mudah dibaca. */
+html:root[data-theme] dialog.welcome-screen{overflow:hidden}
+html:root[data-theme] .welcome-screen .welcome-explore.porch-journey{display:none!important}
+html:root[data-theme] .welcome-screen .welcome-scene{filter:blur(4px) brightness(.94) saturate(1.05)}
+html:root[data-theme] .welcome-screen .welcome-shade{background:linear-gradient(90deg,rgba(7,59,58,.72),rgba(7,59,58,.38) 55%,rgba(7,59,58,.14) 85%),linear-gradient(0deg,rgba(7,59,58,.55),transparent 45%),linear-gradient(180deg,rgba(7,59,58,.38),transparent 32%)}
+html:root[data-theme] .welcome-screen .welcome-frame{min-height:100dvh;padding-bottom:48px;transform:none;opacity:1}
+html:root[data-theme] .welcome-screen h1,html:root[data-theme] .welcome-screen .welcome-subtitle,html:root[data-theme] .welcome-screen .welcome-description,html:root[data-theme] .welcome-screen .welcome-eyebrow,html:root[data-theme] .welcome-screen .welcome-location,html:root[data-theme] .welcome-screen .welcome-brand strong,html:root[data-theme] .welcome-screen .welcome-brand span{text-shadow:0 2px 14px rgba(7,59,58,.65),0 1px 3px rgba(7,59,58,.8)}
+html:root[data-theme] .welcome-screen .welcome-search{background:rgba(7,59,58,.48);border-color:rgba(255,255,255,.55);box-shadow:0 10px 30px rgba(7,59,58,.35);text-shadow:0 1px 3px rgba(7,59,58,.8)}
+html:root[data-theme] .welcome-screen .welcome-enter{box-shadow:0 12px 34px rgba(7,59,58,.45)}
+html:root[data-theme] .welcome-screen .welcome-pause{background:rgba(7,59,58,.45);text-shadow:0 1px 3px rgba(7,59,58,.8)}
+@media(max-width:600px){
+html:root[data-theme] .welcome-screen .welcome-frame{padding-bottom:36px}
+html:root[data-theme] .welcome-screen .welcome-grid{padding-top:28px}
+html:root[data-theme] .welcome-screen .welcome-intro{padding-bottom:16px}
+html:root[data-theme] .welcome-screen .welcome-shade{background:linear-gradient(180deg,rgba(7,59,58,.55),rgba(7,59,58,.30) 45%,rgba(7,59,58,.62))}
+}
+
 /* Reference palette: ivory #E6E2C2, champagne #E6C87A, dark teal #073B3A, deep teal #0F5257, teal #0F766E and mint #A8D0C1. */
 html:root[data-theme] {
   --site-background:#073b3a; --green:#a8d0c1; --ink:#f1f2e3; --muted:#b8cdc3;
@@ -2806,108 +2824,12 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
           <section class="welcome-intro"><span class="welcome-eyebrow"><i aria-hidden="true"></i> TERHUBUNG UNTUK MELAYANI</span><h1 id="welcome-title">Mulai langkah<br>lebih mudah<br><em>bersama kami.</em></h1><p class="welcome-subtitle">Tata Kelola Regulasi, Administrasi, dan SDM</p><p class="welcome-description">Satu pintu untuk layanan, informasi, dan kebutuhan administrasi Dinas Kesehatan Kabupaten Sumenep.</p><button type="button" class="welcome-enter">Jelajahi dashboard <span aria-hidden="true">↗</span></button><div class="welcome-location"><span aria-hidden="true">◉</span> Kabupaten Sumenep, Jawa Timur</div></section>
           <aside class="welcome-cards" aria-label="Waktu lokal"><div class="welcome-time-card"><span>Waktu lokal Anda</span><time class="welcome-clock"></time><p class="welcome-date"></p></div></aside>
         </div>
-        <footer class="welcome-footer"><button type="button" class="welcome-scroll">Gulir untuk mengenal <span aria-hidden="true">↓</span></button><div><span class="welcome-photo-label">Kantor Dinkes · Tampak depan</span><div class="welcome-photos" role="group" aria-label="Pilih foto latar"><button type="button" aria-label="Foto tampak depan" aria-pressed="true"><img src="assets/dinkes-cinematic-front.jpg" alt="" width="64" height="40"></button><button type="button" aria-label="Foto tampak samping" aria-pressed="false"><img src="assets/dinkes-cinematic-side.jpg" alt="" width="64" height="40"></button></div></div></footer>
+        <footer class="welcome-footer"><div><span class="welcome-photo-label">Kantor Dinkes · Tampak depan</span><div class="welcome-photos" role="group" aria-label="Pilih foto latar"><button type="button" aria-label="Foto tampak depan" aria-pressed="true"><img src="assets/dinkes-cinematic-front.jpg" alt="" width="64" height="40"></button><button type="button" aria-label="Foto tampak samping" aria-pressed="false"><img src="assets/dinkes-cinematic-side.jpg" alt="" width="64" height="40"></button></div></div></footer>
       </div>
     </div>
-    <section class="welcome-explore porch-journey" aria-labelledby="welcome-about-title">
-      <div class="porch-stage">
-        <header class="porch-greeting"><h2 id="welcome-about-title">SELAMAT DATANG</h2></header>
-        <div class="porch-camera"><div class="porch-room">
-          <div class="porch-brand"><img src="assets/teras-dinkes-icon.svg" alt="" width="40" height="40"><div><strong>TERAS DINKES</strong><span>Dinas Kesehatan Kabupaten Sumenep</span></div></div>
-          <div class="porch-slider" role="region" aria-label="Kartu layanan">
-            <div class="porch-slider-head"><h3>Apa yang bisa kami bantu?</h3></div>
-            <div class="porch-slider-viewport"><div class="porch-slider-track">
-              <article class="porch-card is-active"><a class="porch-card-main" href="#layanan/hukum-kepegawaian-dan-umum"><span class="porch-card-eyebrow">Layanan</span><h3>Umum &amp; Kepegawaian</h3><p>Layanan hukum, kepegawaian, dan umum.</p><span class="porch-card-cta">Buka layanan →</span></a></article>
-              <article class="porch-card"><a class="porch-card-main" href="#layanan/penomoran-arsip"><span class="porch-card-eyebrow">Layanan</span><h3>Penomoran Arsip</h3><p>Penomoran surat dan arsip.</p><span class="porch-card-cta">Buka layanan →</span></a></article>
-              <article class="porch-card"><a class="porch-card-main" href="#layanan/penjadwalan-kegiatan"><span class="porch-card-eyebrow">Layanan</span><h3>Penjadwalan Kegiatan</h3><p>Penjadwalan kegiatan dinas.</p><span class="porch-card-cta">Buka layanan →</span></a></article>
-              <article class="porch-card"><a class="porch-card-main" href="#layanan/portal-web-hukum-kepegawaian-dan-umum"><span class="porch-card-eyebrow">Layanan</span><h3>Portal Web Umum &amp; Kepegawaian</h3><p>Portal web layanan umum dan kepegawaian.</p><span class="porch-card-cta">Buka layanan →</span></a></article>
-              <article class="porch-card"><a class="porch-card-main" href="#layanan/portal-web-kementerian-kesehatan"><span class="porch-card-eyebrow">Layanan</span><h3>Portal Web Kementerian Kesehatan</h3><p>Portal web Kementerian Kesehatan.</p><span class="porch-card-cta">Buka layanan →</span></a></article>
-              <article class="porch-card"><a class="porch-card-main" href="#informasi"><span class="porch-card-eyebrow">Informasi</span><h3>Informasi &amp; Regulasi</h3><p>Regulasi, sosialisasi, dan kerja sama.</p><span class="porch-card-cta">Buka informasi →</span></a><ul class="porch-card-sub"><li><a href="#informasi/lege-lex-dan-jure">Lege, Lex dan Jure</a></li><li><a href="#informasi/pro-kum-2026">Pro-Kum 2026</a></li><li><a href="#informasi/sosialisasi">Sosialisasi</a></li><li><a href="#informasi/pksksb">PKS / KSB</a></li></ul></article>
-            </div></div>
-            <div class="porch-slider-controls"><button type="button" class="porch-slider-arrow porch-slider-prev" aria-label="Kartu sebelumnya">‹</button><div class="porch-slider-dots" role="group" aria-label="Pilih kartu layanan"><button type="button" class="porch-slider-dot is-active" aria-label="Kartu 1: Umum dan Kepegawaian" aria-current="true"></button><button type="button" class="porch-slider-dot" aria-label="Kartu 2: Penomoran Arsip" aria-current="false"></button><button type="button" class="porch-slider-dot" aria-label="Kartu 3: Penjadwalan Kegiatan" aria-current="false"></button><button type="button" class="porch-slider-dot" aria-label="Kartu 4: Portal Web Umum dan Kepegawaian" aria-current="false"></button><button type="button" class="porch-slider-dot" aria-label="Kartu 5: Portal Web Kementerian Kesehatan" aria-current="false"></button><button type="button" class="porch-slider-dot" aria-label="Kartu 6: Informasi dan Regulasi" aria-current="false"></button></div><button type="button" class="porch-slider-arrow porch-slider-next" aria-label="Kartu berikutnya">›</button></div>
-            <p class="porch-slider-more"><a href="#layanan">Semua layanan →</a><a href="#informasi">Semua informasi →</a></p>
-            <p class="porch-slider-contact">Hubungi kami: <a href="tel:+6287779423682">+6287779423682</a> · <a href="https://www.instagram.com/dinkes_sumenep?igsh=MXJ3djveDNubWk0aw%3D%3D">@dinkes_sumenep</a></p>
-          </div>
-
-        </div></div>
-        <footer class="porch-help"><button type="button" class="porch-back">← Halaman depan</button><a class="porch-photo-credit" href="assets/reception-integrated.jpg" target="_blank" rel="noopener noreferrer">Lihat gambar resepsionis</a><a class="porch-desk-dashboard" href="#beranda">Dashboard <span aria-hidden="true">→</span></a></footer>
-      </div>
-    </section>`;
+`;
   document.body.append(welcome);
-  const deskRoom=welcome.querySelector('.porch-room');
-  deskRoom.append(welcome.querySelector('.porch-help'));
-  // Logo TERAS DINKES tampil di bilah atas meja layanan: pindahkan .porch-brand
-  // (yang sebelumnya disembunyikan CSS) ke dalam .porch-help sebagai item pertama,
-  // supaya logo terlihat di antara tombol "Halaman depan" dan "Dashboard".
-  const porchHelp=welcome.querySelector('.porch-help');
-  const porchBrand=welcome.querySelector('.porch-brand');
-  if(porchHelp&&porchBrand)porchHelp.insertBefore(porchBrand,porchHelp.querySelector('.porch-back'));
-  const deskMobile=matchMedia('(max-width: 800px)');
-  function alignDeskLabels(){
-    // Tombol "Halaman depan" dan "Dashboard" kini berada di bilah atas area meja
-    // layanan (diatur CSS), bukan lagi menempel pada rambu meja di foto. Bersihkan
-    // posisi inline lama supaya tidak menimpa aturan bilah atas.
-    [welcome.querySelector('.porch-back'),welcome.querySelector('.porch-desk-dashboard')].forEach((node)=>{
-      if(!node)return;
-      ['left','top','width','height','fontSize'].forEach((prop)=>{node.style[prop]='';});
-    });
-  }
-  new ResizeObserver(alignDeskLabels).observe(deskRoom);
   const welcomeMotion=matchMedia('(prefers-reduced-motion: reduce)');
-  const porchSlider=welcome.querySelector('.porch-slider');
-  if(porchSlider){
-    const porchViewport=porchSlider.querySelector('.porch-slider-viewport');
-    const porchCards=Array.from(porchSlider.querySelectorAll('.porch-card'));
-    const porchDots=Array.from(porchSlider.querySelectorAll('.porch-slider-dot'));
-    let porchIndex=0,porchTarget=0,porchScrollTimer,porchSettleTimer,porchProgrammatic=false,porchSettleAt=0;
-    function porchMark(index){
-      porchCards.forEach((card,i)=>card.classList.toggle('is-active',i===index));
-      porchDots.forEach((dot,i)=>{dot.classList.toggle('is-active',i===index);dot.setAttribute('aria-current',i===index?'true':'false');});
-    }
-    function porchCenter(index){
-      const card=porchCards[index];if(!card)return;
-      const target=card.offsetLeft+card.offsetWidth/2-porchViewport.clientWidth/2;
-      porchViewport.scrollTo({left:target,behavior:(welcomeMotion.matches||welcome.classList.contains('welcome-paused'))?'auto':'smooth'});
-    }
-    function porchSettle(){
-      porchProgrammatic=false;
-      porchViewport.style.scrollSnapType='';
-      porchSettleAt=Date.now();
-      porchIndex=porchTarget;
-      porchMark(porchIndex);
-    }
-    function porchGo(index){
-      const clamped=Math.max(0,Math.min(porchCards.length-1,index));
-      porchTarget=clamped;
-      porchIndex=clamped;
-      porchMark(porchIndex);
-      porchProgrammatic=true;
-      porchViewport.style.scrollSnapType='none';
-      porchCenter(porchIndex);
-      clearTimeout(porchSettleTimer);
-      porchSettleTimer=setTimeout(porchSettle,700);
-    }
-    porchSlider.querySelector('.porch-slider-prev').addEventListener('click',()=>porchGo(porchTarget-1));
-    porchSlider.querySelector('.porch-slider-next').addEventListener('click',()=>porchGo(porchTarget+1));
-    porchDots.forEach((dot,i)=>dot.addEventListener('click',()=>porchGo(i)));
-    porchViewport.addEventListener('scroll',()=>{
-      clearTimeout(porchScrollTimer);
-      if(porchProgrammatic){
-        porchScrollTimer=setTimeout(porchSettle,180);
-        return;
-      }
-      if(Date.now()-porchSettleAt<400)return;
-      porchScrollTimer=setTimeout(()=>{
-        const mid=porchViewport.scrollLeft+porchViewport.clientWidth/2;
-        let best=0,bestDist=Infinity;
-        porchCards.forEach((card,i)=>{const c=card.offsetLeft+card.offsetWidth/2;const d=Math.abs(c-mid);if(d<bestDist){bestDist=d;best=i;}});
-        if(best!==porchIndex){porchIndex=best;porchTarget=best;porchMark(porchIndex);}
-      },120);
-    },{passive:true});
-    new ResizeObserver(()=>porchCenter(porchIndex)).observe(porchViewport);
-    porchGo(0);
-  }
-  deskMobile.addEventListener('change',alignDeskLabels);
   const replayWelcome=element('button','Layar sambutan','welcome-replay');
   replayWelcome.type='button';topbar.insertBefore(replayWelcome,searchTrigger);
   let welcomeTimer;
@@ -2936,39 +2858,23 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   let welcomeScrollFrame;
   function updateWelcomeParallax(){
     welcomeScrollFrame=undefined;
-    const journey=welcome.querySelector('.porch-journey');
-    const progress=Math.max(0,Math.min(1,(welcome.scrollTop-journey.offsetTop)/Math.max(1,journey.offsetHeight-welcome.clientHeight)));
-    const reduced=welcomeMotion.matches||welcome.classList.contains('welcome-paused');
-    welcome.style.setProperty('--porch-scale',reduced?'1':String(1+progress*.035));
-    welcome.style.setProperty('--porch-tilt',reduced?'0deg':(1-progress)*2+'deg');
-    welcome.classList.toggle('porch-arrived',reduced||progress>.6);
-    if(reduced){
-      welcome.style.setProperty('--welcome-zoom','1');
-      welcome.style.setProperty('--welcome-rise','0px');
-      welcome.style.setProperty('--welcome-fade','0');
-      welcome.style.setProperty('--porch-rise','0px');
-    }else{
-      const offset=Math.min(welcome.scrollTop,900);
-      const depth=offset/900;
-      welcome.style.setProperty('--welcome-depth',offset*.16+'px');
-      welcome.style.setProperty('--welcome-foreground',offset*.05+'px');
-      welcome.style.setProperty('--welcome-zoom',String(1+depth*.06));
-      welcome.style.setProperty('--welcome-rise',String(depth*70)+'px');
-      welcome.style.setProperty('--welcome-fade',String(depth*.9));
-      welcome.style.setProperty('--porch-rise',String((1-progress)*40)+'px');
-    }
+    // Meja layanan sudah dihilangkan: tidak ada lagi parallax gulir ke porch.
+    // Variabel latar/konten dikembalikan ke posisi netral supaya foto blur
+    // dan tulisan di atasnya tetap diam dan jelas.
+    welcome.style.setProperty('--welcome-depth','0px');
+    welcome.style.setProperty('--welcome-foreground','0px');
+    welcome.style.setProperty('--welcome-zoom','1');
+    welcome.style.setProperty('--welcome-rise','0px');
+    welcome.style.setProperty('--welcome-fade','0');
+    welcome.style.setProperty('--porch-rise','0px');
+    welcome.classList.remove('porch-arrived');
   }
   welcome.addEventListener('scroll',()=>{
     if(!welcomeScrollFrame)welcomeScrollFrame=requestAnimationFrame(updateWelcomeParallax);
   },{passive:true});
-  welcome.querySelector('.welcome-scroll').textContent='Gulir menuju teras ↓';
-  welcome.querySelector('.welcome-scroll').addEventListener('click',()=>{const journey=welcome.querySelector('.porch-journey');const entry=matchMedia('(max-width: 800px)').matches?journey.offsetTop:journey.offsetTop+journey.offsetHeight-welcome.clientHeight;welcome.scrollTo({top:entry,behavior:welcomeMotion.matches?'instant':'smooth'});});
-  welcome.querySelector('.porch-back').addEventListener('click',()=>welcome.scrollTo({top:0,behavior:welcomeMotion.matches?'instant':'smooth'}));
   function updateWelcomeBrand(){
     welcome.querySelector('.welcome-brand strong').textContent=document.querySelector('.brand strong').textContent;
     welcome.querySelector('.welcome-brand img').src=document.querySelector('.brand-mark img').src;
-    welcome.querySelector('.porch-brand strong').textContent=document.querySelector('.brand strong').textContent;
-    welcome.querySelector('.porch-brand img').src=document.querySelector('.brand-mark img').src;
     welcome.querySelector('.welcome-subtitle').textContent=document.querySelector('.brand small').textContent;
   }
   new MutationObserver(updateWelcomeBrand).observe(document.querySelector('.brand'),{subtree:true,childList:true,attributes:true,attributeFilter:['src']});
@@ -2984,7 +2890,6 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     welcome.classList.remove('welcome-leaving');welcomeClosing=false;
     welcomeOpener=document.activeElement;setSidebar(false);
     updateWelcomeTime();welcome.showModal();
-    alignDeskLabels();
     welcome.scrollTop=0;welcome.style.setProperty('--welcome-depth','0px');welcome.style.setProperty('--welcome-foreground','0px');welcome.style.setProperty('--welcome-zoom','1');welcome.style.setProperty('--welcome-rise','0px');welcome.style.setProperty('--welcome-fade','0');welcome.style.setProperty('--porch-rise','0px');
     updateWelcomeParallax();
     document.body.classList.add('welcome-open');
@@ -3009,7 +2914,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     if(welcomeOpener===replayWelcome)replayWelcome.focus();
     else{topbarTitle.tabIndex=-1;topbarTitle.focus();}
   });
-  welcome.querySelector('.welcome-enter').addEventListener('click',()=>{const journey=welcome.querySelector('.porch-journey');const entry=matchMedia('(max-width: 800px)').matches?journey.offsetTop:journey.offsetTop+journey.offsetHeight-welcome.clientHeight;welcome.scrollTo({top:entry,behavior:welcomeMotion.matches?'instant':'smooth'});});
+  welcome.querySelector('.welcome-enter').addEventListener('click',()=>{location.hash='#beranda';closeWelcome();});
   welcome.querySelector('.welcome-search')?.addEventListener('click',()=>{document.querySelector('#search-open')?.click();});
   welcome.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>closeWelcome()));
   window.addEventListener('hashchange',()=>{if(welcome.open)closeWelcome();});
