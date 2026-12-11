@@ -1459,6 +1459,84 @@ html:root[data-theme] .dashboard-layout .video-trigger:focus-visible{outline:3px
   html:root[data-theme] .dashboard-layout .video-trigger .thumb img{transition:none}
   html:root[data-theme] .dashboard-layout .video-trigger:hover .thumb img{transform:none}
 }
+
+/* Dashboard seperti referensi Classes (permintaan Zahra 19:14):
+   panel samping GELAP dark teal bergradasi, background konten TERANG
+   dengan gradasi warna yang diperkuat. Menggantikan sidebar terang
+   ivory Panel 3 sebelumnya; welcome screen tidak diubah. */
+html:root[data-theme],
+:root[data-theme="light"]{
+  --sidebar-bg:
+    radial-gradient(ellipse 120% 34% at 18% -6%,rgba(168,208,193,.42),transparent 62%),
+    radial-gradient(ellipse 110% 30% at 92% 104%,rgba(230,200,122,.30),transparent 64%),
+    linear-gradient(168deg,#14706a 0%,#0f5257 30%,#073b3a 62%,#042e2d 100%);
+  --sidebar-ink:#f4f1e4;
+  --sidebar-muted:#bcd8cb;
+  --sidebar-active:linear-gradient(110deg,#e6c87a,#f2dfa8 55%,#a8d0c1);
+}
+html:root[data-theme] .dashboard-layout .header{
+  background:
+    radial-gradient(ellipse 120% 34% at 18% -6%,rgba(168,208,193,.42),transparent 62%),
+    radial-gradient(ellipse 110% 30% at 92% 104%,rgba(230,200,122,.30),transparent 64%),
+    linear-gradient(168deg,#14706a 0%,#0f5257 30%,#073b3a 62%,#042e2d 100%);
+  color:#f4f1e4;
+  border-right:1px solid rgba(230,200,122,.45);
+  box-shadow:10px 0 36px rgba(4,46,45,.28);
+}
+html:root[data-theme] .dashboard-layout .header .brand strong{color:#fff}
+html:root[data-theme] .dashboard-layout .header .brand small{color:#cfe8dc}
+html:root[data-theme] .dashboard-layout .header .brand-mark{
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(244,241,228,.90));
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:inset 0 1px 0 #fff,0 8px 20px rgba(4,32,31,.28);
+}
+html:root[data-theme] .dashboard-layout .sidebar-label,
+html:root[data-theme] .dashboard-layout .sidebar-note,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group summary{color:#bcd8cb}
+html:root[data-theme] .dashboard-layout .sidebar-note strong{color:#f4f1e4}
+html:root[data-theme] .dashboard-layout .sidebar-note::after{background:linear-gradient(90deg,#e6c87a,#a8d0c1,#7fc8bc)}
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a{color:#eef3e4}
+html:root[data-theme] .dashboard-layout .header .custom-tabs{border-top:1px solid rgba(255,255,255,.16)}
+html:root[data-theme] .dashboard-layout .sidebar-navigation .current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a.current,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a.current,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a[aria-current]{
+  background:linear-gradient(110deg,#e6c87a,#f2dfa8 55%,#a8d0c1);
+  color:#073b3a;font-weight:700;
+  box-shadow:inset 3px 0 0 #fff7dd,0 8px 20px rgba(4,32,31,.30);
+}
+html:root[data-theme] .dashboard-layout .sidebar-navigation > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group > a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hover,
+html:root[data-theme] .dashboard-layout .sidebar-navigation summary:hover,
+html:root[data-theme] .dashboard-layout .header .custom-tabs a:hover{
+  background:rgba(168,208,193,.20);color:#fff;
+}
+html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group:has(>a.current) summary{color:#073b3a}
+html:root[data-theme] .dashboard-layout .header .admin-entry{
+  background:rgba(230,200,122,.16);color:#f7ecd0;border:1px solid rgba(230,200,122,.55);
+}
+html:root[data-theme] .dashboard-layout .header .admin-entry:hover{background:#e6c87a;color:#073b3a;border-color:#e6c87a}
+html:root[data-theme] .dashboard-layout .sidebar-footer{border-top:1px solid rgba(255,255,255,.16)}
+html:root[data-theme] .dashboard-layout .header .icon-button{
+  background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#f4f1e4;
+}
+html:root[data-theme] .dashboard-layout .header .icon-button:hover{background:rgba(168,208,193,.28);color:#fff}
+/* Background konten terang: gradasi warna ditambah/diperkuat */
+html:root[data-theme] body.dashboard-layout{
+  background:
+    radial-gradient(ellipse 68% 560px at 94% -6%,rgba(127,200,188,.85),transparent 70%),
+    radial-gradient(ellipse 62% 620px at -4% 30%,rgba(147,205,232,.82),transparent 72%),
+    radial-gradient(ellipse 54% 520px at 88% 92%,rgba(246,201,192,.58),transparent 72%),
+    radial-gradient(ellipse 50% 480px at 38% 108%,rgba(230,200,122,.55),transparent 72%),
+    radial-gradient(ellipse 46% 440px at 58% 42%,rgba(168,208,193,.55),transparent 74%),
+    linear-gradient(135deg,#e9f7f0 0%,#cdeaf0 34%,#f7ecd2 68%,#d3efe0 100%);
+  background-attachment:fixed;
+}
 </style>
 </head>
 <body class="dashboard-layout">
