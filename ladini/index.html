@@ -1536,6 +1536,15 @@ html:root[data-theme] .dashboard-layout .header .brand-mark{width:48px;height:48
   html:root[data-theme] .dashboard-layout .header .brand{gap:10px}
   html:root[data-theme] .dashboard-layout .header .brand-mark{width:46px;height:46px}
 }
+/* Judul halaman non-interaktif (mis. "Dashboard") menerima fokus
+   programatik setelah layar sambutan ditutup (tabIndex=-1 lalu focus()),
+   sehingga aturan global :focus-visible menggambar kotak outline di
+   sekeliling teks. Hilangkan kotak itu khusus judul non-interaktif;
+   indikator fokus keyboard untuk tautan/tombol/menu tetap tampil. */
+html:root[data-theme] .dashboard-layout .dashboard-heading h2:focus,
+html:root[data-theme] .dashboard-layout .dashboard-heading h2:focus-visible,
+html:root[data-theme] .dashboard-layout .profile-hero h1[tabindex="-1"]:focus,
+html:root[data-theme] .dashboard-layout .profile-hero h1[tabindex="-1"]:focus-visible{outline:none}
 </style>
 </head>
 <body class="dashboard-layout">
