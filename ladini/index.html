@@ -2814,6 +2814,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     });
   }
   new ResizeObserver(alignDeskLabels).observe(deskRoom);
+  const welcomeMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const porchSlider=welcome.querySelector('.porch-slider');
   if(porchSlider){
     const porchViewport=porchSlider.querySelector('.porch-slider-viewport');
@@ -2856,7 +2857,6 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   let welcomePhotoTimer;
   let welcomePhotoIndex=0;
   let welcomeOpener;
-  const welcomeMotion=matchMedia('(prefers-reduced-motion: reduce)');
   const pauseWelcome=welcome.querySelector('.welcome-pause');
   function setWelcomeMotion(paused){
     welcome.classList.toggle('welcome-paused',paused);
