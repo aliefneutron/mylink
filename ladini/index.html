@@ -2289,20 +2289,20 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-login { max-width: 460px; margin: 0 auto; text-align: left; }
 .dk-login label { display: block; margin: 0 0 12px; font-weight: 650; }
 .dk-login input, .dk-login select { display: block; width: 100%; margin-top: 6px; }
-  body.dash-login-mode .header, body.dash-login-mode .footer, body.dash-login-mode .skip { display: none; }
-  body.dash-login-mode { overflow: hidden; }
-  .dk-login-screen { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; background: linear-gradient(160deg, #073b3a 0%, #0f5257 55%, #3f8a7d 125%); }
-  .dk-login-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: clamp(24px, 5vw, 56px); background: rgba(253,253,247,.97); border-top: 4px solid var(--champagne); text-align: left; }
-  .dk-login-logo { display: block; width: 64px; height: auto; margin: 0 auto 10px; }
-  .dk-login-title { margin: 0; text-align: center; font-size: 22px; color: var(--forest); }
-  .dk-login-subtitle { margin: 4px 0 18px; text-align: center; color: var(--muted); font-size: 14px; }
-  .dk-login-tabs { display: flex; gap: 0; margin: 0 0 16px; padding: 4px; border-radius: 12px; background: rgba(168,208,193,.18); border: 1px solid var(--stroke); }
-  .dk-login-tabs button { flex: 1; padding: 10px 8px; border-radius: 9px; border: 0; background: transparent; color: var(--forest); font: inherit; font-weight: 650; cursor: pointer; }
-  .dk-login-tabs button[aria-pressed="true"] { background: var(--forest); color: #f4f1d8; box-shadow: inset 0 -3px 0 var(--champagne); }
-  .dk-login-panel[hidden] { display: none; }
-  .dk-login-submit { width: 100%; margin-top: 2px; }
-  .dk-login-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--sage); }
-  @media (max-width: 640px) { .dk-login-card { padding: 22px 18px 18px; } }
+body.dash-login-mode .header, body.dash-login-mode .footer, body.dash-login-mode .skip { display: none; }
+body.dash-login-mode { overflow: hidden; }
+.dk-login-screen { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; padding: clamp(16px, 4vw, 32px); background: linear-gradient(160deg, #073b3a 0%, #0f5257 55%, #3f8a7d 125%); }
+.dk-login-card { width: 100%; max-width: 440px; margin: auto; padding: 32px 28px 24px; background: rgba(253,253,247,.97); border: 1px solid rgba(230,200,122,.45); border-top: 4px solid var(--champagne); border-radius: 18px; box-shadow: 0 24px 60px rgba(4,32,31,.35), 0 4px 14px rgba(4,32,31,.18); text-align: left; }
+.dk-login-logo { display: block; width: 64px; height: auto; margin: 0 auto 10px; }
+.dk-login-title { margin: 0; text-align: center; font-size: 22px; color: var(--forest); }
+.dk-login-subtitle { margin: 4px 0 18px; text-align: center; color: var(--muted); font-size: 14px; }
+.dk-login-tabs { display: flex; gap: 0; margin: 0 0 16px; padding: 4px; border-radius: 12px; background: rgba(168,208,193,.18); border: 1px solid var(--stroke); }
+.dk-login-tabs button { flex: 1; padding: 10px 8px; border-radius: 9px; border: 0; background: transparent; color: var(--forest); font: inherit; font-weight: 650; cursor: pointer; }
+.dk-login-tabs button[aria-pressed="true"] { background: var(--forest); color: #f4f1d8; box-shadow: inset 0 -3px 0 var(--champagne); }
+.dk-login-panel[hidden] { display: none; }
+.dk-login-submit { width: 100%; margin-top: 2px; }
+.dk-login-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--sage); }
+@media (max-width: 640px) { .dk-login-screen { padding: 16px; } .dk-login-card { padding: 24px 18px 18px; border-radius: 16px; } }
 .dk-success { color: #0f766e; font-size: 13px; min-height: 1.4em; }
 .dk-gateway { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
 .dk-gateway h5 { margin: 0 0 6px; font-size: 14px; }
