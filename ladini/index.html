@@ -700,7 +700,8 @@ html:root[data-theme] .dashboard-layout .sidebar-navigation .nav-group li a:hove
 html:root[data-theme] .dashboard-layout .header .custom-tabs a:hover,
 html:root[data-theme] .dashboard-layout .header .custom-tabs a[aria-current] { background:#ffffff20; color:#fff; }
 .sidebar-footer { margin-top:16px; padding-top:0; flex-shrink:0; } .dashboard-layout .header>.top,.dashboard-layout .header>.custom-tabs,.dashboard-layout .header>.sidebar-footer { flex-shrink:0; } .dashboard-layout .header .top>* { flex-shrink:0; } .dashboard-layout .sidebar-navigation>* { flex-shrink:0; } @media(max-height:700px){.dashboard-layout .header{padding-top:18px}.dashboard-layout .header .brand{margin-bottom:18px}.sidebar-footer{margin-top:12px}}
-html:root[data-theme] .dashboard-layout .header .admin-entry { position:static!important; width:100%; min-height:44px; padding:11px 15px; border:1px solid #e6c87a4d; border-radius:12px; background:#ffffff12; color:#fff; text-align:left; font-size:14px; }
+html:root[data-theme] .dashboard-layout .header .admin-entry { position:static!important; display:flex; align-items:center; gap:10px; width:100%; min-height:44px; padding:11px 15px; border:1px solid #e6c87a4d; border-radius:12px; background:#ffffff12; color:#fff; text-align:left; font-size:14px; }
+html:root[data-theme] .dashboard-layout .header .admin-entry svg { width:20px; height:20px; flex:0 0 20px; }
 .sidebar-note { position:relative; overflow:hidden; display:flex; flex-direction:column; gap:4px; padding:23px 13px 14px; font-size:12px; color:#dce0c9; }
 .sidebar-note::after { content:''; display:block; width:60px; height:3px; margin-top:12px; border-radius:4px; background:linear-gradient(90deg,#e6c87a 33%,#a8d0c1 33%,#a8d0c1 66%,#f2dfa8 66%); }
 .sidebar-toggle,.sidebar-backdrop { display:none; }
@@ -2240,17 +2241,17 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   .dk-profile-head { flex-direction: column; align-items: flex-start; }
 }
 </style>
-<button type="button" class="admin-entry" id="admin-open" hidden>Admin</button>
+<button type="button" class="admin-entry" id="admin-open" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>Setting</button>
 <dialog id="admin-dialog" class="admin-dialog" aria-labelledby="admin-title">
   <div class="dialog-head">
-    <h2 id="admin-title">Admin TERAS DINKES</h2>
-    <form method="dialog"><button class="icon-button" aria-label="Tutup panel admin">×</button></form>
+    <h2 id="admin-title">Setting TERAS DINKES</h2>
+    <form method="dialog"><button class="icon-button" aria-label="Tutup panel Setting">×</button></form>
   </div>
   <form id="admin-login" hidden>
     <div class="admin-login-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 2a6.5 6.5 0 0 0-6.23 8.35L2 17.62V22h4.38L8 20.38V18h2.38l2.98-2.98A6.5 6.5 0 1 0 15.5 2Zm2 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
     </div>
-    <h2 id="admin-login-title">Masuk Admin TERAS DINKES</h2>
+    <h2 id="admin-login-title">Masuk Setting TERAS DINKES</h2>
     <p class="admin-login-copy">Masukkan kode akses resmi untuk mengubah data TERAS DINKES.</p>
     <div class="admin-code-field">
       <input id="admin-code" name="code" type="password" autocomplete="current-password" aria-label="Kode akses" placeholder="Masukkan kode akses" maxlength="140" spellcheck="false" autocapitalize="none" required>
@@ -2582,7 +2583,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
           await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
           continue;
         }
-        throw new Error('Layanan admin sedang lambat atau tidak terhubung. Silakan coba lagi beberapa saat lagi.');
+        throw new Error('Layanan Setting sedang lambat atau tidak terhubung. Silakan coba lagi beberapa saat lagi.');
       } finally {
         clearTimeout(timer);
       }
@@ -2621,7 +2622,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     activate('admin-change-code').reset();
     updateAdminChrome();
     showTab(activeTab);
-    void refreshAdminView().catch((error) => notice(error instanceof Error ? error.message : 'Data admin belum dapat dimuat.', true));
+    void refreshAdminView().catch((error) => notice(error instanceof Error ? error.message : 'Data Setting belum dapat dimuat.', true));
   }
 
   async function run(control, operation) {
@@ -2630,7 +2631,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     try {
       await operation();
     } catch (error) {
-      notice(error instanceof Error && error.message !== 'Failed to fetch' ? error.message : 'Layanan admin sedang lambat atau tidak terhubung. Silakan coba lagi beberapa saat lagi.', true);
+      notice(error instanceof Error && error.message !== 'Failed to fetch' ? error.message : 'Layanan Setting sedang lambat atau tidak terhubung. Silakan coba lagi beberapa saat lagi.', true);
     } finally {
       control.disabled = false;
     }
@@ -2826,7 +2827,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   updateAdminChrome();
   adminButton.addEventListener('click', () => {
     notice('');
-    // Hangatkan koneksi dan jalur login layanan admin selagi pengguna mengetik kode akses.
+    // Hangatkan koneksi dan jalur login layanan Setting selagi pengguna mengetik kode akses.
     // Ping login memakai kode kosong dan hasilnya diabaikan sepenuhnya; hanya untuk membangunkan handler login.
     void fetch(root + '/api/content').catch(() => {});
     void fetch(root + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: '' }) }).catch(() => {});
@@ -2834,7 +2835,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     updateAdminChrome();
     dialog.showModal();
     const refresh = session ? refreshDashboard() : refreshAdminView();
-    void refresh.catch((error) => notice(error instanceof Error ? error.message : 'Data admin belum dapat dimuat.', true));
+    void refresh.catch((error) => notice(error instanceof Error ? error.message : 'Data Setting belum dapat dimuat.', true));
   });
   activate('admin-login-open').addEventListener('click', () => { notice(''); showLoginPanel(''); });
   activate('admin-login-cancel').addEventListener('click', () => {
@@ -2864,7 +2865,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     if (submitLabel) submitLabel.textContent = ' Memverifikasi… mohon tunggu, layanan kadang lambat';
     void run(submitButton || login, async () => {
       try {
-        notice('Memverifikasi kode akses… layanan admin kadang lambat, mohon tunggu sebentar.');
+        notice('Memverifikasi kode akses… layanan Setting kadang lambat, mohon tunggu sebentar.');
         const result = await request('login', { method: 'POST', body: { code } });
         session = result.session;
         login.reset();
@@ -3235,7 +3236,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       return figure;
     }));
     gallerySlide = Math.max(0, images.findIndex(image => image.id === selectedId));
-    if (!images.length) gallery.append(element('p', 'Belum ada gambar. Unggah melalui Admin → Galeri.', 'gallery-empty'));
+    if (!images.length) gallery.append(element('p', 'Belum ada gambar. Unggah melalui Setting → Galeri.', 'gallery-empty'));
     showGallerySlide();
   }
 
@@ -3330,7 +3331,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       const result=await request('sapa');
       sapaConnected=result.connected;sapaBookings=result.bookings||[];
       sapaFields.disabled=!sapaConnected;
-      sapaNotice(sapaStatus,sapaConnected?'Terhubung. Pesanan disimpan langsung ke spreadsheet kegiatan.':'Pemesanan belum dibuka. Admin perlu menyambungkan spreadsheet melalui Admin → SAPA.');
+      sapaNotice(sapaStatus,sapaConnected?'Terhubung. Pesanan disimpan langsung ke spreadsheet kegiatan.':'Pemesanan belum dibuka. Admin perlu menyambungkan spreadsheet melalui Setting → SAPA.');
       const select=activate('sapa-department-filter'),selected=select.value;
       select.replaceChildren(element('option','Semua bidang'));select.options[0].value='';
       for(const name of result.departments||[]){const option=element('option',name);option.value=name;select.append(option);}select.value=selected;
