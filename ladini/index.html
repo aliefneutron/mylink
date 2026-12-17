@@ -1962,8 +1962,16 @@ const visiblePages = [home, profile, ...directoryPages.values()];
 const mainNavigation = document.querySelector('.top nav');
 const pageLinks = mainNavigation.querySelectorAll('a[href^="#"]');
 let lastView;
+const legacyRoutes = {
+  'layanan/portal-web-hukum-kepegawaian-dan-umum': 'layanan/portal-web-umum-dan-kepegawaian',
+  'layanan/hukum-kepegawaian-dan-umum': 'layanan/umum-dan-kepegawaian'
+};
 function renderPage(focusHeading = false) {
-  const [route, params] = location.hash.slice(1).split('?', 2);
+  const [rawRoute, params] = location.hash.slice(1).split('?', 2);
+  const route = legacyRoutes[rawRoute] || rawRoute;
+  if (route !== rawRoute) {
+    history.replaceState(null, '', '#' + route + (params ? '?' + params : ''));
+  }
   const view = directoryPages.get(route) || (route === 'profil' ? profile : home);
   const activeRoute = view === home ? 'beranda' : route;
   const switched = lastView !== view;
@@ -2324,7 +2332,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
         node.dataset.videoUrl = change.url;
       } else {
         if (!/^#[A-Za-z0-9][A-Za-z0-9/?=%_.&-]*$/.test(change.url) && !change.url.startsWith('https://')) continue;
-        node.setAttribute('href',change.url);
+        node.setAttribute('href',change.url.replace('hukum-kepegawaian-dan-umum','umum-dan-kepegawaian'));
         const title = node.querySelector('strong');
         if(title) title.textContent = change.title;
         else node.textContent = change.title;
