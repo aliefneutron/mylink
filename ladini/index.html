@@ -4210,7 +4210,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   const DK_UNIT_KEY = 'teras-kep-unit';
   const dkRoot = activate('dash-pegawai');
   const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL','SK_Terakhir_URL','SK_Berkala_URL','SK_Kenaikan_Pangkat_URL','SK_CPNS_URL','SK_PNS_URL','Ijazah_URL','Transkrip_URL','TMT_Pangkat_Terakhir','TMT_Berkala_Terakhir','BUP_Tahun','Sisa_Cuti_Tahunan'];
-  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)', Dokumen_Ijazah_URL: 'Dokumen Ijazah (tautan URL)', Dokumen_Transkrip_URL: 'Dokumen Transkrip (tautan URL)', SK_Terakhir_URL: 'SK Terakhir', SK_Berkala_URL: 'SK Berkala Terakhir', SK_Kenaikan_Pangkat_URL: 'SK Kenaikan Pangkat Terakhir', SK_CPNS_URL: 'SK CPNS', SK_PNS_URL: 'SK PNS', Ijazah_URL: 'Ijazah Terakhir', Transkrip_URL: 'Transkrip Nilai', TMT_Pangkat_Terakhir: 'TMT Pangkat Terakhir', TMT_Berkala_Terakhir: 'TMT Berkala Terakhir', BUP_Tahun: 'Usia Pensiun (BUP, tahun)', Sisa_Cuti_Tahunan: 'Sisa Cuti Tahunan (hari)' };
+  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)', Dokumen_Ijazah_URL: 'Dokumen Ijazah (tautan URL)', Dokumen_Transkrip_URL: 'Dokumen Transkrip (tautan URL)', SK_Terakhir_URL: 'SK Terakhir', SK_Berkala_URL: 'SK Berkala Terakhir', SK_Kenaikan_Pangkat_URL: 'SK Kenaikan Pangkat Terakhir', SK_CPNS_URL: 'SK CPNS', SK_PNS_URL: 'SK PNS', Ijazah_URL: 'Ijazah Terakhir', Transkrip_URL: 'Transkrip Nilai', TMT_Pangkat_Terakhir: 'TMT Pangkat Terakhir', TMT_Berkala_Terakhir: 'TMT Berkala Terakhir', BUP_Tahun: 'Usia Pensiun (BUP, tahun)', Sisa_Cuti_Tahunan: 'Sisa Cuti Tahunan (hari)', Jenis_Jabatan: 'Jenis Jabatan' };
   const DK_DOC_FIELDS = [
     ['SK_Terakhir_URL', 'SK Terakhir'],
     ['SK_Berkala_URL', 'SK Berkala Terakhir'],
@@ -4261,8 +4261,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const fields = dkPegawaiFields();
     const iLulus = fields.indexOf('Tahun_Lulus');
     const iKtua = fields.indexOf('KTUA');
-    const tanpaDokumen = (list) => list.filter((field) => !DK_DOC_FIELD_SET.has(field) && !DK_PERIOD_FIELD_SET.has(field));
+    const tanpaDokumen = (list) => list.filter((field) => !DK_DOC_FIELD_SET.has(field) && !DK_PERIOD_FIELD_SET.has(field) && field !== 'Jenis_Jabatan');
     const posisi = iLulus >= 0 ? tanpaDokumen(fields.slice(iLulus + 1, iKtua >= 0 ? iKtua + 1 : fields.length)) : [];
+    if (fields.includes('Jenis_Jabatan')) {
+      const iJabatan = posisi.indexOf('Jabatan');
+      if (iJabatan >= 0) posisi.splice(iJabatan, 0, 'Jenis_Jabatan'); else posisi.push('Jenis_Jabatan');
+    }
     for (const field of DK_PERIOD_FIELDS) if (fields.includes(field)) posisi.push(field);
     return {
       identitas: tanpaDokumen(fields.slice(0, iLulus >= 0 ? iLulus + 1 : fields.length)),
@@ -4317,9 +4321,16 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const tmt = dkParseDate(pegawai && pegawai.TMT_Berkala_Terakhir);
     return tmt ? dkAddMonthsClamped(tmt, 24) : null;
   }
+  function dkPangkatPeriodeTahun(pegawai) {
+    return /tertentu/i.test(String((pegawai && pegawai.Jenis_Jabatan) || '')) ? 3 : 4;
+  }
+  function dkPangkatPeriodeLabel(pegawai) {
+    const tahun = dkPangkatPeriodeTahun(pegawai);
+    return tahun === 3 ? '(3 tahun, JFT)' : '(4 tahun)';
+  }
   function dkPangkatBerikutnya(pegawai) {
     const tmt = dkParseDate(pegawai && pegawai.TMT_Pangkat_Terakhir);
-    return tmt ? dkAddMonthsClamped(tmt, 48) : null;
+    return tmt ? dkAddMonthsClamped(tmt, dkPangkatPeriodeTahun(pegawai) * 12) : null;
   }
   function dkTanggalPensiun(pegawai) {
     const lahir = dkParseDate(pegawai && pegawai.Tanggal_Lahir);
@@ -4602,6 +4613,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       input = element('select');
       input.append(new Option('Pilih jenis kelamin', ''), new Option('Laki-laki', 'Laki-laki'), new Option('Perempuan', 'Perempuan'));
       input.value = value || '';
+    } else if (field === 'Jenis_Jabatan') {
+      input = element('select');
+      input.append(new Option('Pilih jenis jabatan', ''));
+      for (const pilihan of ['Fungsional Tertentu (JFT)', 'Fungsional Umum', 'Struktural', 'Pelaksana']) input.append(new Option(pilihan, pilihan));
+      if (value && !['Fungsional Tertentu (JFT)', 'Fungsional Umum', 'Struktural', 'Pelaksana'].includes(String(value))) input.append(new Option(String(value), String(value)));
+      input.value = value || '';
     } else {
       input = element('input');
       input.type = dkInputType(field);
@@ -4619,6 +4636,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       label.append(element('span', 'Kosongkan bila 58 tahun (umum). 60: pejabat struktural eselon I/II dan fungsional ahli madya; 65: fungsional ahli utama.', 'dk-hint'));
     }
     if (field === 'Sisa_Cuti_Tahunan') label.append(element('span', 'Sisa cuti tahunan tahun berjalan. Bila Riwayat Cuti terisi, profil menghitungnya otomatis dari riwayat.', 'dk-hint'));
+    if (field === 'Jenis_Jabatan') label.append(element('span', 'Periode kenaikan pangkat: Fungsional Tertentu (JFT) paling cepat 3 tahun; jenis jabatan lain 4 tahun.', 'dk-hint'));
     return label;
   }
   function dkRenderPegawaiForm(existing) {
@@ -4882,7 +4900,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
           dl.append(wrap);
         };
         addPeriodRow('Periode Berkala Berikutnya', berkala, dkPeriodStatus(berkala, 3), '');
-        addPeriodRow('Periode Kenaikan Pangkat Berikutnya', pangkat, dkPeriodStatus(pangkat, 6), '');
+        addPeriodRow('Periode Kenaikan Pangkat Berikutnya ' + dkPangkatPeriodeLabel(pegawai), pangkat, dkPeriodStatus(pangkat, 6), '');
         addPeriodRow('Masa Pensiun', pensiun, dkPeriodStatus(pensiun, 12), dkSisaMasaKerjaText(pensiun));
       }
       panels[key] = dl;
@@ -5044,7 +5062,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         const pensiun = dkTanggalPensiun(pegawai);
         const printRows = [
           ['Periode Berkala Berikutnya', berkala ? dkDateFmt.format(berkala) : '—'],
-          ['Periode Kenaikan Pangkat Berikutnya', pangkat ? dkDateFmt.format(pangkat) : '—'],
+          ['Periode Kenaikan Pangkat Berikutnya ' + dkPangkatPeriodeLabel(pegawai), pangkat ? dkDateFmt.format(pangkat) : '—'],
           ['Masa Pensiun', pensiun ? dkDateFmt.format(pensiun) + ' · ' + dkSisaMasaKerjaText(pensiun) : '—']
         ];
         for (const [labelText, valueText] of printRows) {
@@ -5453,6 +5471,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     example.Status_Pegawai = 'PNS';
     example.Unit_Kerja = dkRole === 'unit' ? dkUnit : (dkUnits[0] || 'Pamolokan');
     example.Jabatan = 'CONTOH Jabatan';
+    example.Jenis_Jabatan = 'Fungsional Tertentu (JFT)';
     const defs = dkRiwayatDefs();
     const filename = 'templat-data-kepegawaian';
     let done = false;
@@ -5483,7 +5502,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         ['8. Unit_Kerja harus persis salah satu dari daftar unit berikut:'],
         ...dkUnits.map((u) => [u]),
         ['9. Jenis_Kelamin diisi Laki-laki atau Perempuan.'],
-        ['10. Maksimal 500 baris per sheet per impor. Operator hanya dapat mengimpor data unitnya sendiri.']
+        ['10. Jenis_Jabatan diisi salah satu: Fungsional Tertentu (JFT), Fungsional Umum, Struktural, atau Pelaksana. Periode kenaikan pangkat: Fungsional Tertentu (JFT) paling cepat 3 tahun; jenis jabatan lain 4 tahun.'],
+        ['11. Maksimal 500 baris per sheet per impor. Operator hanya dapat mengimpor data unitnya sendiri.']
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(petunjuk), 'Petunjuk');
       XLSX.writeFile(wb, filename + '.xlsx');
