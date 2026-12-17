@@ -2314,7 +2314,10 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-dl dd { margin: 2px 0 0; font-weight: 600; word-break: break-word; }
 .dk-import-preview { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
 .dk-import-preview ul { margin: 8px 0; padding-left: 18px; font-size: 13px; }
-.dk-error-list { color: #b3261e; font-size: 13px; margin: 8px 0; padding-left: 18px; }
+.dk-error-list { color: #b3261e; font-size: 13px; margin: 8px 0; padding-left: 18px; max-height: 240px; overflow: auto; }
+.dk-import-sheet { margin: 12px 0; }
+.dk-import-sheet h5 { margin: 0 0 6px; font: 650 14px var(--heading); color: #073b3a; }
+.dk-import-progress { color: #0f5257; font-size: 13px; font-weight: 650; min-height: 1.4em; }
 .dk-pin-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 14px 0; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
 .dk-pin-form label { display: block; font-weight: 650; font-size: 13px; }
 .dk-pin-form input[type="password"] { display: block; width: 100%; margin-top: 5px; }
@@ -4981,9 +4984,98 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     if (value instanceof Date) return dkDateValue(value.toISOString());
     return String(value).trim();
   }
+  function dkRiwayatDefs() {
+    const defs = [];
+    const riwayat = dkSchema && dkSchema.riwayat ? dkSchema.riwayat : {};
+    const seen = new Set();
+    for (const [key, labelText] of DK_RIWAYAT_MENU) {
+      if (key === 'utama') continue;
+      const entry = riwayat[key];
+      if (entry && Array.isArray(entry.fields)) { defs.push({ key, label: entry.label || labelText, fields: entry.fields }); seen.add(key); }
+    }
+    for (const key of Object.keys(riwayat)) {
+      if (seen.has(key)) continue;
+      const entry = riwayat[key];
+      if (entry && Array.isArray(entry.fields)) defs.push({ key, label: entry.label || key, fields: entry.fields });
+    }
+    return defs;
+  }
+  function dkSheetName(label, key, used) {
+    let base = String(label || key || 'Riwayat').replace(/[\\/?*[\]:]/g, '-').replace(/\s+/g, ' ').trim();
+    if (!base) base = String(key || 'Riwayat');
+    let name = base.slice(0, 31).trim();
+    let n = 2;
+    while (used.has(name.toLowerCase())) {
+      const suffix = ' (' + n + ')';
+      name = base.slice(0, 31 - suffix.length).trim() + suffix;
+      n++;
+    }
+    used.add(name.toLowerCase());
+    return name;
+  }
+  function dkRiwayatHeaderMap(fields) {
+    const map = {};
+    for (const field of fields) {
+      map[dkNormalizeHeader(field)] = field;
+      map[dkNormalizeHeader(dkLabel(field))] = field;
+    }
+    map.nip = 'NIP'; map.nipbaru = 'NIP';
+    return map;
+  }
+  function dkMatchRiwayatSheet(name, defs) {
+    const norm = dkNormalizeHeader(name);
+    if (!norm) return null;
+    for (const def of defs) {
+      if (norm === dkNormalizeHeader(def.label) || norm === dkNormalizeHeader(def.key)) return def;
+    }
+    return null;
+  }
+  function dkNonEmptyRows(aoa) {
+    const out = [];
+    (aoa || []).forEach((r, i) => { if (Array.isArray(r) && r.some((c) => dkCellText(c) !== '')) out.push({ row: r, baris: i + 1 }); });
+    return out;
+  }
+  function dkParsePegawaiSheet(aoa) {
+    const entries = dkNonEmptyRows(aoa);
+    const result = { rows: [], skippedExample: 0, missingKey: 0, mapped: [], unmapped: [], empty: entries.length < 2 };
+    if (result.empty) return result;
+    const headerMap = dkHeaderMap();
+    const headers = entries[0].row.map((h) => dkCellText(h));
+    const mapping = headers.map((h) => headerMap[dkNormalizeHeader(h)] || '');
+    result.mapped = headers.map((h, i) => mapping[i] ? h + ' → ' + dkLabel(mapping[i]) : '').filter(Boolean);
+    result.unmapped = headers.filter((h, i) => h && !mapping[i]);
+    for (let i = 1; i < entries.length; i++) {
+      const rec = {};
+      headers.forEach((h, idx) => { if (mapping[idx]) rec[mapping[idx]] = dkCellText(entries[i].row[idx]); });
+      if (/contoh/i.test(rec.NIP_Baru || '') || /contoh/i.test(rec.Nama || '')) { result.skippedExample++; continue; }
+      if (!rec.NIP_Baru || !rec.Nama) result.missingKey++;
+      rec.__baris = entries[i].baris;
+      result.rows.push(rec);
+    }
+    return result;
+  }
+  function dkParseRiwayatSheet(aoa, def) {
+    const entries = dkNonEmptyRows(aoa);
+    const result = { type: def.key, label: def.label, fields: def.fields, rows: [], skippedExample: 0, missingNip: 0, mapped: [], unmapped: [], empty: entries.length < 2 };
+    if (result.empty) return result;
+    const headerMap = dkRiwayatHeaderMap(def.fields);
+    const headers = entries[0].row.map((h) => dkCellText(h));
+    const mapping = headers.map((h) => headerMap[dkNormalizeHeader(h)] || '');
+    result.mapped = headers.map((h, i) => mapping[i] ? h + ' → ' + (mapping[i] === 'NIP' ? 'NIP' : dkLabel(mapping[i])) : '').filter(Boolean);
+    result.unmapped = headers.filter((h, i) => h && !mapping[i]);
+    for (let i = 1; i < entries.length; i++) {
+      const rec = {};
+      headers.forEach((h, idx) => { if (mapping[idx]) rec[mapping[idx]] = dkCellText(entries[i].row[idx]); });
+      if (/contoh/i.test(rec.NIP || '')) { result.skippedExample++; continue; }
+      if (!rec.NIP) result.missingNip++;
+      rec.__baris = entries[i].baris;
+      result.rows.push(rec);
+    }
+    return result;
+  }
   function dkRenderImport() {
-    const title = element('h4', 'Impor Data Pegawai dari Excel', 'kep-detail-title');
-    const sub = element('p', 'Baris pertama berkas harus berisi judul kolom. Kolom dikenali dari nama field (mis. NIP_Baru) atau label tampil (mis. NIP Baru). NIP Baru dan Nama wajib terisi; tanggal memakai format YYYY-MM-DD; Unit_Kerja harus persis salah satu dari daftar unit. Maksimal 500 baris per impor.', 'kep-detail-sub');
+    const title = element('h4', 'Impor Data Pegawai & Riwayat dari Excel', 'kep-detail-title');
+    const sub = element('p', 'Satu berkas Excel dapat berisi sheet Data Pegawai dan sheet riwayat (Pangkat / Golongan, Pendidikan, Jabatan, dan seterusnya — gunakan Unduh Templat). Sheet Data Pegawai diimpor lebih dulu, lalu tiap sheet riwayat; NIP pada sheet riwayat harus sama dengan NIP_Baru pegawai. Baris pertama tiap sheet adalah judul kolom; kolom dikenali dari nama field atau label tampil. NIP Baru dan Nama wajib terisi; tanggal memakai format YYYY-MM-DD; Unit_Kerja harus persis salah satu dari daftar unit. Maksimal 500 baris per sheet. Berkas CSV hanya mengimpor Data Pegawai.', 'kep-detail-sub');
     const fileLabel = element('label', 'Pilih berkas Excel (.xlsx, .xls) atau CSV');
     const fileInput = element('input', '', 'dk-file-input'); fileInput.type = 'file'; fileInput.accept = '.xlsx,.xls,.csv';
     fileLabel.append(fileInput);
@@ -4997,92 +5089,162 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       if (!file) return;
       status.textContent = 'Membaca berkas…';
       try {
-        let aoa;
+        if (!dkSchema) { dkSchema = await dkRequest({ action: 'schema', token: dkToken }); dkUnits = Array.isArray(dkSchema.units) ? dkSchema.units : dkUnits; }
+        let sheets;
         if (/\.csv$/i.test(file.name)) {
-          aoa = dkParseCsv(await file.text());
+          sheets = [{ name: 'Data Pegawai', aoa: dkParseCsv(await file.text()) }];
         } else {
           let XLSX;
           try { XLSX = await dkLoadSheetJs(); }
           catch { throw new Error('Pustaka Excel gagal dimuat dari CDN. Simpan berkas sebagai CSV lalu impor berkas CSV tersebut.'); }
           const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+          sheets = wb.SheetNames.map((name) => ({ name, aoa: XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' }) }));
         }
-        dkBuildImportPreview(aoa, previewBox, status);
+        dkBuildImportPreview(sheets, previewBox, status);
       } catch (err) {
+        if (err.dkCode === 'session') { dkHandleError(err); return; }
         status.textContent = '';
         previewBox.append(element('p', err.message, 'kep-error'));
       }
     });
     dkRoot.replaceChildren(dkToolbar(), title, sub, fileLabel, status, previewBox, actions);
   }
-  function dkBuildImportPreview(aoa, previewBox, status) {
-    const rows = (aoa || []).filter((r) => Array.isArray(r) && r.some((c) => dkCellText(c) !== ''));
-    if (rows.length < 2) { previewBox.append(element('p', 'Berkas tidak berisi baris data. Pastikan baris pertama adalah judul kolom dan ada baris data di bawahnya.', 'kep-error')); return; }
-    const headerMap = dkHeaderMap();
-    const headers = rows[0].map((h) => dkCellText(h));
-    const mapping = headers.map((h) => headerMap[dkNormalizeHeader(h)] || '');
-    const mapped = headers.map((h, i) => mapping[i] ? h + ' → ' + dkLabel(mapping[i]) : '').filter(Boolean);
-    const unmapped = headers.filter((h, i) => h && !mapping[i]);
-    const dataRows = []; let skippedExample = 0; let missingKey = 0;
-    for (let i = 1; i < rows.length; i++) {
-      const rec = {};
-      headers.forEach((h, idx) => { if (mapping[idx]) rec[mapping[idx]] = dkCellText(rows[i][idx]); });
-      if (/contoh/i.test(rec.NIP_Baru || '') || /contoh/i.test(rec.Nama || '')) { skippedExample++; continue; }
-      if (!rec.NIP_Baru || !rec.Nama) missingKey++;
-      rec.__baris = i + 1;
-      dataRows.push(rec);
-    }
-    dkImport = { rows: dataRows };
-    status.textContent = 'Berkas terbaca: ' + kepNum(dataRows.length) + ' baris data.';
-    const box = element('div', '', 'dk-import-preview');
-    box.append(element('h4', 'Pratinjau impor'));
-    const list = element('ul');
-    list.append(element('li', 'Kolom terpetakan (' + mapped.length + '): ' + (mapped.join('; ') || 'tidak ada')));
-    if (unmapped.length) list.append(element('li', 'Kolom diabaikan: ' + unmapped.join(', ')));
-    if (skippedExample) list.append(element('li', 'Baris contoh templat dilewati: ' + skippedExample));
-    if (missingKey) list.append(element('li', 'Baris tanpa NIP Baru/Nama (akan gagal): ' + missingKey));
-    if (dataRows.length > 500) list.append(element('li', 'Jumlah baris melebihi 500. Pecah berkas menjadi beberapa bagian lalu impor bergantian.'));
-    box.append(list);
+  function dkImportPreviewTable(heads, rowsCells) {
     const tableWrap = element('div', '', 'kep-table-wrap');
     const table = element('table', '', 'kep-table');
     const thead = element('thead'); const headRow = element('tr');
-    for (const head of ['Baris', 'NIP Baru', 'Nama', 'Unit', 'Jabatan']) headRow.append(element('th', head));
+    for (const head of heads) headRow.append(element('th', head));
     thead.append(headRow);
     const tbody = element('tbody');
-    for (const rec of dataRows.slice(0, 5)) {
+    for (const cells of rowsCells) {
       const tr = element('tr');
-      tr.append(element('td', String(rec.__baris)), element('td', rec.NIP_Baru || '-'), element('td', rec.Nama || '-'), element('td', rec.Unit_Kerja || '-'), element('td', rec.Jabatan || '-'));
+      for (const cell of cells) tr.append(element('td', cell));
       tbody.append(tr);
     }
     table.append(thead, tbody); tableWrap.append(table);
-    box.append(tableWrap);
+    return tableWrap;
+  }
+  function dkBuildImportPreview(sheets, previewBox, status) {
+    const defs = dkRiwayatDefs();
+    let pegawaiIdx = sheets.findIndex((s) => dkNormalizeHeader(s.name) === 'datapagawai');
+    if (pegawaiIdx < 0) pegawaiIdx = sheets.findIndex((s) => dkNormalizeHeader(s.name) !== 'petunjuk' && !dkMatchRiwayatSheet(s.name, defs));
+    if (pegawaiIdx < 0) pegawaiIdx = 0;
+    const pegawai = dkParsePegawaiSheet(sheets[pegawaiIdx] ? sheets[pegawaiIdx].aoa : []);
+    pegawai.sheetName = sheets[pegawaiIdx] ? sheets[pegawaiIdx].name : 'Data Pegawai';
+    const riwayatList = [];
+    const ignoredSheets = [];
+    sheets.forEach((sheet, idx) => {
+      if (idx === pegawaiIdx) return;
+      if (dkNormalizeHeader(sheet.name) === 'petunjuk') return;
+      const def = dkMatchRiwayatSheet(sheet.name, defs);
+      if (!def) { ignoredSheets.push(sheet.name); return; }
+      const parsed = dkParseRiwayatSheet(sheet.aoa, def);
+      parsed.sheetName = sheet.name;
+      riwayatList.push(parsed);
+    });
+    const totalRows = pegawai.rows.length + riwayatList.reduce((sum, r) => sum + r.rows.length, 0);
+    if (!totalRows && !pegawai.skippedExample && !riwayatList.some((r) => r.skippedExample)) {
+      previewBox.append(element('p', 'Berkas tidak berisi baris data. Pastikan baris pertama tiap sheet adalah judul kolom dan ada baris data di bawahnya.', 'kep-error'));
+      return;
+    }
+    dkImport = { pegawai, riwayat: riwayatList };
+    status.textContent = 'Berkas terbaca: ' + kepNum(pegawai.rows.length) + ' baris Data Pegawai, ' + kepNum(riwayatList.reduce((sum, r) => sum + r.rows.length, 0)) + ' baris riwayat dari ' + riwayatList.length + ' sheet.';
+    const box = element('div', '', 'dk-import-preview');
+    box.append(element('h4', 'Pratinjau impor'));
+    const overLimit = [];
+    if (pegawai.rows.length > 500) overLimit.push('Data Pegawai');
+    for (const r of riwayatList) if (r.rows.length > 500) overLimit.push(r.label);
+    const pegawaiBox = element('div', '', 'dk-import-sheet');
+    pegawaiBox.append(element('h5', 'Sheet Data Pegawai — ' + kepNum(pegawai.rows.length) + ' baris data'));
+    const pList = element('ul');
+    pList.append(element('li', 'Kolom terpetakan (' + pegawai.mapped.length + '): ' + (pegawai.mapped.join('; ') || 'tidak ada')));
+    if (pegawai.unmapped.length) pList.append(element('li', 'Kolom diabaikan: ' + pegawai.unmapped.join(', ')));
+    if (pegawai.skippedExample) pList.append(element('li', 'Baris contoh templat dilewati: ' + pegawai.skippedExample));
+    if (pegawai.missingKey) pList.append(element('li', 'Baris tanpa NIP Baru/Nama (akan gagal): ' + pegawai.missingKey));
+    pegawaiBox.append(pList);
+    if (pegawai.rows.length) {
+      pegawaiBox.append(dkImportPreviewTable(['Baris', 'NIP Baru', 'Nama', 'Unit', 'Jabatan'],
+        pegawai.rows.slice(0, 5).map((rec) => [String(rec.__baris), rec.NIP_Baru || '-', rec.Nama || '-', rec.Unit_Kerja || '-', rec.Jabatan || '-'])));
+    }
+    box.append(pegawaiBox);
+    for (const r of riwayatList) {
+      const rBox = element('div', '', 'dk-import-sheet');
+      rBox.append(element('h5', 'Sheet ' + r.label + ' — ' + kepNum(r.rows.length) + ' baris data'));
+      const rList = element('ul');
+      rList.append(element('li', 'Kolom terpetakan (' + r.mapped.length + '): ' + (r.mapped.join('; ') || 'tidak ada')));
+      if (r.unmapped.length) rList.append(element('li', 'Kolom diabaikan: ' + r.unmapped.join(', ')));
+      if (r.skippedExample) rList.append(element('li', 'Baris contoh templat dilewati: ' + r.skippedExample));
+      if (r.missingNip) rList.append(element('li', 'Baris tanpa NIP (akan gagal): ' + r.missingNip));
+      rBox.append(rList);
+      if (r.rows.length) {
+        const sampleFields = r.fields.slice(0, 2);
+        rBox.append(dkImportPreviewTable(['Baris', 'NIP', ...sampleFields.map((f) => dkLabel(f))],
+          r.rows.slice(0, 3).map((rec) => [String(rec.__baris), rec.NIP || '-', ...sampleFields.map((f) => rec[f] || '-')])));
+      }
+      box.append(rBox);
+    }
+    if (ignoredSheets.length) box.append(element('p', 'Sheet diabaikan (tidak dikenali): ' + ignoredSheets.join(', ') + '.', 'kep-count'));
+    if (overLimit.length) box.append(element('p', 'Sheet melebihi 500 baris: ' + overLimit.join(', ') + '. Pecah berkas menjadi beberapa bagian lalu impor bergantian.', 'kep-error'));
+    const progress = element('p', '', 'dk-import-progress'); progress.setAttribute('aria-live', 'polite');
     const resultBox = element('div');
     const importBtn = kepButton('Impor sekarang', async () => {
-      if (dataRows.length > 500) { resultBox.replaceChildren(element('p', 'Jumlah baris melebihi 500. Pecah berkas lalu impor bergantian.', 'kep-error')); return; }
+      if (overLimit.length) { resultBox.replaceChildren(element('p', 'Ada sheet melebihi 500 baris: ' + overLimit.join(', ') + '. Pecah berkas lalu impor bergantian.', 'kep-error')); return; }
       importBtn.disabled = true;
-      resultBox.replaceChildren(element('p', 'Mengimpor…', 'kep-count'));
+      resultBox.replaceChildren();
+      const results = [];
+      const payloadOf = (rows) => rows.map((rec) => { const copy = { ...rec }; delete copy.__baris; return copy; });
+      const errorLines = (result, rows) => (Array.isArray(result.errors) ? result.errors : []).map((err) => {
+        const orig = rows[(Number(err.baris) || 0) - 2];
+        return 'Baris ' + (orig ? orig.__baris : err.baris) + ': ' + err.pesan;
+      });
       try {
-        const payloadRows = dataRows.map((rec) => { const copy = { ...rec }; delete copy.__baris; return copy; });
-        const result = await dkRequest({ action: 'importPegawai', token: dkToken, rows: payloadRows });
+        if (pegawai.rows.length) {
+          progress.textContent = 'Mengimpor Data Pegawai…';
+          try {
+            const result = await dkRequest({ action: 'importPegawai', token: dkToken, rows: payloadOf(pegawai.rows) });
+            results.push({ label: 'Data Pegawai', summary: kepNum(result.added) + ' pegawai baru, ' + kepNum(result.updated) + ' pegawai diperbarui', errors: errorLines(result, pegawai.rows) });
+          } catch (err) {
+            if (err.dkCode === 'session') throw err;
+            results.push({ label: 'Data Pegawai', summary: '', errors: [err.message] });
+          }
+        }
+        for (const r of riwayatList) {
+          if (!r.rows.length) continue;
+          progress.textContent = 'Mengimpor ' + r.label + '…';
+          try {
+            const result = await dkRequest({ action: 'importRiwayat', token: dkToken, type: r.type, rows: payloadOf(r.rows) });
+            let summary = kepNum(result.added) + ' riwayat ditambah, ' + kepNum(result.skipped) + ' dilewati (sudah ada/identik)';
+            if (result.updated) summary += ', ' + kepNum(result.updated) + ' diperbarui';
+            results.push({ label: r.label, summary, errors: errorLines(result, r.rows) });
+          } catch (err) {
+            if (err.dkCode === 'session') throw err;
+            results.push({ label: r.label, summary: '', errors: [err.message] });
+          }
+        }
+        progress.textContent = 'Impor selesai.';
         const done = element('div');
-        done.append(element('p', 'Impor selesai: ' + kepNum(result.added) + ' pegawai baru, ' + kepNum(result.updated) + ' pegawai diperbarui.', 'dk-success'));
-        const errors = Array.isArray(result.errors) ? result.errors : [];
-        if (errors.length) {
-          done.append(element('p', 'Baris yang gagal (' + errors.length + '):', 'kep-error'));
-          const ul = element('ul', '', 'dk-error-list');
-          for (const err of errors) ul.append(element('li', 'Baris ' + err.baris + ': ' + err.pesan));
-          done.append(ul);
+        for (const res of results) {
+          const resBox = element('div', '', 'dk-import-sheet');
+          resBox.append(element('h5', res.label));
+          if (res.summary) resBox.append(element('p', res.summary + '.', 'dk-success'));
+          if (res.errors.length) {
+            resBox.append(element('p', 'Baris yang gagal (' + res.errors.length + '):', 'kep-error'));
+            const ul = element('ul', '', 'dk-error-list');
+            for (const line of res.errors) ul.append(element('li', line));
+            resBox.append(ul);
+          }
+          done.append(resBox);
         }
         done.append(kepButton('Lihat daftar pegawai', () => void dkLoadList()));
         resultBox.replaceChildren(done);
       } catch (err) {
+        progress.textContent = '';
         if (err.dkCode === 'session') { dkHandleError(err); return; }
         resultBox.replaceChildren(element('p', err.message, 'kep-error'));
         importBtn.disabled = false;
       }
     });
-    box.append(importBtn, resultBox);
+    box.append(progress, importBtn, resultBox);
     previewBox.replaceChildren(box);
   }
   function dkDownload(blob, filename) {
@@ -5127,7 +5289,17 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       dkRenderList();
     } catch (error) { dkHandleError(error, () => dkRenderList()); }
   }
+  function dkContohValue(field) {
+    if (/url$/i.test(field)) return '';
+    if (dkInputType(field) === 'date') return '2026-01-01';
+    if (/tahun/i.test(field)) return '2026';
+    if (dkInputType(field) === 'number') return '1';
+    return 'CONTOH';
+  }
   async function dkTemplate() {
+    if (!dkSchema) {
+      try { dkSchema = await dkRequest({ action: 'schema', token: dkToken }); dkUnits = Array.isArray(dkSchema.units) ? dkSchema.units : dkUnits; } catch {}
+    }
     const fields = dkPegawaiFields();
     const example = {};
     for (const f of fields) example[f] = '';
@@ -5138,6 +5310,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     example.Status_Pegawai = 'PNS';
     example.Unit_Kerja = dkRole === 'unit' ? dkUnit : (dkUnits[0] || 'Pamolokan');
     example.Jabatan = 'CONTOH Jabatan';
+    const defs = dkRiwayatDefs();
     const filename = 'templat-data-kepegawaian';
     let done = false;
     try {
@@ -5145,16 +5318,29 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.aoa_to_sheet([fields, fields.map((f) => example[f])]);
       XLSX.utils.book_append_sheet(wb, ws, 'Data Pegawai');
+      const usedNames = new Set(['data pegawai', 'petunjuk']);
+      const sheetNames = [];
+      for (const def of defs) {
+        const headers = ['NIP', ...def.fields];
+        const contoh = headers.map((h) => h === 'NIP' ? 'CONTOH-0001' : dkContohValue(h));
+        const sheetName = dkSheetName(def.label, def.key, usedNames);
+        sheetNames.push(sheetName);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([headers, contoh]), sheetName);
+      }
       const petunjuk = [
         ['Petunjuk pengisian templat data kepegawaian'],
-        ['1. Baris pertama adalah judul kolom — jangan diubah.'],
+        ['Templat ini berisi sheet Data Pegawai dan sheet riwayat: ' + (sheetNames.join(', ') || '(tidak ada)') + '. Satu berkas dapat melengkapi data pegawai sekaligus riwayatnya.'],
+        ['1. Baris pertama tiap sheet adalah judul kolom — jangan diubah.'],
         ['2. Hapus baris CONTOH sebelum mengimpor (baris contoh otomatis dilewati saat impor).'],
-        ['3. NIP_Baru dan Nama wajib diisi. NIP yang sudah ada akan diperbarui, NIP baru akan ditambahkan.'],
-        ['4. Tanggal memakai format YYYY-MM-DD (contoh 1990-01-01).'],
-        ['5. Unit_Kerja harus persis salah satu dari daftar unit berikut:'],
+        ['3. Sheet Data Pegawai: NIP_Baru dan Nama wajib diisi. NIP yang sudah ada akan diperbarui, NIP baru akan ditambahkan.'],
+        ['4. Sheet riwayat: kolom NIP harus sama persis dengan NIP_Baru pegawai di sheet Data Pegawai. Satu pegawai boleh memiliki banyak baris riwayat. Baris riwayat yang identik dengan data tersimpan otomatis dilewati.'],
+        ['5. Urutan impor otomatis: Data Pegawai diimpor lebih dulu, lalu sheet riwayat satu per satu — cukup impor satu berkas ini sekali.'],
+        ['6. Tanggal memakai format YYYY-MM-DD (contoh 1990-01-01).'],
+        ['7. Kolom dokumen berakhiran _URL (mis. SK_Terakhir_URL, Dokumen_URL) diisi tautan berkas Drive bila ada; berkas juga dapat diunggah langsung dari profil pegawai di aplikasi.'],
+        ['8. Unit_Kerja harus persis salah satu dari daftar unit berikut:'],
         ...dkUnits.map((u) => [u]),
-        ['6. Jenis_Kelamin diisi Laki-laki atau Perempuan.'],
-        ['7. Maksimal 500 baris per impor. Operator hanya dapat mengimpor data unitnya sendiri.']
+        ['9. Jenis_Kelamin diisi Laki-laki atau Perempuan.'],
+        ['10. Maksimal 500 baris per sheet per impor. Operator hanya dapat mengimpor data unitnya sendiri.']
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(petunjuk), 'Petunjuk');
       XLSX.writeFile(wb, filename + '.xlsx');
