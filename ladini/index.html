@@ -2344,6 +2344,16 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: 1px; }
 .dk-badge-soon { background: rgba(230,200,122,.45); color: #073b3a; }
 .dk-badge-overdue { background: rgba(179,38,30,.14); color: #b3261e; }
+.dk-modal-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 18px; background: rgba(7,59,58,.55); backdrop-filter: blur(3px); }
+.dk-modal { width: min(440px, 100%); padding: 22px; border-radius: 18px; border: 1px solid var(--stroke); background: #f9fffc; box-shadow: 0 24px 60px rgba(7,59,58,.28); }
+.dk-modal h3 { margin: 0 0 8px; font: 750 17px/1.3 var(--heading); color: var(--ink); }
+.dk-modal p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.dk-modal-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.dk-modal-actions .button:disabled { opacity: .55; cursor: default; }
+.dk-btn-danger { color: #fff; background: #b3261e; border-color: #b3261e; }
+.dk-btn-danger:hover { background: #8f1d17; }
+.dk-toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 90; max-width: min(520px, calc(100% - 32px)); padding: 12px 18px; border-radius: 14px; background: var(--forest); color: #e6e2c2; font-size: 14px; font-weight: 600; box-shadow: 0 16px 40px rgba(7,59,58,.3); text-align: center; }
+.dk-toast-error { background: #b3261e; color: #fff; }
 @media (max-width: 980px) {
   .dk-profile-layout { grid-template-columns: 1fr; }
   .dk-menu { display: none; }
@@ -2353,6 +2363,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   .dk-field-grid, .dk-dl, .dk-pin-form, .dk-filters { grid-template-columns: 1fr; }
   .dk-doc-row { flex-direction: column; align-items: flex-start; }
   .dk-profile-head { flex-direction: column; align-items: flex-start; }
+  .dk-modal-actions { flex-direction: column-reverse; }
+  .dk-modal-actions .button { justify-content: center; width: 100%; }
 }
 </style>
 <button type="button" class="admin-entry" id="admin-open" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>Setting</button>
@@ -4597,11 +4609,95 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     tableWrap.append(table);
     dkRoot.replaceChildren(toolbar, roleLine, filters, countText, tableWrap);
   }
+  function dkToast(text, isError) {
+    const old = document.querySelector('.dk-toast');
+    if (old) old.remove();
+    const toast = element('div', text, 'dk-toast' + (isError ? ' dk-toast-error' : ''));
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+    setTimeout(() => toast.remove(), 4500);
+  }
+  function dkConfirmDialog(options) {
+    const opts = options || {};
+    return new Promise((resolve, reject) => {
+      const previousFocus = document.activeElement;
+      const overlay = element('div', '', 'dk-modal-overlay');
+      const modal = element('div', '', 'dk-modal');
+      modal.setAttribute('role', 'alertdialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'dk-modal-title');
+      modal.setAttribute('aria-describedby', 'dk-modal-message');
+      const title = element('h3', opts.title || 'Konfirmasi');
+      title.id = 'dk-modal-title';
+      const message = element('p', opts.message || '');
+      message.id = 'dk-modal-message';
+      const actions = element('div', '', 'dk-modal-actions');
+      const cancelButton = element('button', 'Batal', 'button profile-button');
+      cancelButton.type = 'button';
+      const confirmButton = element('button', opts.confirmLabel || 'Ya', 'button ' + (opts.danger === false ? 'primary' : 'dk-btn-danger'));
+      confirmButton.type = 'button';
+      actions.append(cancelButton, confirmButton);
+      modal.append(title, message, actions);
+      overlay.append(modal);
+      let settled = false;
+      let working = false;
+      const close = (value, error) => {
+        if (settled) return;
+        settled = true;
+        document.removeEventListener('keydown', onKeyDown, true);
+        overlay.remove();
+        if (previousFocus && previousFocus.focus) previousFocus.focus();
+        if (error) reject(error); else resolve(value);
+      };
+      const onKeyDown = (event) => {
+        if (event.key === 'Escape' && !working) { event.preventDefault(); close(false); return; }
+        if (event.key === 'Tab') {
+          const focusable = [cancelButton, confirmButton].filter((btn) => !btn.disabled);
+          if (!focusable.length) return;
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      };
+      cancelButton.addEventListener('click', () => { if (!working) close(false); });
+      overlay.addEventListener('click', (event) => { if (event.target === overlay && !working) close(false); });
+      confirmButton.addEventListener('click', async () => {
+        if (working) return;
+        if (!opts.action) { close(true); return; }
+        working = true;
+        cancelButton.disabled = true;
+        confirmButton.disabled = true;
+        confirmButton.textContent = opts.workingLabel || 'Memproses…';
+        try { await opts.action(); close(true); } catch (error) { close(false, error); }
+      });
+      document.addEventListener('keydown', onKeyDown, true);
+      document.body.append(overlay);
+      cancelButton.focus();
+    });
+  }
+  function dkRiwayatRowDetail(row) {
+    if (!row) return '';
+    const skip = ['ID', 'NIP', 'Unit_Kerja', 'Diubah_Pada', 'Diubah_Oleh'];
+    for (const key of Object.keys(row)) {
+      if (skip.includes(key) || /_URL$/i.test(key)) continue;
+      const value = row[key];
+      if (value !== undefined && value !== null && String(value).trim() !== '') return String(value).trim();
+    }
+    return '';
+  }
   async function dkDeletePegawai(row) {
-    if (!window.confirm('Hapus data pegawai ' + dkFullName(row) + ' (' + (row.NIP_Baru || '') + ')? Data riwayatnya ikut terhapus dan tidak dapat dikembalikan.')) return;
-    dkRenderLoading('Menghapus data pegawai…');
     try {
-      await dkRequest({ action: 'deletePegawai', token: dkToken, nip: row.NIP_Baru });
+      const done = await dkConfirmDialog({
+        title: 'Hapus data pegawai',
+        message: 'Hapus data pegawai ' + dkFullName(row) + ' (' + (row.NIP_Baru || '') + ')? Data riwayatnya ikut terhapus dan tidak dapat dikembalikan.',
+        confirmLabel: 'Hapus',
+        workingLabel: 'Menghapus…',
+        action: async () => { await dkRequest({ action: 'deletePegawai', token: dkToken, nip: row.NIP_Baru }); }
+      });
+      if (!done) return;
+      dkToast('Data pegawai ' + dkFullName(row) + ' telah dihapus.');
+      dkRenderLoading('Memuat daftar pegawai…');
       await dkLoadList();
     } catch (error) { dkHandleError(error, () => void dkLoadList()); }
   }
@@ -5028,11 +5124,19 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     panel.append(form);
   }
   async function dkDeleteRiwayat(type, row) {
-    if (!window.confirm('Hapus baris data ' + dkRiwayatLabel(type) + ' ini?')) return;
-    dkRenderLoading('Menghapus data…');
+    const detail = dkRiwayatRowDetail(row);
     try {
-      await dkRequest({ action: 'deleteRiwayat', token: dkToken, type, id: row.ID });
+      const done = await dkConfirmDialog({
+        title: 'Hapus data ' + dkRiwayatLabel(type),
+        message: 'Hapus baris data ' + dkRiwayatLabel(type) + (detail ? ' (' + detail + ')' : '') + ' ini? Tindakan ini tidak dapat dibatalkan.',
+        confirmLabel: 'Hapus',
+        workingLabel: 'Menghapus…',
+        action: async () => { await dkRequest({ action: 'deleteRiwayat', token: dkToken, type, id: row.ID }); }
+      });
+      if (!done) return;
       dkEditRiwayatId = '';
+      dkToast('Baris data ' + dkRiwayatLabel(type) + ' telah dihapus.');
+      dkRenderLoading('Memuat profil…');
       dkProfil = await dkRequest({ action: 'getProfil', token: dkToken, nip: dkProfil.pegawai.NIP_Baru });
       dkRenderProfil();
     } catch (error) { dkHandleError(error, () => dkRenderProfil()); }
@@ -5040,7 +5144,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   function dkPrintProfil() {
     const pegawai = dkProfil.pegawai || {};
     const win = window.open('', '_blank');
-    if (!win) { window.alert('Jendela cetak diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.'); return; }
+    if (!win) { dkToast('Jendela cetak diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.', true); return; }
     const doc = win.document;
     doc.title = 'Profil Pegawai — ' + dkFullName(pegawai);
     const style = doc.createElement('style');
@@ -5431,7 +5535,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   }
   async function dkExport() {
     const unitName = dkRole === 'admin' ? (dkListUnit || 'semua') : dkUnit;
-    if (!window.confirm('Ekspor data pegawai ' + (unitName === 'semua' ? 'semua unit' : 'unit ' + unitName) + ' ke Excel?')) return;
+    const confirmed = await dkConfirmDialog({ title: 'Ekspor data pegawai', message: 'Ekspor data pegawai ' + (unitName === 'semua' ? 'semua unit' : 'unit ' + unitName) + ' ke Excel?', confirmLabel: 'Ekspor', danger: false });
+    if (!confirmed) return;
     dkRenderLoading('Menyiapkan ekspor…');
     try {
       const payload = { action: 'exportPegawai', token: dkToken };
