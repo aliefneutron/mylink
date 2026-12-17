@@ -2337,6 +2337,10 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-berkas-error:empty { display: none; }
 .dk-upload-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 .dk-upload-status { color: var(--muted); font-size: 12px; font-weight: 400; }
+.dk-hint { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.dk-badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: 1px; }
+.dk-badge-soon { background: rgba(230,200,122,.45); color: #073b3a; }
+.dk-badge-overdue { background: rgba(179,38,30,.14); color: #b3261e; }
 @media (max-width: 980px) {
   .dk-profile-layout { grid-template-columns: 1fr; }
   .dk-menu { display: none; }
@@ -3642,6 +3646,25 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       } else pegawaiTotal = kepNum(dashStats.total);
     }
     addHighlight('Total pegawai', pegawaiTotal, false);
+    const statSegera = (field) => {
+      if (!dashStats) return '–';
+      if (dashUnitFilter) {
+        const perUnit = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).find((u) => u.unit === dashUnitFilter);
+        return perUnit && Number.isFinite(Number(perUnit[field])) ? kepNum(perUnit[field]) : '–';
+      }
+      return Number.isFinite(Number(dashStats[field])) ? kepNum(dashStats[field]) : '–';
+    };
+    const segeraAlert = (field) => {
+      if (!dashStats) return false;
+      if (dashUnitFilter) {
+        const perUnit = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).find((u) => u.unit === dashUnitFilter);
+        return Boolean(perUnit && Number(perUnit[field]) > 0);
+      }
+      return Number(dashStats[field]) > 0;
+    };
+    addHighlight('Berkala ≤3 bln', statSegera('berkalaSegera'), segeraAlert('berkalaSegera'));
+    addHighlight('Naik Pangkat ≤6 bln', statSegera('pangkatSegera'), segeraAlert('pangkatSegera'));
+    addHighlight('Pensiun ≤1 thn', statSegera('pensiunSegera'), segeraAlert('pensiunSegera'));
     addHighlight('Pengajuan antrean', kepNum(totals.antrean), false);
     addHighlight('Perlu tindak lanjut', kepNum(totals.tindak), totals.tindak > 0);
     addHighlight('Selesai (SK Terbit)', kepNum(totals.selesai), false);
@@ -4186,8 +4209,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   const DK_ROLE_KEY = 'teras-kep-role';
   const DK_UNIT_KEY = 'teras-kep-unit';
   const dkRoot = activate('dash-pegawai');
-  const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL','SK_Terakhir_URL','SK_Berkala_URL','SK_Kenaikan_Pangkat_URL','SK_CPNS_URL','SK_PNS_URL','Ijazah_URL','Transkrip_URL'];
-  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)', Dokumen_Ijazah_URL: 'Dokumen Ijazah (tautan URL)', Dokumen_Transkrip_URL: 'Dokumen Transkrip (tautan URL)', SK_Terakhir_URL: 'SK Terakhir', SK_Berkala_URL: 'SK Berkala Terakhir', SK_Kenaikan_Pangkat_URL: 'SK Kenaikan Pangkat Terakhir', SK_CPNS_URL: 'SK CPNS', SK_PNS_URL: 'SK PNS', Ijazah_URL: 'Ijazah Terakhir', Transkrip_URL: 'Transkrip Nilai' };
+  const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL','SK_Terakhir_URL','SK_Berkala_URL','SK_Kenaikan_Pangkat_URL','SK_CPNS_URL','SK_PNS_URL','Ijazah_URL','Transkrip_URL','TMT_Pangkat_Terakhir','TMT_Berkala_Terakhir','BUP_Tahun','Sisa_Cuti_Tahunan'];
+  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)', Dokumen_Ijazah_URL: 'Dokumen Ijazah (tautan URL)', Dokumen_Transkrip_URL: 'Dokumen Transkrip (tautan URL)', SK_Terakhir_URL: 'SK Terakhir', SK_Berkala_URL: 'SK Berkala Terakhir', SK_Kenaikan_Pangkat_URL: 'SK Kenaikan Pangkat Terakhir', SK_CPNS_URL: 'SK CPNS', SK_PNS_URL: 'SK PNS', Ijazah_URL: 'Ijazah Terakhir', Transkrip_URL: 'Transkrip Nilai', TMT_Pangkat_Terakhir: 'TMT Pangkat Terakhir', TMT_Berkala_Terakhir: 'TMT Berkala Terakhir', BUP_Tahun: 'Usia Pensiun (BUP, tahun)', Sisa_Cuti_Tahunan: 'Sisa Cuti Tahunan (hari)' };
   const DK_DOC_FIELDS = [
     ['SK_Terakhir_URL', 'SK Terakhir'],
     ['SK_Berkala_URL', 'SK Berkala Terakhir'],
@@ -4198,6 +4221,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     ['Transkrip_URL', 'Transkrip Nilai']
   ];
   const DK_DOC_FIELD_SET = new Set(DK_DOC_FIELDS.map(([field]) => field));
+  const DK_PERIOD_FIELDS = ['TMT_Pangkat_Terakhir', 'TMT_Berkala_Terakhir', 'BUP_Tahun', 'Sisa_Cuti_Tahunan'];
+  const DK_PERIOD_FIELD_SET = new Set(DK_PERIOD_FIELDS);
   const DK_RIWAYAT_MENU = [
     ['utama', 'Data Utama'], ['pangkat', 'Pangkat / Golongan'], ['pmk', 'Peninjauan Masa Kerja'],
     ['pendidikan', 'Pendidikan'], ['jabatan', 'Jabatan'], ['jabatan_tambahan', 'Jabatan Tambahan'],
@@ -4236,10 +4261,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const fields = dkPegawaiFields();
     const iLulus = fields.indexOf('Tahun_Lulus');
     const iKtua = fields.indexOf('KTUA');
-    const tanpaDokumen = (list) => list.filter((field) => !DK_DOC_FIELD_SET.has(field));
+    const tanpaDokumen = (list) => list.filter((field) => !DK_DOC_FIELD_SET.has(field) && !DK_PERIOD_FIELD_SET.has(field));
+    const posisi = iLulus >= 0 ? tanpaDokumen(fields.slice(iLulus + 1, iKtua >= 0 ? iKtua + 1 : fields.length)) : [];
+    for (const field of DK_PERIOD_FIELDS) if (fields.includes(field)) posisi.push(field);
     return {
       identitas: tanpaDokumen(fields.slice(0, iLulus >= 0 ? iLulus + 1 : fields.length)),
-      posisi: iLulus >= 0 ? tanpaDokumen(fields.slice(iLulus + 1, iKtua >= 0 ? iKtua + 1 : fields.length)) : [],
+      posisi,
       lainnya: iKtua >= 0 ? tanpaDokumen(fields.slice(iKtua + 1)) : []
     };
   }
@@ -4247,7 +4274,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const f = String(field);
     if (/url$/i.test(f)) return 'url';
     if (/(tanggal|tgl_|^tmt_)/i.test(f)) return 'date';
-    if (/(tahun|jml_|masa_kerja_|gaji_pokok|lama|jumlah_jam)/i.test(f)) return 'number';
+    if (/(tahun|jml_|masa_kerja_|gaji_pokok|lama|jumlah_jam|sisa_cuti|bup_)/i.test(f)) return 'number';
     return 'text';
   }
   function dkDateValue(value) {
@@ -4264,6 +4291,79 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return String(value || '');
     return kepDateTime.format(d) + ' WIB';
+  }
+  const dkDateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  function dkParseDate(value) {
+    const text = dkDateValue(value);
+    if (!text) return null;
+    const [y, m, d] = text.split('-').map(Number);
+    const date = new Date(y, m - 1, d);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  function dkAddMonthsClamped(date, months) {
+    const day = date.getDate();
+    const target = new Date(date.getFullYear(), date.getMonth() + months, 1);
+    const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    target.setDate(Math.min(day, lastDay));
+    return target;
+  }
+  function dkPeriodStatus(target, soonMonths) {
+    if (!target) return '';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (target < today) return 'lewat';
+    return target <= dkAddMonthsClamped(today, soonMonths) ? 'segera' : '';
+  }
+  function dkBerkalaBerikutnya(pegawai) {
+    const tmt = dkParseDate(pegawai && pegawai.TMT_Berkala_Terakhir);
+    return tmt ? dkAddMonthsClamped(tmt, 24) : null;
+  }
+  function dkPangkatBerikutnya(pegawai) {
+    const tmt = dkParseDate(pegawai && pegawai.TMT_Pangkat_Terakhir);
+    return tmt ? dkAddMonthsClamped(tmt, 48) : null;
+  }
+  function dkTanggalPensiun(pegawai) {
+    const lahir = dkParseDate(pegawai && pegawai.Tanggal_Lahir);
+    if (!lahir) return null;
+    const bup = Number(pegawai && pegawai.BUP_Tahun) || 58;
+    return dkAddMonthsClamped(lahir, bup * 12);
+  }
+  function dkSisaMasaKerjaText(pensiun) {
+    if (!pensiun) return '';
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (pensiun <= today) return 'sudah melewati usia pensiun';
+    let months = (pensiun.getFullYear() - today.getFullYear()) * 12 + (pensiun.getMonth() - today.getMonth());
+    if (pensiun.getDate() < today.getDate()) months--;
+    const tahun = Math.floor(months / 12); const bulan = months % 12;
+    const parts = [];
+    if (tahun) parts.push(tahun + ' tahun');
+    if (bulan || !parts.length) parts.push(bulan + ' bulan');
+    return 'sisa masa kerja ' + parts.join(' ');
+  }
+  function dkSisaCutiInfo(pegawai) {
+    const rows = (dkProfil && dkProfil.riwayat && Array.isArray(dkProfil.riwayat.cuti)) ? dkProfil.riwayat.cuti : [];
+    const tahunIni = new Date().getFullYear();
+    let terpakai = 0; let ada = false;
+    for (const row of rows) {
+      if (!/tahunan/i.test(String(row.Jenis_Cuti || ''))) continue;
+      const mulai = dkParseDate(row.Tgl_Mulai || row.Tgl_Permohonan || row.Tgl_Surat);
+      if (!mulai || mulai.getFullYear() !== tahunIni) continue;
+      const lama = Number(row.Lama_Hari ?? row.Lama);
+      if (Number.isFinite(lama)) { terpakai += lama; ada = true; }
+    }
+    if (ada) return { text: kepNum(Math.max(0, 12 - terpakai)) + ' hari (dari Riwayat Cuti: 12 − ' + kepNum(terpakai) + ' hari terpakai tahun ' + tahunIni + ')' };
+    const nilai = pegawai && pegawai.Sisa_Cuti_Tahunan;
+    return { text: nilai === undefined || nilai === null || nilai === '' ? '-' : kepNum(nilai) + ' hari' };
+  }
+  function dkPeriodBadge(status) {
+    if (status === 'lewat') return element('span', 'Lewat', 'dk-badge dk-badge-overdue');
+    if (status === 'segera') return element('span', 'Segera', 'dk-badge dk-badge-soon');
+    return null;
+  }
+  function dkPeriodCell(date, status) {
+    const td = element('td', date ? dkDateFmt.format(date) : '—');
+    const badge = dkPeriodBadge(status);
+    if (badge) td.append(badge);
+    return td;
   }
   function dkFullName(row) {
     const parts = [row.Gelar_Depan, row.Nama, row.Gelar_Belakang].map((v) => String(v || '').trim()).filter(Boolean);
@@ -4446,12 +4546,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const tableWrap = element('div', '', 'kep-table-wrap');
     const table = element('table', '', 'kep-table');
     const thead = element('thead'); const headRow = element('tr');
-    for (const head of ['Nama', 'NIP', 'Unit', 'Jabatan', 'Gol/R Akhir', 'Status', 'Pendidikan Terakhir', 'Diubah', 'Aksi']) headRow.append(element('th', head));
+    for (const head of ['Nama', 'NIP', 'Unit', 'Jabatan', 'Gol/R Akhir', 'Status', 'Pendidikan Terakhir', 'Berkala Berikutnya', 'Pensiun', 'Diubah', 'Aksi']) headRow.append(element('th', head));
     thead.append(headRow);
     const tbody = element('tbody');
     if (!dkList.length) {
       const tr = element('tr'); const td = element('td', 'Belum ada data pegawai. Gunakan Tambah Pegawai atau Impor Excel untuk mulai mengisi.');
-      td.colSpan = 9; tr.append(td); tbody.append(tr);
+      td.colSpan = 11; tr.append(td); tbody.append(tr);
     }
     for (const row of dkList) {
       const tr = element('tr');
@@ -4462,9 +4562,11 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         element('td', row.Jabatan || '-'),
         element('td', row.Gol_R_Akhir || '-'),
         element('td', row.Status_Pegawai || '-'),
-        element('td', row.Pendidikan_Terakhir || '-'),
-        element('td', row.Diubah_Pada ? dkFormatDateTime(row.Diubah_Pada) : '-')
+        element('td', row.Pendidikan_Terakhir || '-')
       );
+      const berkalaList = dkBerkalaBerikutnya(row);
+      const pensiunList = dkTanggalPensiun(row);
+      tr.append(dkPeriodCell(berkalaList, dkPeriodStatus(berkalaList, 3)), dkPeriodCell(pensiunList, dkPeriodStatus(pensiunList, 12)), element('td', row.Diubah_Pada ? dkFormatDateTime(row.Diubah_Pada) : '-'));
       const actions = element('td', '', 'dk-table-actions');
       actions.append(
         kepButton('Profil', () => void dkOpenProfil(row.NIP_Baru)),
@@ -4512,6 +4614,11 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     if (opts.readonly) { input.readOnly = true; if (input.tagName === 'SELECT') input.disabled = true; }
     if (field === 'NIP_Baru' || field === 'Nama') input.required = true;
     label.append(input);
+    if (field === 'BUP_Tahun') {
+      input.placeholder = '58';
+      label.append(element('span', 'Kosongkan bila 58 tahun (umum). 60: pejabat struktural eselon I/II dan fungsional ahli madya; 65: fungsional ahli utama.', 'dk-hint'));
+    }
+    if (field === 'Sisa_Cuti_Tahunan') label.append(element('span', 'Sisa cuti tahunan tahun berjalan. Bila Riwayat Cuti terisi, profil menghitungnya otomatis dari riwayat.', 'dk-hint'));
     return label;
   }
   function dkRenderPegawaiForm(existing) {
@@ -4753,11 +4860,30 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         } else if (/_URL$/i.test(field) && /^https?:\/\//i.test(String(value || ''))) {
           const errSpan = element('span', '', 'dk-berkas-error'); errSpan.setAttribute('aria-live', 'polite');
           dd.append(dkBerkasButtons(String(value), (message) => { errSpan.textContent = message; }), errSpan);
+        } else if (field === 'Sisa_Cuti_Tahunan') {
+          dd.textContent = dkSisaCutiInfo(pegawai).text;
         } else {
           dd.textContent = value === undefined || value === null || value === '' ? '-' : String(value);
         }
         wrap.append(dd);
         dl.append(wrap);
+      }
+      if (key === 'posisi') {
+        const berkala = dkBerkalaBerikutnya(pegawai);
+        const pangkat = dkPangkatBerikutnya(pegawai);
+        const pensiun = dkTanggalPensiun(pegawai);
+        const addPeriodRow = (labelText, date, status, extra) => {
+          const wrap = element('div');
+          wrap.append(element('dt', labelText));
+          const dd = element('dd', date ? dkDateFmt.format(date) + (extra ? ' · ' + extra : '') : '—');
+          const badge = dkPeriodBadge(status);
+          if (badge) dd.append(badge);
+          wrap.append(dd);
+          dl.append(wrap);
+        };
+        addPeriodRow('Periode Berkala Berikutnya', berkala, dkPeriodStatus(berkala, 3), '');
+        addPeriodRow('Periode Kenaikan Pangkat Berikutnya', pangkat, dkPeriodStatus(pangkat, 6), '');
+        addPeriodRow('Masa Pensiun', pensiun, dkPeriodStatus(pensiun, 12), dkSisaMasaKerjaText(pensiun));
       }
       panels[key] = dl;
     }
@@ -4908,8 +5034,25 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       for (const field of groups[key]) {
         const tr = doc.createElement('tr');
         const th = doc.createElement('th'); th.textContent = dkLabel(field);
-        const td = doc.createElement('td'); td.textContent = pegawai[field] === undefined || pegawai[field] === null || pegawai[field] === '' ? '-' : String(pegawai[field]);
+        const td = doc.createElement('td');
+        td.textContent = field === 'Sisa_Cuti_Tahunan' ? dkSisaCutiInfo(pegawai).text : (pegawai[field] === undefined || pegawai[field] === null || pegawai[field] === '' ? '-' : String(pegawai[field]));
         tr.append(th, td); table.append(tr);
+      }
+      if (key === 'posisi') {
+        const berkala = dkBerkalaBerikutnya(pegawai);
+        const pangkat = dkPangkatBerikutnya(pegawai);
+        const pensiun = dkTanggalPensiun(pegawai);
+        const printRows = [
+          ['Periode Berkala Berikutnya', berkala ? dkDateFmt.format(berkala) : '—'],
+          ['Periode Kenaikan Pangkat Berikutnya', pangkat ? dkDateFmt.format(pangkat) : '—'],
+          ['Masa Pensiun', pensiun ? dkDateFmt.format(pensiun) + ' · ' + dkSisaMasaKerjaText(pensiun) : '—']
+        ];
+        for (const [labelText, valueText] of printRows) {
+          const tr = doc.createElement('tr');
+          const th = doc.createElement('th'); th.textContent = labelText;
+          const td = doc.createElement('td'); td.textContent = valueText;
+          tr.append(th, td); table.append(tr);
+        }
       }
       doc.body.append(table);
     }
