@@ -2328,6 +2328,10 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-doc-status a { color: #0f5257; font-weight: 650; }
 .dk-doc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .dk-doc-msg { min-height: 1.4em; }
+.dk-berkas-actions { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dk-berkas-actions .button { min-height: 34px; padding: 5px 12px; font-size: 12px; }
+.dk-berkas-error { display: block; margin-top: 4px; color: #9c2b2b; font-size: 12px; word-break: break-word; }
+.dk-berkas-error:empty { display: none; }
 .dk-upload-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 .dk-upload-status { color: var(--muted); font-size: 12px; font-weight: 400; }
 @media (max-width: 980px) {
@@ -4631,6 +4635,49 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     input.addEventListener('change', () => { const file = input.files && input.files[0]; input.value = ''; if (file) onPick(file); });
     return input;
   }
+  async function dkFetchBerkas(url) {
+    const result = await dkRequest({ action: 'kepegFile', token: dkToken, url });
+    if (!result.dataBase64) throw new Error('Berkas tidak diterima dari layanan.');
+    const binary = atob(result.dataBase64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return { blob: new Blob([bytes], { type: result.mime || 'application/pdf' }), name: result.name || 'berkas.pdf' };
+  }
+  function dkBerkasButtons(url, reportError) {
+    const wrap = element('span', '', 'dk-berkas-actions');
+    const view = kepButton('Lihat berkas', async () => {
+      view.disabled = true; unduh.disabled = true;
+      view.textContent = 'Memuat berkas…';
+      const win = window.open('', '_blank');
+      try {
+        const berkas = await dkFetchBerkas(url);
+        const objectUrl = URL.createObjectURL(berkas.blob);
+        if (win) { win.location = objectUrl; }
+        else { const a = document.createElement('a'); a.href = objectUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.append(a); a.click(); a.remove(); }
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      } catch (err) {
+        if (win) win.close();
+        if (err.dkCode === 'session') { dkHandleError(err); return; }
+        reportError(err instanceof Error ? err.message : 'Berkas gagal dimuat. Coba lagi.');
+      } finally { view.disabled = false; unduh.disabled = false; view.textContent = 'Lihat berkas'; }
+    });
+    const unduh = kepButton('Unduh', async () => {
+      view.disabled = true; unduh.disabled = true;
+      unduh.textContent = 'Memuat berkas…';
+      try {
+        const berkas = await dkFetchBerkas(url);
+        const objectUrl = URL.createObjectURL(berkas.blob);
+        const a = document.createElement('a'); a.href = objectUrl; a.download = berkas.name;
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+      } catch (err) {
+        if (err.dkCode === 'session') { dkHandleError(err); return; }
+        reportError(err instanceof Error ? err.message : 'Berkas gagal diunduh. Coba lagi.');
+      } finally { view.disabled = false; unduh.disabled = false; unduh.textContent = 'Unduh'; }
+    });
+    wrap.append(view, unduh);
+    return wrap;
+  }
   function dkRenderDokumenPanel(pegawai) {
     const wrap = element('div');
     const msg = element('p', '', 'kep-count dk-doc-msg'); msg.setAttribute('aria-live', 'polite');
@@ -4643,8 +4690,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       info.append(element('span', labelText, 'dk-doc-name'));
       const status = element('span', '', 'dk-doc-status');
       if (ada) {
-        const a = element('a', 'Lihat berkas'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        status.append(a);
+        status.append(dkBerkasButtons(url, (message) => { msg.className = 'kep-error dk-doc-msg'; msg.textContent = message; }));
       } else status.textContent = 'Belum ada';
       info.append(status);
       const actions = element('div', '', 'dk-doc-actions');
@@ -4678,7 +4724,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       row.append(info, actions);
       list.append(row);
     }
-    wrap.append(element('p', 'Unggah berkas PDF maksimal 10 MB. Tautan berkas tersimpan pada data pegawai.', 'kep-count'), list, msg);
+    wrap.append(element('p', 'Unggah berkas PDF maksimal 10 MB. Berkas tersimpan di Drive dinas dan hanya dapat dibuka atau diunduh oleh admin atau operator instansi pegawai ini.', 'kep-count'), list, msg);
     return wrap;
   }
   function dkRenderUtamaPanel(panel, pegawai) {
@@ -4698,9 +4744,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         wrap.append(element('dt', dkLabel(field)));
         const dd = element('dd');
         const value = pegawai[field];
-        if (/_URL$/i.test(field) && /^https?:\/\//i.test(String(value || ''))) {
+        if (field === 'Foto_URL' && /^https?:\/\//i.test(String(value || ''))) {
           const a = element('a', 'Buka tautan'); a.href = String(value); a.target = '_blank'; a.rel = 'noopener noreferrer';
           dd.append(a);
+        } else if (/_URL$/i.test(field) && /^https?:\/\//i.test(String(value || ''))) {
+          const errSpan = element('span', '', 'dk-berkas-error'); errSpan.setAttribute('aria-live', 'polite');
+          dd.append(dkBerkasButtons(String(value), (message) => { errSpan.textContent = message; }), errSpan);
         } else {
           dd.textContent = value === undefined || value === null || value === '' ? '-' : String(value);
         }
@@ -4723,8 +4772,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   function dkDocCell(value) {
     const td = element('td');
     if (/^https?:\/\//i.test(String(value || ''))) {
-      const a = element('a', 'Dokumen'); a.href = String(value); a.target = '_blank'; a.rel = 'noopener noreferrer';
-      td.append(a);
+      const errSpan = element('span', '', 'dk-berkas-error'); errSpan.setAttribute('aria-live', 'polite');
+      td.append(dkBerkasButtons(String(value), (message) => { errSpan.textContent = message; }), errSpan);
     } else td.textContent = '-';
     return td;
   }
