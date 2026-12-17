@@ -4787,8 +4787,7 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     if (dkUnits.length) fillUnits(dkUnits);
     else dkLoadUnits().then(fillUnits).catch((err) => { error.textContent = err.message; });
     const submit = element('button', 'Masuk', 'button profile-button dk-login-submit'); submit.type = 'submit';
-    const note = element('p', 'Dashboard ini khusus admin Dinas dan operator unit. Admin melihat keseluruhan instansi; operator hanya instansinya. Sesi hanya disimpan selama browser ini terbuka.', 'admin-form-hint');
-    form.append(adminPanel, unitPanel, error, submit, note);
+    form.append(adminPanel, unitPanel, error, submit);
     const back = element('a', 'Kembali ke Beranda', 'dk-login-back'); back.href = '#beranda';
     card.append(toggle, form, back);
     screen.append(card);
