@@ -2296,6 +2296,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-gateway label { display: block; font-weight: 650; font-size: 13px; }
 .dk-gateway input, .dk-gateway select { display: block; width: 100%; margin-top: 5px; }
 .dk-gateway .dk-gw-status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+.dk-gateway [hidden] { display: none !important; }
 @media (max-width: 640px) { .dk-gateway .dk-gw-grid { grid-template-columns: 1fr; } }
 .dk-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 0 0 10px; }
 .dk-filters-single { grid-template-columns: 1fr; }
@@ -6002,6 +6003,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
       busy(false);
     }
+    syncProvider();
     void load();
     return box;
   }
