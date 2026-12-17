@@ -2438,14 +2438,32 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     const headers = {};
     if (auth) headers.Authorization = 'Bearer ' + session;
     if (body) headers['Content-Type'] = 'application/json';
-    const response = await fetch(root + '/api/' + path, { method, headers, body: body && JSON.stringify(body) });
-    if (response.status === 204) return;
-    const result = await response.json();
-    if (!response.ok) {
-      if (auth && response.status === 401) signedOut();
-      throw new Error(result.error || 'Permintaan tidak berhasil.');
+    const retryDelays = [2000, 5000];
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 45000);
+      let response;
+      try {
+        response = await fetch(root + '/api/' + path, { method, headers, body: body && JSON.stringify(body), signal: controller.signal });
+      } catch (error) {
+        // Hanya kegagalan jaringan (fetch throw / batas waktu) yang dicoba ulang.
+        // Jawaban server berapa pun statusnya tidak pernah diulang.
+        if (attempt < 2) {
+          await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+          continue;
+        }
+        throw new Error('Layanan admin sedang lambat atau tidak terhubung. Silakan coba lagi beberapa saat lagi.');
+      } finally {
+        clearTimeout(timer);
+      }
+      if (response.status === 204) return;
+      const result = await response.json();
+      if (!response.ok) {
+        if (auth && response.status === 401) signedOut();
+        throw new Error(result.error || 'Permintaan tidak berhasil.');
+      }
+      return result;
     }
-    return result;
   }
 
   function clearEdit() {
@@ -2483,7 +2501,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     try {
       await operation();
     } catch (error) {
-      notice(error instanceof Error && error.message !== 'Failed to fetch' ? error.message : 'Layanan admin tidak dapat dihubungi.', true);
+      notice(error instanceof Error && error.message !== 'Failed to fetch' ? error.message : 'Layanan admin sedang lambat atau tidak terhubung. Silakan coba lagi beberapa saat lagi.', true);
     } finally {
       control.disabled = false;
     }
@@ -2659,6 +2677,8 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   adminButton.hidden = false;
   adminButton.addEventListener('click', () => {
     notice('');
+    // Hangatkan koneksi ke layanan admin selagi pengguna mengetik kode akses.
+    void fetch(root + '/api/content').catch(() => {});
     dialog.showModal();
   });
   dialog.addEventListener('close', () => {
@@ -2674,12 +2694,22 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   login.addEventListener('submit', (event) => {
     event.preventDefault();
     const code = login.elements.code.value;
-    void run(event.submitter, async () => {
-      const result = await request('login', { method: 'POST', body: { code } });
-      session = result.session;
-      login.reset();
-      showCode(false);
-      await refreshDashboard();
+    const submitButton = event.submitter || login.querySelector('.admin-login-submit');
+    const submitLabel = submitButton ? [...submitButton.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim()) : null;
+    const originalLabel = submitLabel ? submitLabel.textContent : '';
+    if (submitLabel) submitLabel.textContent = ' Memverifikasi… mohon tunggu, layanan kadang lambat';
+    void run(submitButton || login, async () => {
+      try {
+        notice('Memverifikasi kode akses… layanan admin kadang lambat, mohon tunggu sebentar.');
+        const result = await request('login', { method: 'POST', body: { code } });
+        session = result.session;
+        login.reset();
+        showCode(false);
+        await refreshDashboard();
+        notice('');
+      } finally {
+        if (submitLabel) submitLabel.textContent = originalLabel;
+      }
     });
   });
   activate('admin-logout').addEventListener('click', (event) => {
