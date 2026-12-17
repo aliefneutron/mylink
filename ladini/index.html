@@ -3835,7 +3835,7 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
       return perUnit.get(key);
     };
     for (const entry of (Array.isArray(dashStats?.perUnit) ? dashStats.perUnit : [])) {
-      if (entry && entry.unit) ensure(entry.unit).pegawai = Number(entry.total) || 0;
+      if (entry && entry.unit) ensure(entry.unit).pegawai += Number(entry.total) || 0;
     }
     for (const cat of categories) {
       for (const unit of (Array.isArray(cat.units) ? cat.units : [])) {
