@@ -2297,7 +2297,10 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-gateway input, .dk-gateway select { display: block; width: 100%; margin-top: 5px; }
 .dk-gateway .dk-gw-status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
 .dk-gateway [hidden] { display: none !important; }
-@media (max-width: 640px) { .dk-gateway .dk-gw-grid { grid-template-columns: 1fr; } }
+.dk-gateway .dk-gw-sub { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--stroke); }
+.dk-gateway .dk-gw-sub h6 { margin: 0 0 6px; font-size: 13px; }
+.dk-gateway .dk-gw-key { max-width: 420px; }
+@media (max-width: 640px) { .dk-gateway .dk-gw-grid { grid-template-columns: 1fr; } .dk-gateway .dk-gw-key { max-width: none; } }
 .dk-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 0 0 10px; }
 .dk-filters-single { grid-template-columns: 1fr; }
 .dk-table-actions { white-space: nowrap; }
@@ -5939,7 +5942,19 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const testBtn = kepButton('Kirim Uji', () => void test());
     const runBtn = kepButton('Jalankan Pengingat Sekarang', () => void runNow());
     actions.append(saveBtn, testBtn, runBtn);
-    box.append(grid, actions, error, success, status);
+    const autoBox = element('div', '', 'dk-gw-sub');
+    autoBox.append(element('h6', 'Otomasi n8n (opsional)'));
+    autoBox.append(element('p', 'Kunci ini dipakai n8n untuk mengambil daftar pengingat (action automationReminders) tanpa login. Simpan kunci yang sama di workflow n8n.', 'kep-detail-sub'));
+    const keyLabel = element('label', 'Kunci Otomasi', 'dk-gw-key');
+    const autoKey = element('input'); autoKey.type = 'password'; autoKey.autocomplete = 'new-password'; autoKey.minLength = 16; autoKey.placeholder = 'Minimal 16 karakter';
+    keyLabel.append(autoKey, element('small', 'Kunci tidak pernah ditampilkan kembali setelah tersimpan.', 'pg-help'));
+    const keyActions = element('div', '', 'dk-form-actions');
+    const saveKeyBtn = kepButton('Simpan Kunci', () => void saveKey());
+    const genKeyBtn = kepButton('Buat Kunci Acak', () => genKey());
+    const copyKeyBtn = kepButton('Salin Kunci', () => void copyKey());
+    keyActions.append(saveKeyBtn, genKeyBtn, copyKeyBtn);
+    autoBox.append(keyLabel, keyActions);
+    box.append(grid, actions, error, success, status, autoBox);
     function showStatus(cfg) {
       status.replaceChildren(
         element('span', 'Terakhir berjalan: ' + (cfg && cfg.lastRun ? dkFormatDateTime(cfg.lastRun) : 'belum pernah') + ' · '),
@@ -5968,7 +5983,50 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       syncProvider();
       showStatus(cfg);
     }
-    function busy(on) { saveBtn.disabled = on; testBtn.disabled = on; runBtn.disabled = on; }
+    function busy(on) { saveBtn.disabled = on; testBtn.disabled = on; runBtn.disabled = on; saveKeyBtn.disabled = on; genKeyBtn.disabled = on; copyKeyBtn.disabled = on; }
+    function genKey() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const limit = Math.floor(256 / chars.length) * chars.length;
+      let key = '';
+      while (key.length < 32) {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+        for (const b of bytes) { if (b < limit && key.length < 32) key += chars[b % chars.length]; }
+      }
+      autoKey.value = key;
+      autoKey.type = 'password';
+      error.textContent = '';
+      success.textContent = 'Kunci acak terisi. Tekan "Salin Kunci" untuk menyalinnya ke workflow n8n, lalu "Simpan Kunci" untuk menyimpan.';
+    }
+    async function copyKey() {
+      const key = autoKey.value;
+      if (!key) { error.textContent = 'Belum ada kunci untuk disalin. Isi kunci atau tekan "Buat Kunci Acak" dulu.'; autoKey.focus(); return; }
+      error.textContent = '';
+      try {
+        await navigator.clipboard.writeText(key);
+        success.textContent = 'Kunci tersalin. Tempel kunci yang sama di workflow n8n.';
+      } catch (err) {
+        autoKey.type = 'text';
+        autoKey.focus();
+        autoKey.select();
+        success.textContent = 'Kunci ditampilkan agar dapat disalin manual, lalu tekan "Simpan Kunci".';
+      }
+    }
+    async function saveKey() {
+      const key = autoKey.value.trim();
+      error.textContent = ''; success.textContent = '';
+      if (key.length < 16) { error.textContent = 'Kunci Otomasi minimal 16 karakter.'; autoKey.focus(); return; }
+      busy(true);
+      try {
+        const res = await dkRequest({ action: 'automationKeySave', token: dkToken, apiKey: key });
+        if (!res || res.automationKeySet !== true) throw new Error('Kunci otomasi belum tersimpan.');
+        autoKey.value = '';
+        autoKey.type = 'password';
+        autoKey.placeholder = 'Kunci tersimpan — masukkan kunci baru untuk mengganti';
+        success.textContent = 'Kunci Otomasi tersimpan. Pastikan kunci yang sama tersimpan di workflow n8n.';
+      } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
+      busy(false);
+    }
     async function load() {
       try { applyCfg(await dkRequest({ action: 'waConfigGet', token: dkToken })); }
       catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = 'Gateway belum dapat dimuat: ' + err.message; }
