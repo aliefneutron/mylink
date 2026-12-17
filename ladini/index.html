@@ -372,6 +372,9 @@ dialog input { background: #0a2e2d; border-color: var(--stroke); }
 .admin-login-submit { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 42px; margin-top: 12px; border: 1px solid #b5ffe487; border-radius: 24px; background: linear-gradient(110deg, #91f7d3, #5bdfb9); color: #0a2e28; box-shadow: 0 0 22px #52d2aa30; font: 800 13px/1.4 Inter, 'Segoe UI', sans-serif; }
 .admin-login-submit:hover { background: linear-gradient(110deg, #b4fbe3, #77ecc9); }
 .admin-login-submit svg { width: 15px; height: 15px; }
+.admin-login-cancel { width: 100%; margin-top: 10px; }
+#admin-login-open { margin-left: auto; flex: 0 0 auto; }
+.admin-view-note { margin: 0 0 14px; padding: 10px 14px; border: 1px dashed var(--stroke); border-radius: 10px; color: var(--muted); font-size: 13px; }
 .admin-login-mode :focus-visible { outline-color: var(--green); }
 .admin-login-mode .admin-message { min-height: 0; margin: 12px 0 0; font-size: 13px; text-align: center; }
 .admin-login-mode .admin-message:empty { display: none; }
@@ -2209,17 +2212,17 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
 }
 </style>
 <button type="button" class="admin-entry" id="admin-open" hidden>Admin</button>
-<dialog id="admin-dialog" class="admin-dialog admin-login-mode" aria-labelledby="admin-login-title">
+<dialog id="admin-dialog" class="admin-dialog" aria-labelledby="admin-title">
   <div class="dialog-head">
     <h2 id="admin-title">Admin TERAS DINKES</h2>
     <form method="dialog"><button class="icon-button" aria-label="Tutup panel admin">×</button></form>
   </div>
-  <form id="admin-login">
+  <form id="admin-login" hidden>
     <div class="admin-login-mark" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 2a6.5 6.5 0 0 0-6.23 8.35L2 17.62V22h4.38L8 20.38V18h2.38l2.98-2.98A6.5 6.5 0 1 0 15.5 2Zm2 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
     </div>
     <h2 id="admin-login-title">Masuk Admin TERAS DINKES</h2>
-    <p class="admin-login-copy">Masukkan kode akses resmi untuk membuka panel Admin TERAS DINKES.</p>
+    <p class="admin-login-copy">Masukkan kode akses resmi untuk mengubah data TERAS DINKES.</p>
     <div class="admin-code-field">
       <input id="admin-code" name="code" type="password" autocomplete="current-password" aria-label="Kode akses" placeholder="Masukkan kode akses" maxlength="140" spellcheck="false" autocapitalize="none" required>
       <button type="button" id="admin-reveal-code" class="admin-reveal-code" aria-controls="admin-code" aria-pressed="false" aria-label="Tampilkan kode akses">
@@ -2231,10 +2234,11 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V7a4 4 0 1 1 8 0"/></svg>
       Verifikasi &amp; Masuk
     </button>
+    <button class="button profile-button admin-login-cancel" type="button" id="admin-login-cancel">Batal</button>
   </form>
   <p id="admin-message" class="admin-message" aria-live="polite"></p>
-  <div id="admin-dashboard" hidden>
-    <div class="admin-line admin-welcome"><div><p class="admin-eyebrow">RUANG KELOLA</p><strong id="admin-account"></strong></div><button class="button profile-button" type="button" id="admin-logout">Keluar</button></div>
+  <div id="admin-dashboard">
+    <div class="admin-line admin-welcome"><div><p class="admin-eyebrow">RUANG KELOLA</p><strong id="admin-account">Mode lihat — masuk untuk mengubah</strong></div><button class="button profile-button" type="button" id="admin-login-open">Masuk Admin</button><button class="button profile-button" type="button" id="admin-logout" hidden>Keluar</button></div>
     <div class="admin-metrics" aria-label="Ringkasan pengelolaan">
       <div><small>Konten aktif</small><strong id="admin-count-links">0</strong></div>
       <div><small>Gambar galeri</small><strong id="admin-count-images">0</strong></div>
@@ -2299,6 +2303,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     </section>
     <section class="admin-section" aria-labelledby="admin-security-title" data-admin-section="security" hidden>
       <div class="admin-section-heading"><h3 id="admin-security-title">Atur kode akses Anda</h3><p>Gunakan kode 10–128 karakter yang mudah Anda ingat. Kode lama berhenti berlaku setelah disimpan.</p></div>
+      <p class="admin-view-note" id="admin-security-note">Anda sedang dalam mode lihat. Masuk sebagai Admin untuk mengganti kode akses.</p>
       <form id="admin-change-code" class="admin-fields">
         <label class="admin-wide">Kode saat ini<input name="currentCode" type="password" autocomplete="current-password" maxlength="140" required></label>
         <label>Kode baru<input name="newCode" type="password" autocomplete="new-password" minlength="10" maxlength="128" required></label>
@@ -2389,6 +2394,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     pengumuman: 'Pengumuman', tautan: 'Tautan lainnya', teks: 'Teks halaman'
   };
   let session = '';
+  let loginWaiters = [];
   let editing = '';
   let currentAccount;
   let currentItems = [];
@@ -2495,7 +2501,53 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     message.dataset.error = String(error);
   }
 
+  function showLoginPanel(text) {
+    login.hidden = false;
+    dashboard.hidden = true;
+    dialog.classList.remove('kep-wide');
+    dialog.classList.add('admin-login-mode');
+    dialog.setAttribute('aria-labelledby', 'admin-login-title');
+    if (text) notice(text);
+    loginCode.focus();
+  }
+
+  function hideLoginPanel() {
+    login.hidden = true;
+    dashboard.hidden = false;
+    dialog.classList.remove('admin-login-mode');
+    if (activeTab === 'kepegawaian' || activeTab === 'datakepegawaian') dialog.classList.add('kep-wide');
+    dialog.setAttribute('aria-labelledby', 'admin-title');
+  }
+
+  function settleLoginWaiters(ok) {
+    const waiters = loginWaiters;
+    loginWaiters = [];
+    waiters.forEach((waiter) => {
+      if (ok) waiter.resolve();
+      else waiter.reject(new Error('Login dibatalkan. Perubahan belum disimpan.'));
+    });
+  }
+
+  function waitForLogin() {
+    return new Promise((resolve, reject) => {
+      loginWaiters.push({ resolve, reject });
+      showLoginPanel('Masuk dengan kode akses untuk melanjutkan perubahan.');
+    });
+  }
+
+  function updateAdminChrome() {
+    const loggedIn = Boolean(session);
+    activate('admin-login-open').hidden = loggedIn;
+    activate('admin-logout').hidden = !loggedIn;
+    if (!loggedIn) activate('admin-account').textContent = 'Mode lihat — masuk untuk mengubah';
+    activate('admin-accounts-tab').hidden = currentAccount?.role !== 'owner';
+    activate('admin-appearance-tab').hidden = currentAccount?.role !== 'owner';
+    activate('admin-security-note').hidden = loggedIn;
+  }
+
   async function request(path, { method = 'GET', body, auth = false } = {}) {
+    // Aksi yang membutuhkan sesi tidak pernah dikirim sebelum login kode akses berhasil.
+    if (auth && !session) await waitForLogin();
     const headers = {};
     if (auth) headers.Authorization = 'Bearer ' + session;
     if (body) headers['Content-Type'] = 'application/json';
@@ -2542,18 +2594,19 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
 
   function signedOut() {
     session = '';
+    currentAccount = null;
     login.reset();
     showCode(false);
-    login.hidden = false;
-    dashboard.hidden = true;
-    dialog.classList.add('admin-login-mode');
-    dialog.setAttribute('aria-labelledby', 'admin-login-title');
+    hideLoginPanel();
     codeBox.hidden = true;
     codeInput.value = '';
     clearEdit();
     activate('admin-change-code').reset();
-    currentAccount = null;
-    showTab('content');
+    updateAdminChrome();
+    showTab(activeTab);
+    if (activeTab === 'kepegawaian') kepOpen();
+    if (activeTab === 'datakepegawaian') dkOpen();
+    void refreshAdminView().catch((error) => notice(error instanceof Error ? error.message : 'Data admin belum dapat dimuat.', true));
   }
 
   async function run(control, operation) {
@@ -2591,14 +2644,10 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       ...builtInItems.map((item)=>{const change=changes.get(item.id);return {...item,...(change?.title&&{title:change.title,url:change.url,body:change.body||item.body}),hidden:Boolean(change?.hidden),id:'base-'+item.id};}),
       ...items
     ];
-    login.hidden = true;
-    dashboard.hidden = false;
-    dialog.classList.remove('admin-login-mode');
-    dialog.setAttribute('aria-labelledby', 'admin-title');
+    hideLoginPanel();
     const accountName = account.name === 'Pemilik LADINI' ? 'Pemilik TERAS DINKES' : account.name;
     activate('admin-account').textContent = accountName + ' · ' + (account.role === 'owner' ? 'Pemilik' : 'Editor');
-    activate('admin-accounts-tab').hidden = account.role !== 'owner';
-    activate('admin-appearance-tab').hidden = account.role !== 'owner';
+    updateAdminChrome();
     siteSettings = {value:{...defaultSettings,...(settings?.value||{})},version:settings?.version||0};
     fillAppearance(images);
     activate('admin-count-links').textContent = currentItems.filter(item=>!item.hidden).length;
@@ -2606,6 +2655,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     showTab(activeTab);
     renderItems();
     renderImages(images.filter(image=>image.purpose!=='logo'));
+    if (activeTab === 'sapa') void loadSapaAdmin();
     void request('stats?tz=' + encodeURIComponent(timezone)).then((stats) => {
       activate('admin-count-visitors').textContent = new Intl.NumberFormat('id-ID').format(stats.visitors_today);
     }).catch(() => {});
@@ -2620,6 +2670,28 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
         notice('Akses dicabut.');
       }));
     }));
+  }
+
+  async function refreshAdminView() {
+    const [{ items, overrides = [], settings }, { images }] = await Promise.all([request('content'), request('images')]);
+    const changes = new Map(overrides.map((item)=>[item.id,item]));
+    currentItems = [
+      ...builtInItems.map((item)=>{const change=changes.get(item.id);return {...item,...(change?.title&&{title:change.title,url:change.url,body:change.body||item.body}),hidden:Boolean(change?.hidden),id:'base-'+item.id};}),
+      ...items
+    ];
+    hideLoginPanel();
+    updateAdminChrome();
+    siteSettings = {value:{...defaultSettings,...(settings?.value||{})},version:settings?.version||0};
+    fillAppearance(images);
+    activate('admin-count-links').textContent = currentItems.filter(item=>!item.hidden).length;
+    activate('admin-count-images').textContent = images.filter(image=>image.purpose!=='logo').length;
+    showTab(activeTab);
+    renderItems();
+    renderImages(images.filter(image=>image.purpose!=='logo'));
+    if (activeTab === 'sapa') void loadSapaAdmin();
+    void request('stats?tz=' + encodeURIComponent(timezone)).then((stats) => {
+      activate('admin-count-visitors').textContent = new Intl.NumberFormat('id-ID').format(stats.visitors_today);
+    }).catch(() => {});
   }
 
   function renderItems() {
@@ -2736,15 +2808,29 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   }
   reveal.addEventListener('click', () => showCode(loginCode.type === 'password'));
   adminButton.hidden = false;
+  updateAdminChrome();
   adminButton.addEventListener('click', () => {
     notice('');
     // Hangatkan koneksi dan jalur login layanan admin selagi pengguna mengetik kode akses.
     // Ping login memakai kode kosong dan hasilnya diabaikan sepenuhnya; hanya untuk membangunkan handler login.
     void fetch(root + '/api/content').catch(() => {});
     void fetch(root + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: '' }) }).catch(() => {});
+    hideLoginPanel();
+    updateAdminChrome();
     dialog.showModal();
+    const refresh = session ? refreshDashboard() : refreshAdminView();
+    void refresh.catch((error) => notice(error instanceof Error ? error.message : 'Data admin belum dapat dimuat.', true));
+  });
+  activate('admin-login-open').addEventListener('click', () => { notice(''); showLoginPanel(''); });
+  activate('admin-login-cancel').addEventListener('click', () => {
+    settleLoginWaiters(false);
+    login.reset();
+    showCode(false);
+    hideLoginPanel();
+    notice('');
   });
   dialog.addEventListener('close', () => {
+    settleLoginWaiters(false);
     codeBox.hidden = true;
     codeInput.value = '';
     login.reset();
@@ -2768,7 +2854,12 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
         session = result.session;
         login.reset();
         showCode(false);
-        await refreshDashboard();
+        hideLoginPanel();
+        try {
+          await refreshDashboard();
+        } finally {
+          settleLoginWaiters(true);
+        }
         notice('');
       } finally {
         if (submitLabel) submitLabel.textContent = originalLabel;
@@ -3280,6 +3371,15 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   const sapaConnection=activate('admin-sapa-connection');
   async function loadSapaAdmin(){
     activate('admin-sapa-owner').hidden=currentAccount?.role!=='owner';
+    if(!session){
+      try {
+        const data=await request('sapa');
+        const bookings=data.bookings||[];
+        activate('admin-sapa-items').replaceChildren(...(bookings.length?bookings.map(item=>row(item.activity,item.start+' – '+item.end+' · '+item.person+(item.department?' · '+item.department:''))):[row('Belum ada pemesanan.','')]));
+        notice('Mode lihat SAPA — masuk sebagai Admin untuk mengubah pemesanan.');
+      }catch(error){activate('admin-sapa-items').replaceChildren(row('SAPA belum siap',error.message));}
+      return;
+    }
     try {
       const data=await request('admin/sapa',{auth:true});
       activate('admin-sapa-items').replaceChildren(...(data.bookings||[]).map(item=>{
