@@ -3861,6 +3861,15 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     }
     return stats;
   }
+  // Tampilan kolom Periode Pengajuan: awalan penomoran 23 tidak ditampilkan.
+  // Tanggal utuh (dd/mm/yyyy, dd-mm-yyyy, dd.mm.yyyy) dibiarkan apa adanya.
+  function kepPeriodePengajuanText(value) {
+    const text = String(value).trim();
+    if (/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(text)) return text;
+    const match = text.match(/^23(?:\s*[.\-–—:)\/]\s*|\s+|$)([\s\S]*)$/);
+    if (!match) return text;
+    return match[1].trim() || '-';
+  }
   function kepRenderDetail() {
     const summary = kepDetail?.summary || {};
     const rows = Array.isArray(kepDetail?.rows) ? kepDetail.rows : [];
@@ -3934,7 +3943,11 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
         if (flags.tindak) statusCell.append(element('span', 'Perlu tindak lanjut', 'kep-status-note'));
         else if (flags.selesai) statusCell.append(element('span', 'Selesai', 'kep-status-note'));
         tr.append(nameCell, element('td', row.unit || '-'), statusCell, element('td', row.statusPuskesmas || '-'));
-        for (const key of extraKeys) tr.append(element('td', row[key] === undefined || row[key] === null || row[key] === '' ? '-' : String(row[key])));
+        for (const key of extraKeys) {
+          let cellText = row[key] === undefined || row[key] === null || row[key] === '' ? '-' : String(row[key]);
+          if (cellText !== '-' && key.trim().toLocaleLowerCase('id').includes('periode pengajuan')) cellText = kepPeriodePengajuanText(cellText);
+          tr.append(element('td', cellText));
+        }
         tr.append(element('td', row.sumber || '-'));
         return tr;
       }));
