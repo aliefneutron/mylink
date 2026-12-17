@@ -2289,6 +2289,20 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-login { max-width: 460px; margin: 0 auto; text-align: left; }
 .dk-login label { display: block; margin: 0 0 12px; font-weight: 650; }
 .dk-login input, .dk-login select { display: block; width: 100%; margin-top: 6px; }
+  body.dash-login-mode .header, body.dash-login-mode .footer, body.dash-login-mode .skip { display: none; }
+  body.dash-login-mode { overflow: hidden; }
+  .dk-login-screen { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; background: linear-gradient(160deg, #073b3a 0%, #0f5257 55%, #3f8a7d 125%); }
+  .dk-login-card { width: 100%; max-width: none; min-height: 100dvh; margin: 0; padding: clamp(24px, 5vw, 56px); background: rgba(253,253,247,.97); border-top: 4px solid var(--champagne); text-align: left; }
+  .dk-login-logo { display: block; width: 64px; height: auto; margin: 0 auto 10px; }
+  .dk-login-title { margin: 0; text-align: center; font-size: 22px; color: var(--forest); }
+  .dk-login-subtitle { margin: 4px 0 18px; text-align: center; color: var(--muted); font-size: 14px; }
+  .dk-login-tabs { display: flex; gap: 0; margin: 0 0 16px; padding: 4px; border-radius: 12px; background: rgba(168,208,193,.18); border: 1px solid var(--stroke); }
+  .dk-login-tabs button { flex: 1; padding: 10px 8px; border-radius: 9px; border: 0; background: transparent; color: var(--forest); font: inherit; font-weight: 650; cursor: pointer; }
+  .dk-login-tabs button[aria-pressed="true"] { background: var(--forest); color: #f4f1d8; box-shadow: inset 0 -3px 0 var(--champagne); }
+  .dk-login-panel[hidden] { display: none; }
+  .dk-login-submit { width: 100%; margin-top: 2px; }
+  .dk-login-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--sage); }
+  @media (max-width: 640px) { .dk-login-card { padding: 22px 18px 18px; } }
 .dk-success { color: #0f766e; font-size: 13px; min-height: 1.4em; }
 .dk-gateway { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
 .dk-gateway h5 { margin: 0 0 6px; font-size: 14px; }
@@ -3988,6 +4002,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     }
   }
   function dashEnter() {
+    document.body.classList.remove('dash-login-mode');
     dashLoginRoot.hidden = true;
     dashShell.hidden = false;
     dashRenderToolbar();
@@ -3997,6 +4012,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   }
   function dashOpen() {
     if (!dkToken) { dashShowLogin(''); return; }
+    document.body.classList.remove('dash-login-mode');
     dashLoginRoot.hidden = true;
     dashShell.hidden = false;
     dashRenderToolbar();
@@ -4719,60 +4735,88 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   function dashShowLogin(messageText) {
     dashShell.hidden = true;
     dashLoginRoot.hidden = false;
-    const box = element('div', '', 'dk-login');
-    const toggle = element('div', '', 'dk-role-toggle');
-    const btnAdmin = element('button', 'Admin Dinas'); btnAdmin.type = 'button';
-    const btnUnit = element('button', 'Operator Unit'); btnUnit.type = 'button';
+    document.body.classList.add('dash-login-mode');
+    const screen = element('div', '', 'dk-login-screen');
+    const card = element('div', '', 'dk-login dk-login-card');
+    const brandImg = document.querySelector('.brand-mark img');
+    if (brandImg && brandImg.getAttribute('src')) {
+      const logo = element('img', '', 'dk-login-logo');
+      logo.src = brandImg.getAttribute('src');
+      logo.alt = 'Logo TERAS DINKES';
+      card.append(logo);
+    }
+    card.append(element('h2', 'Dashboard Kepegawaian', 'dk-login-title'));
+    card.append(element('p', 'Dinas Kesehatan Kabupaten Sumenep', 'dk-login-subtitle'));
+    const toggle = element('div', '', 'dk-role-toggle dk-login-tabs');
+    toggle.setAttribute('role', 'tablist');
+    const btnAdmin = element('button', 'Admin Dinas'); btnAdmin.type = 'button'; btnAdmin.setAttribute('role', 'tab');
+    const btnUnit = element('button', 'Operator Unit'); btnUnit.type = 'button'; btnUnit.setAttribute('role', 'tab');
     toggle.append(btnAdmin, btnUnit);
     const form = element('form');
     const error = element('p', messageText || '', 'kep-error'); error.setAttribute('aria-live', 'polite');
-    const fields = element('div');
-    const submit = element('button', 'Masuk', 'button profile-button'); submit.type = 'submit';
+    const adminPanel = element('div', '', 'dk-login-panel');
+    const adminLabel = element('label', 'Kata sandi dashboard');
+    const adminInput = element('input'); adminInput.type = 'password'; adminInput.required = true;
+    adminInput.autocomplete = 'current-password';
+    adminInput.placeholder = 'Masukkan kata sandi dashboard';
+    adminInput.setAttribute('aria-label', 'Kata sandi dashboard');
+    adminLabel.append(adminInput);
+    adminPanel.append(adminLabel);
+    const unitPanel = element('div', '', 'dk-login-panel');
+    const unitLabel = element('label', 'Instansi');
+    const unitSelect = element('select'); unitSelect.required = true; unitSelect.setAttribute('aria-label', 'Instansi');
+    unitSelect.append(new Option('Memuat daftar unit…', ''));
+    unitLabel.append(unitSelect);
+    const pinLabel = element('label', 'PIN Operator');
+    const pinInput = element('input'); pinInput.type = 'password'; pinInput.required = true;
+    pinInput.autocomplete = 'current-password';
+    pinInput.placeholder = 'Masukkan PIN unit';
+    pinInput.setAttribute('aria-label', 'PIN Operator');
+    pinLabel.append(pinInput);
+    unitPanel.append(unitLabel, pinLabel);
+    const fillUnits = (units) => {
+      const chosen = unitSelect.value;
+      unitSelect.replaceChildren(new Option('Pilih instansi', ''));
+      for (const unit of units) unitSelect.append(new Option(unit, unit));
+      if (chosen) unitSelect.value = chosen;
+    };
+    if (dkUnits.length) fillUnits(dkUnits);
+    else dkLoadUnits().then(fillUnits).catch((err) => { error.textContent = err.message; });
+    const submit = element('button', 'Masuk', 'button profile-button dk-login-submit'); submit.type = 'submit';
     const note = element('p', 'Dashboard ini khusus admin Dinas dan operator unit. Admin melihat keseluruhan instansi; operator hanya instansinya. Sesi hanya disimpan selama browser ini terbuka.', 'admin-form-hint');
-    form.append(fields, error, submit, note);
-    box.append(toggle, form);
-    const state = element('div', '', 'kep-state'); state.append(box);
-    dashLoginRoot.replaceChildren(state);
+    form.append(adminPanel, unitPanel, error, submit, note);
+    const back = element('a', 'Kembali ke Beranda', 'dk-login-back'); back.href = '#beranda';
+    card.append(toggle, form, back);
+    screen.append(card);
+    dashLoginRoot.replaceChildren(screen);
     let mode = 'admin';
-    let unitSelect = null; let secretInput = null;
-    function renderFields() {
-      btnAdmin.setAttribute('aria-pressed', String(mode === 'admin'));
-      btnUnit.setAttribute('aria-pressed', String(mode === 'unit'));
-      fields.replaceChildren();
-      unitSelect = null;
-      if (mode === 'unit') {
-        const label = element('label', 'Unit kerja');
-        unitSelect = element('select'); unitSelect.required = true; unitSelect.setAttribute('aria-label', 'Unit kerja');
-        unitSelect.append(new Option('Memuat daftar unit…', ''));
-        label.append(unitSelect);
-        fields.append(label);
-        dkLoadUnits().then((units) => {
-          unitSelect.replaceChildren(new Option('Pilih unit', ''));
-          for (const unit of units) unitSelect.append(new Option(unit, unit));
-        }).catch((err) => { error.textContent = err.message; });
-      }
-      const secretLabel = element('label', mode === 'admin' ? 'Kata sandi dashboard' : 'PIN operator');
-      secretInput = element('input'); secretInput.type = 'password'; secretInput.required = true;
-      secretInput.autocomplete = 'current-password';
-      secretInput.placeholder = mode === 'admin' ? 'Masukkan kata sandi dashboard' : 'Masukkan PIN unit';
-      secretInput.setAttribute('aria-label', mode === 'admin' ? 'Kata sandi dashboard' : 'PIN operator');
-      secretLabel.append(secretInput);
-      fields.append(secretLabel);
+    function renderTabs(focus) {
+      const adminActive = mode === 'admin';
+      btnAdmin.setAttribute('aria-pressed', String(adminActive));
+      btnAdmin.setAttribute('aria-selected', String(adminActive));
+      btnUnit.setAttribute('aria-pressed', String(!adminActive));
+      btnUnit.setAttribute('aria-selected', String(!adminActive));
+      adminPanel.hidden = !adminActive;
+      unitPanel.hidden = adminActive;
+      adminInput.required = adminActive;
+      unitSelect.required = !adminActive;
+      pinInput.required = !adminActive;
+      if (focus) (adminActive ? adminInput : unitSelect).focus();
     }
-    btnAdmin.addEventListener('click', () => { mode = 'admin'; error.textContent = ''; renderFields(); });
-    btnUnit.addEventListener('click', () => { mode = 'unit'; error.textContent = ''; renderFields(); });
-    renderFields();
+    btnAdmin.addEventListener('click', () => { mode = 'admin'; error.textContent = ''; renderTabs(true); });
+    btnUnit.addEventListener('click', () => { mode = 'unit'; error.textContent = ''; renderTabs(true); });
+    renderTabs(true);
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      submit.disabled = true; error.textContent = '';
+      submit.disabled = true; submit.textContent = 'Memverifikasi…'; error.textContent = '';
       try {
         let result;
         if (mode === 'admin') {
-          result = await dkRequest({ action: 'loginAdmin', password: secretInput.value });
+          result = await dkRequest({ action: 'loginAdmin', password: adminInput.value });
           dkRole = 'admin'; dkUnit = '';
         } else {
-          if (!unitSelect || !unitSelect.value) throw new Error('Pilih unit kerja terlebih dahulu.');
-          result = await dkRequest({ action: 'loginUnit', unit: unitSelect.value, pin: secretInput.value });
+          if (!unitSelect.value) throw new Error('Pilih unit kerja terlebih dahulu.');
+          result = await dkRequest({ action: 'loginUnit', unit: unitSelect.value, pin: pinInput.value });
           dkRole = 'unit'; dkUnit = result.unit || unitSelect.value;
         }
         dkToken = result.token || '';
@@ -4781,7 +4825,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         dashEnter();
       } catch (err) {
         error.textContent = err.message;
-        submit.disabled = false;
+        submit.disabled = false; submit.textContent = 'Masuk';
       }
     });
   }
@@ -6195,7 +6239,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   /* Dashboard Kepegawaian kini halaman tersendiri di panel samping (#dashboard-kepegawaian).
      Sesi dashboard (dkToken) berdiri sendiri: keluar dari Admin tidak mengakhirinya. */
   function dashRouteActive() { return location.hash.slice(1).split('?')[0] === 'dashboard-kepegawaian'; }
-  function dashRouteEnter() { if (dashRouteActive()) dashOpen(); }
+  function dashRouteEnter() { if (dashRouteActive()) dashOpen(); else document.body.classList.remove('dash-login-mode'); }
   window.addEventListener('hashchange', dashRouteEnter);
   dashRouteEnter();
 
