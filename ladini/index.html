@@ -5474,11 +5474,31 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       map[dkNormalizeHeader(field)] = field;
       map[dkNormalizeHeader(dkLabel(field))] = field;
     }
+    return map;
+  }
+  function dkPegawaiAliasMap() {
+    const map = {};
     map.nip = 'NIP_Baru'; map.namapegawai = 'Nama'; map.unit = 'Unit_Kerja';
     map.nohp = 'No_HP1'; map.hp = 'No_HP1'; map.telepon = 'No_HP1'; map.notelp = 'No_HP1';
     map.golongan = 'Gol_R_Akhir'; map.pangkatgolongan = 'Gol_R_Akhir';
-    map.tanggallahir = 'Tanggal_Lahir'; map.tglLahir = 'Tanggal_Lahir';
+    map.tgllahir = 'Tanggal_Lahir';
+    map.statuskepegawaian = 'Status_Pegawai';
+    map.jenjang = 'Pendidikan_Terakhir';
+    map.tmtpangkat = 'TMT_Pangkat_Terakhir'; map.tmtberkala = 'TMT_Berkala_Terakhir';
+    map.tmtgolongan = 'TMT_Gol_R';
+    const fields = new Set(dkPegawaiFields());
+    for (const key of Object.keys(map)) if (!fields.has(map[key])) delete map[key];
     return map;
+  }
+  function dkResolveMapping(headers, directMap, aliasMap) {
+    const mapping = headers.map((h) => directMap[dkNormalizeHeader(h)] || '');
+    const used = new Set(mapping.filter(Boolean));
+    headers.forEach((h, i) => {
+      if (mapping[i]) return;
+      const target = aliasMap[dkNormalizeHeader(h)];
+      if (target && !used.has(target)) { mapping[i] = target; used.add(target); }
+    });
+    return mapping;
   }
   function dkCellText(value) {
     if (value === undefined || value === null) return '';
@@ -5523,6 +5543,21 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     map.nip = 'NIP'; map.nipbaru = 'NIP';
     return map;
   }
+  function dkRiwayatAliasMap(def) {
+    const fields = def.fields;
+    const has = (f) => fields.includes(f);
+    const map = {};
+    if (has('Pendidikan')) map.jenjang = 'Pendidikan';
+    if (has('Tanggal_Lulus')) { map.tahunlulus = 'Tanggal_Lulus'; map.tanggalijazah = 'Tanggal_Lulus'; map.tgllulus = 'Tanggal_Lulus'; }
+    if (has('Golongan')) map.pangkatgolongan = 'Golongan';
+    if (has('PJ_Penetap')) { map.pejabatpenandatangan = 'PJ_Penetap'; map.pejabatpenetap = 'PJ_Penetap'; }
+    const tmtField = has('TMT') ? 'TMT' : fields.find((f) => /^TMT/.test(f));
+    if (tmtField) {
+      map.tmt = tmtField;
+      if (has('TMT_Golongan')) map.tmtpangkat = 'TMT_Golongan';
+    }
+    return map;
+  }
   function dkMatchRiwayatSheet(name, defs) {
     const norm = dkNormalizeHeader(name);
     if (!norm) return null;
@@ -5542,7 +5577,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     if (result.empty) return result;
     const headerMap = dkHeaderMap();
     const headers = entries[0].row.map((h) => dkCellText(h));
-    const mapping = headers.map((h) => headerMap[dkNormalizeHeader(h)] || '');
+    const mapping = dkResolveMapping(headers, headerMap, dkPegawaiAliasMap());
     result.mapped = headers.map((h, i) => mapping[i] ? h + ' → ' + dkLabel(mapping[i]) : '').filter(Boolean);
     result.unmapped = headers.filter((h, i) => h && !mapping[i]);
     for (let i = 1; i < entries.length; i++) {
@@ -5561,12 +5596,13 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     if (result.empty) return result;
     const headerMap = dkRiwayatHeaderMap(def.fields);
     const headers = entries[0].row.map((h) => dkCellText(h));
-    const mapping = headers.map((h) => headerMap[dkNormalizeHeader(h)] || '');
+    const mapping = dkResolveMapping(headers, headerMap, dkRiwayatAliasMap(def));
     result.mapped = headers.map((h, i) => mapping[i] ? h + ' → ' + (mapping[i] === 'NIP' ? 'NIP' : dkLabel(mapping[i])) : '').filter(Boolean);
     result.unmapped = headers.filter((h, i) => h && !mapping[i]);
     for (let i = 1; i < entries.length; i++) {
       const rec = {};
       headers.forEach((h, idx) => { if (mapping[idx]) rec[mapping[idx]] = dkCellText(entries[i].row[idx]); });
+      if (/^\d{4}(\.0+)?$/.test(rec.Tanggal_Lulus || '')) rec.Tanggal_Lulus = rec.Tanggal_Lulus.slice(0, 4) + '-01-01';
       if (/contoh/i.test(rec.NIP || '')) { result.skippedExample++; continue; }
       if (!rec.NIP) result.missingNip++;
       rec.__baris = entries[i].baris;
@@ -5576,7 +5612,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   }
   function dkRenderImport() {
     const title = element('h4', 'Impor Data Pegawai & Riwayat dari Excel', 'kep-detail-title');
-    const sub = element('p', 'Satu berkas Excel dapat berisi sheet Data Pegawai dan sheet riwayat (Pangkat / Golongan, Pendidikan, Jabatan, dan seterusnya — gunakan Unduh Templat). Sheet Data Pegawai diimpor lebih dulu, lalu tiap sheet riwayat; NIP pada sheet riwayat harus sama dengan NIP_Baru pegawai. Baris pertama tiap sheet adalah judul kolom; kolom dikenali dari nama field atau label tampil. NIP Baru dan Nama wajib terisi; tanggal memakai format YYYY-MM-DD; Unit_Kerja harus persis salah satu dari daftar unit. Maksimal 500 baris per sheet. Berkas CSV hanya mengimpor Data Pegawai.', 'kep-detail-sub');
+    const sub = element('p', 'Satu berkas Excel dapat berisi sheet Data Pegawai dan sheet riwayat (Pangkat / Golongan, Pendidikan, Jabatan, dan seterusnya — gunakan Unduh Templat). Sheet Data Pegawai diimpor lebih dulu, lalu tiap sheet riwayat; NIP pada sheet riwayat harus sama dengan NIP_Baru pegawai. Baris pertama tiap sheet adalah judul kolom; kolom dikenali dari nama field atau label tampil. NIP Baru dan Nama wajib terisi; tanggal memakai format YYYY-MM-DD; Unit_Kerja harus persis salah satu dari daftar unit. Maksimal 500 baris per sheet. Berkas CSV hanya mengimpor Data Pegawai. Judul kolom umum juga dikenali: Status Kepegawaian, Jenjang, Tahun Lulus, Tanggal Ijazah, Pangkat/Golongan, TMT, dan Pejabat Penandatangan.', 'kep-detail-sub');
     const fileLabel = element('label', 'Pilih berkas Excel (.xlsx, .xls) atau CSV');
     const fileInput = element('input', '', 'dk-file-input'); fileInput.type = 'file'; fileInput.accept = '.xlsx,.xls,.csv';
     fileLabel.append(fileInput);
@@ -5844,7 +5880,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         ...dkUnits.map((u) => [u]),
         ['9. Jenis_Kelamin diisi Laki-laki atau Perempuan.'],
         ['10. Jenis_Jabatan diisi salah satu: Fungsional Tertentu (JFT), Fungsional Umum, Struktural, atau Pelaksana. Periode kenaikan pangkat: Fungsional Tertentu (JFT) paling cepat 3 tahun; jenis jabatan lain 4 tahun.'],
-        ['11. Maksimal 500 baris per sheet per impor. Operator hanya dapat mengimpor data unitnya sendiri.']
+        ['11. Maksimal 500 baris per sheet per impor. Operator hanya dapat mengimpor data unitnya sendiri.'],
+        ['12. Bila memakai berkas Excel sendiri, judul kolom umum berikut juga dikenali: Status Kepegawaian (= Status_Pegawai), Jenjang (= Pendidikan), Tahun Lulus atau Tanggal Ijazah (= Tanggal_Lulus; tahun saja diubah menjadi 1 Januari tahun itu), Pangkat/Golongan (= Golongan), TMT (= TMT riwayat terkait), Pejabat Penandatangan (= PJ_Penetap). Kolom alias hanya dipakai bila kolom field aslinya tidak ada.']
       ];
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(petunjuk), 'Petunjuk');
       XLSX.writeFile(wb, filename + '.xlsx');
@@ -5869,18 +5906,30 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const grid = element('div', '', 'dk-gw-grid');
     const provLabel = element('label', 'Penyedia');
     const prov = element('select');
-    for (const [v, l] of [['fonnte', 'Fonnte'], ['wablas', 'Wablas']]) { const o = element('option', l); o.value = v; prov.append(o); }
-    provLabel.append(prov);
-    const tokenLabel = element('label', 'Token API');
+    for (const [v, l] of [['fonnte', 'Fonnte'], ['wablas', 'Wablas'], ['waha', 'WAHA (server sendiri)']]) { const o = element('option', l); o.value = v; prov.append(o); }
+    const wahaNote = element('small', 'WAHA berjalan di server sendiri (Docker); alamat server harus bisa diakses dari internet dengan HTTPS.', 'pg-help');
+    wahaNote.hidden = true;
+    provLabel.append(prov, wahaNote);
+    const tokenLabel = element('label');
+    const tokenLabelText = element('span', 'Token API');
     const token = element('input'); token.type = 'password'; token.autocomplete = 'new-password'; token.placeholder = 'Token API gateway';
-    tokenLabel.append(token, element('small', 'Token tidak pernah ditampilkan kembali.', 'pg-help'));
+    const tokenHelp = element('small', 'Token tidak pernah ditampilkan kembali.', 'pg-help');
+    tokenLabel.append(tokenLabelText, token, tokenHelp);
+    const endpointLabel = element('label', 'Alamat Server WAHA');
+    const endpoint = element('input'); endpoint.type = 'url'; endpoint.autocomplete = 'off'; endpoint.placeholder = 'Mis. https://waha.contoh.id';
+    endpointLabel.append(endpoint, element('small', 'Alamat server WAHA tanpa garis miring di akhir.', 'pg-help'));
+    endpointLabel.hidden = true;
+    const sessionLabel = element('label', 'Nama Sesi');
+    const session = element('input'); session.type = 'text'; session.autocomplete = 'off'; session.placeholder = 'default'; session.value = 'default';
+    sessionLabel.append(session, element('small', 'Nama sesi WAHA yang sudah terhubung ke WhatsApp; umumnya "default".', 'pg-help'));
+    sessionLabel.hidden = true;
     const deviceLabel = element('label', 'Device ID (Wablas)');
     const device = element('input'); device.type = 'text'; device.autocomplete = 'off'; device.placeholder = 'Boleh kosong';
     deviceLabel.append(device, element('small', 'Hanya untuk Wablas; kosongkan bila tidak dipakai.', 'pg-help'));
     const testLabel = element('label', 'Nomor uji');
     const testNum = element('input'); testNum.type = 'tel'; testNum.autocomplete = 'off'; testNum.placeholder = 'Mis. 081234567890';
     testLabel.append(testNum);
-    grid.append(provLabel, tokenLabel, deviceLabel, testLabel);
+    grid.append(provLabel, tokenLabel, endpointLabel, sessionLabel, deviceLabel, testLabel);
     const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
     const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
     const status = element('p', '', 'dk-gw-status');
@@ -5896,12 +5945,26 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         element('span', 'Hasil: ' + (cfg && cfg.lastResult ? cfg.lastResult : '—'))
       );
     }
+    function syncProvider() {
+      const waha = prov.value === 'waha';
+      wahaNote.hidden = !waha;
+      endpointLabel.hidden = !waha;
+      sessionLabel.hidden = !waha;
+      deviceLabel.hidden = waha;
+      tokenLabelText.textContent = waha ? 'API Key WAHA' : 'Token API';
+      token.placeholder = token.dataset.set === '1' ? 'Token tersimpan — kosongkan bila tidak diubah' : (waha ? 'API key WAHA (kosongkan bila tanpa API key)' : 'Token API gateway');
+      tokenHelp.textContent = waha ? 'API key tidak pernah ditampilkan kembali.' : 'Token tidak pernah ditampilkan kembali.';
+    }
+    prov.addEventListener('change', syncProvider);
     function applyCfg(cfg) {
       if (!cfg) return;
-      if (cfg.provider === 'fonnte' || cfg.provider === 'wablas') prov.value = cfg.provider;
+      if (cfg.provider === 'fonnte' || cfg.provider === 'wablas' || cfg.provider === 'waha') prov.value = cfg.provider;
       device.value = cfg.device || '';
+      endpoint.value = cfg.endpoint || '';
+      session.value = cfg.session || 'default';
       token.value = '';
-      token.placeholder = cfg.tokenSet ? 'Token tersimpan — kosongkan bila tidak diubah' : 'Token API gateway';
+      token.dataset.set = cfg.tokenSet ? '1' : '';
+      syncProvider();
       showStatus(cfg);
     }
     function busy(on) { saveBtn.disabled = on; testBtn.disabled = on; runBtn.disabled = on; }
@@ -5910,9 +5973,11 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = 'Gateway belum dapat dimuat: ' + err.message; }
     }
     async function save() {
-      busy(true); error.textContent = ''; success.textContent = '';
+      error.textContent = ''; success.textContent = '';
+      if (prov.value === 'waha' && !endpoint.value.trim()) { error.textContent = 'Alamat Server WAHA wajib diisi, mis. https://waha.contoh.id.'; endpoint.focus(); return; }
+      busy(true);
       try {
-        const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, token: token.value.trim(), device: device.value.trim() });
+        const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, token: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
         applyCfg(cfg);
         success.textContent = 'Pengaturan gateway tersimpan.';
       } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
