@@ -2320,6 +2320,16 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-pin-form input[type="password"] { display: block; width: 100%; margin-top: 5px; }
 .dk-check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .dk-file-input { display: block; margin: 8px 0 14px; }
+.dk-doc-list { display: grid; gap: 10px; margin: 0 0 14px; }
+.dk-doc-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--stroke); border-radius: 12px; background: rgba(168,208,193,.08); }
+.dk-doc-info { flex: 1 1 200px; min-width: 0; }
+.dk-doc-name { display: block; font-weight: 650; font-size: 13px; }
+.dk-doc-status { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; word-break: break-word; }
+.dk-doc-status a { color: #0f5257; font-weight: 650; }
+.dk-doc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dk-doc-msg { min-height: 1.4em; }
+.dk-upload-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.dk-upload-status { color: var(--muted); font-size: 12px; font-weight: 400; }
 @media (max-width: 980px) {
   .dk-profile-layout { grid-template-columns: 1fr; }
   .dk-menu { display: none; }
@@ -2327,6 +2337,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 }
 @media (max-width: 640px) {
   .dk-field-grid, .dk-dl, .dk-pin-form, .dk-filters { grid-template-columns: 1fr; }
+  .dk-doc-row { flex-direction: column; align-items: flex-start; }
   .dk-profile-head { flex-direction: column; align-items: flex-start; }
 }
 </style>
@@ -4168,8 +4179,18 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   const DK_ROLE_KEY = 'teras-kep-role';
   const DK_UNIT_KEY = 'teras-kep-unit';
   const dkRoot = activate('dash-pegawai');
-  const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL'];
-  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)' };
+  const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL','SK_Terakhir_URL','SK_Berkala_URL','SK_Kenaikan_Pangkat_URL','SK_CPNS_URL','SK_PNS_URL','Ijazah_URL','Transkrip_URL'];
+  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)', Dokumen_Ijazah_URL: 'Dokumen Ijazah (tautan URL)', Dokumen_Transkrip_URL: 'Dokumen Transkrip (tautan URL)', SK_Terakhir_URL: 'SK Terakhir', SK_Berkala_URL: 'SK Berkala Terakhir', SK_Kenaikan_Pangkat_URL: 'SK Kenaikan Pangkat Terakhir', SK_CPNS_URL: 'SK CPNS', SK_PNS_URL: 'SK PNS', Ijazah_URL: 'Ijazah Terakhir', Transkrip_URL: 'Transkrip Nilai' };
+  const DK_DOC_FIELDS = [
+    ['SK_Terakhir_URL', 'SK Terakhir'],
+    ['SK_Berkala_URL', 'SK Berkala Terakhir'],
+    ['SK_Kenaikan_Pangkat_URL', 'SK Kenaikan Pangkat Terakhir'],
+    ['SK_CPNS_URL', 'SK CPNS'],
+    ['SK_PNS_URL', 'SK PNS'],
+    ['Ijazah_URL', 'Ijazah Terakhir'],
+    ['Transkrip_URL', 'Transkrip Nilai']
+  ];
+  const DK_DOC_FIELD_SET = new Set(DK_DOC_FIELDS.map(([field]) => field));
   const DK_RIWAYAT_MENU = [
     ['utama', 'Data Utama'], ['pangkat', 'Pangkat / Golongan'], ['pmk', 'Peninjauan Masa Kerja'],
     ['pendidikan', 'Pendidikan'], ['jabatan', 'Jabatan'], ['jabatan_tambahan', 'Jabatan Tambahan'],
@@ -4208,10 +4229,11 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const fields = dkPegawaiFields();
     const iLulus = fields.indexOf('Tahun_Lulus');
     const iKtua = fields.indexOf('KTUA');
+    const tanpaDokumen = (list) => list.filter((field) => !DK_DOC_FIELD_SET.has(field));
     return {
-      identitas: fields.slice(0, iLulus >= 0 ? iLulus + 1 : fields.length),
-      posisi: iLulus >= 0 ? fields.slice(iLulus + 1, iKtua >= 0 ? iKtua + 1 : fields.length) : [],
-      lainnya: iKtua >= 0 ? fields.slice(iKtua + 1) : []
+      identitas: tanpaDokumen(fields.slice(0, iLulus >= 0 ? iLulus + 1 : fields.length)),
+      posisi: iLulus >= 0 ? tanpaDokumen(fields.slice(iLulus + 1, iKtua >= 0 ? iKtua + 1 : fields.length)) : [],
+      lainnya: iKtua >= 0 ? tanpaDokumen(fields.slice(iKtua + 1)) : []
     };
   }
   function dkInputType(field) {
@@ -4515,7 +4537,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dkTab === key)));
     }
     showGroup('identitas');
-    if (isEdit) form.append(element('p', 'NIP Baru tidak dapat diubah karena menjadi kunci data pegawai.', 'admin-form-hint'));
+    if (isEdit) form.append(element('p', 'NIP Baru tidak dapat diubah karena menjadi kunci data pegawai. Dokumen pendukung (SK, ijazah, transkrip) diunggah dari tab Dokumen Pendukung pada profil pegawai.', 'admin-form-hint'));
+    else form.append(element('p', 'Simpan data pegawai dulu untuk mengunggah dokumen pendukung.', 'admin-form-hint'));
     const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
     const save = element('button', 'Simpan', 'button profile-button'); save.type = 'submit';
     const actions = element('div', '', 'dk-form-actions');
@@ -4526,7 +4549,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       const pegawai = {};
       for (const field of dkPegawaiFields()) {
         const input = inputs[field];
-        pegawai[field] = input ? input.value.trim() : '';
+        pegawai[field] = input ? input.value.trim() : (data[field] === undefined || data[field] === null ? '' : String(data[field]));
       }
       if (dkRole === 'unit') pegawai.Unit_Kerja = dkUnit;
       if (!pegawai.NIP_Baru || !pegawai.Nama) { error.textContent = 'NIP Baru dan Nama wajib diisi.'; showGroup('identitas'); return; }
@@ -4595,16 +4618,80 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     layout.append(menu, panel);
     dkRoot.replaceChildren(dkToolbar(), head, menuSelect, layout);
   }
+  async function dkUploadBerkas(file, label, pegawai) {
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') throw new Error('Berkas harus PDF: ' + label);
+    if (file.size > 10 * 1024 * 1024) throw new Error('Berkas melebihi 10 MB: ' + label);
+    const payload = await pgReadFile(file);
+    const uploaded = await dkRequest({ action: 'kepegUpload', token: dkToken, nip: pegawai.NIP_Baru || '', unit: pegawai.Unit_Kerja || dkUnit || '', label, maxMb: 10, file: payload });
+    if (!uploaded.url) throw new Error('Unggahan tidak mengembalikan tautan berkas.');
+    return uploaded.url;
+  }
+  function dkFilePicker(onPick) {
+    const input = element('input'); input.type = 'file'; input.accept = 'application/pdf,.pdf'; input.hidden = true;
+    input.addEventListener('change', () => { const file = input.files && input.files[0]; input.value = ''; if (file) onPick(file); });
+    return input;
+  }
+  function dkRenderDokumenPanel(pegawai) {
+    const wrap = element('div');
+    const msg = element('p', '', 'kep-count dk-doc-msg'); msg.setAttribute('aria-live', 'polite');
+    const list = element('div', '', 'dk-doc-list');
+    for (const [field, labelText] of DK_DOC_FIELDS) {
+      const url = String(pegawai[field] || '').trim();
+      const ada = /^https?:\/\//i.test(url);
+      const row = element('div', '', 'dk-doc-row');
+      const info = element('div', '', 'dk-doc-info');
+      info.append(element('span', labelText, 'dk-doc-name'));
+      const status = element('span', '', 'dk-doc-status');
+      if (ada) {
+        const a = element('a', 'Lihat berkas'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        status.append(a);
+      } else status.textContent = 'Belum ada';
+      info.append(status);
+      const actions = element('div', '', 'dk-doc-actions');
+      const picker = dkFilePicker(async (file) => {
+        btn.disabled = true;
+        msg.className = 'kep-count dk-doc-msg';
+        msg.textContent = 'Mengunggah ' + labelText + '…';
+        try {
+          const newUrl = await dkUploadBerkas(file, labelText, pegawai);
+          const data = {};
+          for (const f of dkPegawaiFields()) {
+            const raw = pegawai[f] === undefined || pegawai[f] === null ? '' : String(pegawai[f]);
+            data[f] = dkInputType(f) === 'date' ? dkDateValue(raw) : raw;
+          }
+          data[field] = newUrl;
+          if (dkRole === 'unit') data.Unit_Kerja = dkUnit;
+          await dkRequest({ action: 'savePegawai', token: dkToken, pegawai: data });
+          dkProfil = await dkRequest({ action: 'getProfil', token: dkToken, nip: pegawai.NIP_Baru });
+          dkRenderProfil();
+          const fresh = dkRoot.querySelector('.dk-doc-msg');
+          if (fresh) fresh.textContent = labelText + ' berhasil diunggah dan tersimpan.';
+        } catch (err) {
+          if (err.dkCode === 'session') { dkHandleError(err); return; }
+          msg.className = 'kep-error dk-doc-msg';
+          msg.textContent = err instanceof Error ? err.message : 'Unggahan gagal. Coba lagi.';
+          btn.disabled = false;
+        }
+      });
+      const btn = kepButton(ada ? 'Ganti' : 'Unggah', () => picker.click());
+      actions.append(btn, picker);
+      row.append(info, actions);
+      list.append(row);
+    }
+    wrap.append(element('p', 'Unggah berkas PDF maksimal 10 MB. Tautan berkas tersimpan pada data pegawai.', 'kep-count'), list, msg);
+    return wrap;
+  }
   function dkRenderUtamaPanel(panel, pegawai) {
     panel.append(element('h4', 'Data Utama'));
     const groups = dkUtamaGroups();
-    const tabsDef = [['identitas', 'Identitas'], ['posisi', 'Posisi & Jabatan'], ['lainnya', 'Data Lainnya']];
+    const tabsDef = [['identitas', 'Identitas'], ['posisi', 'Posisi & Jabatan'], ['lainnya', 'Data Lainnya'], ['dokumen', 'Dokumen Pendukung']];
     const tabs = element('div', '', 'dk-form-tabs');
     const panels = {};
     for (const [key, labelText] of tabsDef) {
       const btn = element('button', labelText); btn.type = 'button'; btn.dataset.dkTab = key;
       btn.addEventListener('click', () => { dkUtamaTab = key; showGroup(); });
       tabs.append(btn);
+      if (key === 'dokumen') { panels[key] = dkRenderDokumenPanel(pegawai); continue; }
       const dl = element('dl', '', 'dk-dl');
       for (const field of groups[key]) {
         const wrap = element('div');
@@ -4691,6 +4778,26 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     for (const field of fields) {
       const node = dkFieldInput(field, editing ? editing[field] : '');
       inputs[field] = node.querySelector('input, select');
+      if (/_URL$/i.test(field) && inputs[field]) {
+        const cleanLabel = dkLabel(field).replace(/\s*\(tautan URL\)\s*$/i, '');
+        const status = element('span', '', 'dk-upload-status'); status.setAttribute('aria-live', 'polite');
+        const picker = dkFilePicker(async (file) => {
+          btn.disabled = true;
+          status.textContent = 'Mengunggah…';
+          try {
+            const url = await dkUploadBerkas(file, dkRiwayatLabel(type) + ' - ' + cleanLabel, pegawai);
+            inputs[field].value = url;
+            status.textContent = 'Berkas terunggah. Tekan Simpan untuk menyimpan data.';
+          } catch (err) {
+            if (err.dkCode === 'session') { dkHandleError(err); return; }
+            status.textContent = err instanceof Error ? err.message : 'Unggahan gagal. Coba lagi.';
+          } finally { btn.disabled = false; }
+        });
+        const btn = kepButton('Unggah berkas', () => picker.click());
+        const row = element('span', '', 'dk-upload-row');
+        row.append(btn, picker, status);
+        node.append(row);
+      }
       grid.append(node);
     }
     const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
