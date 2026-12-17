@@ -2289,9 +2289,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-login { max-width: 460px; margin: 0 auto; text-align: left; }
 .dk-login label { display: block; margin: 0 0 12px; font-weight: 650; }
 .dk-login input, .dk-login select { display: block; width: 100%; margin-top: 6px; }
-body.dash-login-mode .header, body.dash-login-mode .footer, body.dash-login-mode .skip { display: none; }
-body.dash-login-mode { overflow: hidden; }
-.dk-login-screen { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; padding: clamp(16px, 4vw, 32px); background: linear-gradient(160deg, #073b3a 0%, #0f5257 55%, #3f8a7d 125%); }
+body.dash-login-mode [data-directory-page="dashboard-kepegawaian"] .profile-hero, body.dash-login-mode [data-directory-page="dashboard-kepegawaian"] .dash-page > .admin-form-hint { display: none; }
+.dk-login-screen { display: flex; align-items: center; justify-content: center; min-height: min(68vh, 640px); padding: clamp(20px, 4vw, 40px) 0; }
 .dk-login-card { width: 100%; max-width: 440px; margin: auto; padding: 32px 28px 24px; background: rgba(253,253,247,.97); border: 1px solid rgba(230,200,122,.45); border-top: 4px solid var(--champagne); border-radius: 18px; box-shadow: 0 24px 60px rgba(4,32,31,.35), 0 4px 14px rgba(4,32,31,.18); text-align: left; }
 .dk-login-logo { display: block; width: 64px; height: auto; margin: 0 auto 10px; }
 .dk-login-title { margin: 0; text-align: center; font-size: 22px; color: var(--forest); }
@@ -2302,7 +2301,7 @@ body.dash-login-mode { overflow: hidden; }
 .dk-login-panel[hidden] { display: none; }
 .dk-login-submit { width: 100%; margin-top: 2px; }
 .dk-login-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--sage); }
-@media (max-width: 640px) { .dk-login-screen { padding: 16px; } .dk-login-card { padding: 24px 18px 18px; border-radius: 16px; } }
+@media (max-width: 640px) { .dk-login-screen { padding: 20px 0 8px; min-height: 52vh; } .dk-login-card { padding: 24px 18px 18px; border-radius: 16px; } }
 .dk-success { color: #0f766e; font-size: 13px; min-height: 1.4em; }
 .dk-gateway { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
 .dk-gateway h5 { margin: 0 0 6px; font-size: 14px; }
