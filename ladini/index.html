@@ -2290,6 +2290,13 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-login label { display: block; margin: 0 0 12px; font-weight: 650; }
 .dk-login input, .dk-login select { display: block; width: 100%; margin-top: 6px; }
 .dk-success { color: #0f766e; font-size: 13px; min-height: 1.4em; }
+.dk-gateway { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
+.dk-gateway h5 { margin: 0 0 6px; font-size: 14px; }
+.dk-gateway .dk-gw-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin-top: 10px; }
+.dk-gateway label { display: block; font-weight: 650; font-size: 13px; }
+.dk-gateway input, .dk-gateway select { display: block; width: 100%; margin-top: 5px; }
+.dk-gateway .dk-gw-status { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { .dk-gateway .dk-gw-grid { grid-template-columns: 1fr; } }
 .dk-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 0 0 10px; }
 .dk-filters-single { grid-template-columns: 1fr; }
 .dk-table-actions { white-space: nowrap; }
@@ -5855,6 +5862,84 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       dkRenderAkun(Array.isArray(result.akun) ? result.akun : []);
     } catch (error) { dkHandleError(error, () => void dkLoadAkun()); }
   }
+  function dkGatewayBox() {
+    const box = element('section', '', 'dk-gateway');
+    box.append(element('h5', 'Gateway WhatsApp Otomatis'));
+    box.append(element('p', 'Pengingat berjalan otomatis tiap hari pukul 07.00 WIB: ringkasan tanggal 1 tiap bulan, serta H-30, H-7, dan hari jatuh tempo.', 'kep-detail-sub'));
+    const grid = element('div', '', 'dk-gw-grid');
+    const provLabel = element('label', 'Penyedia');
+    const prov = element('select');
+    for (const [v, l] of [['fonnte', 'Fonnte'], ['wablas', 'Wablas']]) { const o = element('option', l); o.value = v; prov.append(o); }
+    provLabel.append(prov);
+    const tokenLabel = element('label', 'Token API');
+    const token = element('input'); token.type = 'password'; token.autocomplete = 'new-password'; token.placeholder = 'Token API gateway';
+    tokenLabel.append(token, element('small', 'Token tidak pernah ditampilkan kembali.', 'pg-help'));
+    const deviceLabel = element('label', 'Device ID (Wablas)');
+    const device = element('input'); device.type = 'text'; device.autocomplete = 'off'; device.placeholder = 'Boleh kosong';
+    deviceLabel.append(device, element('small', 'Hanya untuk Wablas; kosongkan bila tidak dipakai.', 'pg-help'));
+    const testLabel = element('label', 'Nomor uji');
+    const testNum = element('input'); testNum.type = 'tel'; testNum.autocomplete = 'off'; testNum.placeholder = 'Mis. 081234567890';
+    testLabel.append(testNum);
+    grid.append(provLabel, tokenLabel, deviceLabel, testLabel);
+    const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+    const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
+    const status = element('p', '', 'dk-gw-status');
+    const actions = element('div', '', 'dk-form-actions');
+    const saveBtn = kepButton('Simpan Gateway', () => void save());
+    const testBtn = kepButton('Kirim Uji', () => void test());
+    const runBtn = kepButton('Jalankan Pengingat Sekarang', () => void runNow());
+    actions.append(saveBtn, testBtn, runBtn);
+    box.append(grid, actions, error, success, status);
+    function showStatus(cfg) {
+      status.replaceChildren(
+        element('span', 'Terakhir berjalan: ' + (cfg && cfg.lastRun ? dkFormatDateTime(cfg.lastRun) : 'belum pernah') + ' · '),
+        element('span', 'Hasil: ' + (cfg && cfg.lastResult ? cfg.lastResult : '—'))
+      );
+    }
+    function applyCfg(cfg) {
+      if (!cfg) return;
+      if (cfg.provider === 'fonnte' || cfg.provider === 'wablas') prov.value = cfg.provider;
+      device.value = cfg.device || '';
+      token.value = '';
+      token.placeholder = cfg.tokenSet ? 'Token tersimpan — kosongkan bila tidak diubah' : 'Token API gateway';
+      showStatus(cfg);
+    }
+    function busy(on) { saveBtn.disabled = on; testBtn.disabled = on; runBtn.disabled = on; }
+    async function load() {
+      try { applyCfg(await dkRequest({ action: 'waConfigGet', token: dkToken })); }
+      catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = 'Gateway belum dapat dimuat: ' + err.message; }
+    }
+    async function save() {
+      busy(true); error.textContent = ''; success.textContent = '';
+      try {
+        const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, token: token.value.trim(), device: device.value.trim() });
+        applyCfg(cfg);
+        success.textContent = 'Pengaturan gateway tersimpan.';
+      } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
+      busy(false);
+    }
+    async function test() {
+      const raw = testNum.value.trim();
+      if (!raw || !rmValidWa(raw)) { error.textContent = 'Nomor uji tidak valid. Gunakan nomor Indonesia diawali 08 atau 62.'; return; }
+      busy(true); error.textContent = ''; success.textContent = '';
+      try {
+        const res = await dkRequest({ action: 'waTestSend', token: dkToken, noWa: rmNormalizeWa(raw) });
+        success.textContent = 'Pesan uji terkirim ke ' + rmFormatWa(rmNormalizeWa(raw)) + (res && res.gateway ? ' (' + res.gateway + ')' : '') + '.';
+      } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
+      busy(false);
+    }
+    async function runNow() {
+      busy(true); error.textContent = ''; success.textContent = '';
+      try {
+        const cfg = await dkRequest({ action: 'waRunNow', token: dkToken });
+        applyCfg(cfg);
+        success.textContent = 'Pengingat dijalankan sekarang.';
+      } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
+      busy(false);
+    }
+    void load();
+    return box;
+  }
   function dkRenderAkun(akunList) {
     const title = element('h4', 'Akun Operator Unit', 'kep-detail-title');
     const sub = element('p', 'PIN dibuatkan admin dan dibagikan ke operator unit. PIN tidak pernah ditampilkan kembali; atur ulang bila operator lupa. Nomor WhatsApp operator dipakai untuk tautan pengingat berkala, kenaikan pangkat, dan pensiun.', 'kep-detail-sub');
@@ -5953,7 +6038,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     table.append(thead, tbody);
     tableWrap.append(table);
     const toolbar = kepToolbar(kepButton('← Daftar pegawai', () => dkRenderList()), kepSpacer(), kepButton('Muat ulang', () => void dkLoadAkun()), kepButton('Keluar', dkLogout));
-    dkRoot.replaceChildren(toolbar, title, sub, tableWrap, formBox);
+    dkRoot.replaceChildren(toolbar, title, sub, dkGatewayBox(), tableWrap, formBox);
   }
   /* Dashboard Kepegawaian kini halaman tersendiri di panel samping (#dashboard-kepegawaian).
      Sesi dashboard (dkToken) berdiri sendiri: keluar dari Admin tidak mengakhirinya. */
