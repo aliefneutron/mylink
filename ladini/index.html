@@ -2290,8 +2290,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dk-login label { display: block; margin: 0 0 12px; font-weight: 650; }
 .dk-login input, .dk-login select { display: block; width: 100%; margin-top: 6px; }
 body.dash-login-mode [data-directory-page="dashboard-kepegawaian"] .profile-hero, body.dash-login-mode [data-directory-page="dashboard-kepegawaian"] .dash-page > .admin-form-hint { display: none; }
-html:root[data-theme] body.dash-login-mode .dashboard-topbar, body.dash-login-mode .ladini-local-clock { display: none; }
-body.dash-login-mode main { display: flex; flex-direction: column; min-height: calc(100dvh - 210px); }
+html:root[data-theme] .dashboard-layout.dash-login-mode .dashboard-topbar, body.dash-login-mode .ladini-local-clock, body.dash-login-mode .footer { display: none; }
+body.dash-login-mode main { display: flex; flex-direction: column; min-height: 100dvh; }
 body.dash-login-mode [data-directory-page="dashboard-kepegawaian"]:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
 body.dash-login-mode .dash-page { flex: 1; grid-template-rows: 1fr; }
 body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { display: grid; min-height: 100%; }
@@ -2306,7 +2306,7 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-login-panel[hidden] { display: none; }
 .dk-login-submit { width: 100%; margin-top: 2px; justify-content: center; text-align: center; }
 .dk-login-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--sage); }
-@media (max-width: 1000px) { body.dash-login-mode main { min-height: calc(100dvh - 225px); } }
+@media (max-width: 1000px) { html:root[data-theme] .dashboard-layout.dash-login-mode .dashboard-topbar { display: flex; position: fixed; top: 10px; left: 10px; z-index: 60; width: auto; min-height: 0; margin: 0; padding: 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; } body.dash-login-mode .dashboard-heading, body.dash-login-mode .dashboard-search, body.dash-login-mode .welcome-replay { display: none; } }
 @media (max-width: 640px) { .dk-login-screen { padding: 20px 0 8px; } .dk-login-card { padding: 24px 18px 18px; border-radius: 16px; } }
 .dk-success { color: #0f766e; font-size: 13px; min-height: 1.4em; }
 .dk-gateway { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
