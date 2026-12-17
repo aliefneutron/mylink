@@ -2151,6 +2151,62 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   .kep-status-grid, .kep-filters { grid-template-columns: 1fr; }
   .kep-bar-row { grid-template-columns: minmax(70px, 110px) 1fr auto; }
 }
+
+/* Data Kepegawaian (khusus admin/operator) */
+.dk-role-toggle { display: flex; gap: 6px; margin: 0 0 14px; }
+.dk-role-toggle button { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--stroke); background: rgba(168,208,193,.1); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
+.dk-role-toggle button[aria-pressed="true"] { background: rgba(168,208,193,.55); color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
+.dk-login { max-width: 460px; margin: 0 auto; text-align: left; }
+.dk-login label { display: block; margin: 0 0 12px; font-weight: 650; }
+.dk-login input, .dk-login select { display: block; width: 100%; margin-top: 6px; }
+.dk-success { color: #0f766e; font-size: 13px; min-height: 1.4em; }
+.dk-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 0 0 10px; }
+.dk-filters-single { grid-template-columns: 1fr; }
+.dk-table-actions { white-space: nowrap; }
+.dk-table-actions button { margin-right: 6px; }
+.dk-form-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.dk-form-tabs button { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--stroke); background: rgba(168,208,193,.1); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
+.dk-form-tabs button[aria-pressed="true"] { background: rgba(168,208,193,.55); color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
+.dk-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 0 0 16px; }
+.dk-field-grid label { display: block; font-weight: 650; font-size: 13px; }
+.dk-field-grid input, .dk-field-grid select, .dk-field-grid textarea { display: block; width: 100%; margin-top: 5px; font-weight: 400; }
+.dk-required { color: #b3261e; }
+.dk-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.dk-profile-head { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 16px; margin: 0 0 16px; border: 1px solid var(--stroke); border-radius: 16px; background: linear-gradient(140deg, rgba(168,208,193,.16), rgba(230,200,122,.07)); }
+.dk-photo { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid #e6c87a; background: #073b3a; }
+.dk-initials { width: 84px; height: 84px; border-radius: 50%; border: 2px solid #e6c87a; background: #073b3a; color: #e6e2c2; display: flex; align-items: center; justify-content: center; font: 700 30px var(--heading); }
+.dk-profile-id { flex: 1 1 220px; }
+.dk-profile-id h4 { margin: 0 0 4px; font: 650 20px var(--heading); letter-spacing: -.02em; }
+.dk-profile-id p { margin: 2px 0; color: var(--muted); font-size: 13px; }
+.dk-profile-layout { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 16px; align-items: start; }
+.dk-menu { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
+.dk-menu button { padding: 9px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+.dk-menu button:hover { background: rgba(168,208,193,.25); }
+.dk-menu button[aria-current] { background: rgba(168,208,193,.55); color: #073b3a; box-shadow: inset 3px 0 0 #e6c87a; }
+.dk-menu-select { display: none; width: 100%; margin: 0 0 12px; }
+.dk-panel { padding: 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.06); min-width: 0; }
+.dk-panel h4 { margin: 0 0 12px; font: 650 17px var(--heading); }
+.dk-dl { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 18px; margin: 0 0 14px; }
+.dk-dl div { border-top: 1px solid var(--stroke); padding-top: 6px; }
+.dk-dl dt { color: var(--muted); font-size: 12px; }
+.dk-dl dd { margin: 2px 0 0; font-weight: 600; word-break: break-word; }
+.dk-import-preview { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
+.dk-import-preview ul { margin: 8px 0; padding-left: 18px; font-size: 13px; }
+.dk-error-list { color: #b3261e; font-size: 13px; margin: 8px 0; padding-left: 18px; }
+.dk-pin-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 14px 0; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
+.dk-pin-form label { display: block; font-weight: 650; font-size: 13px; }
+.dk-pin-form input[type="password"] { display: block; width: 100%; margin-top: 5px; }
+.dk-check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.dk-file-input { display: block; margin: 8px 0 14px; }
+@media (max-width: 980px) {
+  .dk-profile-layout { grid-template-columns: 1fr; }
+  .dk-menu { display: none; }
+  .dk-menu-select { display: block; }
+}
+@media (max-width: 640px) {
+  .dk-field-grid, .dk-dl, .dk-pin-form, .dk-filters { grid-template-columns: 1fr; }
+  .dk-profile-head { flex-direction: column; align-items: flex-start; }
+}
 </style>
 <button type="button" class="admin-entry" id="admin-open" hidden>Admin</button>
 <dialog id="admin-dialog" class="admin-dialog admin-login-mode" aria-labelledby="admin-login-title">
@@ -2189,6 +2245,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       <button type="button" data-admin-tab="gallery">Galeri</button>
       <button type="button" data-admin-tab="sapa">SAPA</button>
       <button type="button" data-admin-tab="kepegawaian">Dashboard Kepegawaian</button>
+      <button type="button" data-admin-tab="datakepegawaian">Data Kepegawaian</button>
       <button type="button" data-admin-tab="accounts" id="admin-accounts-tab" hidden>Akun Editor</button>
       <button type="button" data-admin-tab="security">Kode Akses</button>
       <button type="button" data-admin-tab="appearance" id="admin-appearance-tab" hidden>Tampilan</button>
@@ -2288,6 +2345,10 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     <section class="admin-section" aria-labelledby="admin-kepegawaian-title" data-admin-section="kepegawaian" hidden>
       <div class="admin-section-heading"><h3 id="admin-kepegawaian-title">Dashboard Kepegawaian</h3><p>Ringkasan pengajuan kepegawaian dari spreadsheet Sub Bagian Umum dan Kepegawaian. Khusus admin — data diambil langsung dari spreadsheet dan tidak ditampilkan ke publik.</p></div>
       <div id="admin-kepegawaian"></div>
+    </section>
+    <section class="admin-section" aria-labelledby="admin-datakepegawaian-title" data-admin-section="datakepegawaian" hidden>
+      <div class="admin-section-heading"><h3 id="admin-datakepegawaian-title">Data Kepegawaian</h3><p>Input dan pengelolaan data pegawai semua unit di bawah Dinas Kesehatan dengan format profil SIMPEG. Admin Dinas mengakses semua unit; operator hanya mengakses unitnya. Khusus admin/operator — tidak ditampilkan ke publik.</p></div>
+      <div id="admin-datakepegawaian"></div>
     </section>
   </div>
 </dialog>
@@ -3441,8 +3502,925 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     else void kepLoadSummary();
   }
   document.querySelector('[data-admin-tab="kepegawaian"]').addEventListener('click', kepOpen);
-  document.querySelectorAll('[data-admin-tab]').forEach((button) => { if (button.dataset.adminTab !== 'kepegawaian') button.addEventListener('click', () => dialog.classList.remove('kep-wide')); });
+  document.querySelectorAll('[data-admin-tab]').forEach((button) => { if (button.dataset.adminTab !== 'kepegawaian' && button.dataset.adminTab !== 'datakepegawaian') button.addEventListener('click', () => dialog.classList.remove('kep-wide')); });
   activate('admin-logout').addEventListener('click', () => { kepStorePassword(''); kepSummary = null; kepDetail = null; kepDetailCategory = ''; dialog.classList.remove('kep-wide'); });
+
+  /* ===== Data Kepegawaian (khusus admin/operator unit) =====
+     Modul input data pegawai semua unit dengan format profil SIMPEG.
+     Memakai Apps Script yang sama dengan Dashboard Kepegawaian pengajuan. */
+  const DK_TOKEN_KEY = 'teras-kep-token';
+  const DK_ROLE_KEY = 'teras-kep-role';
+  const DK_UNIT_KEY = 'teras-kep-unit';
+  const dkRoot = activate('admin-datakepegawaian');
+  const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL'];
+  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)' };
+  const DK_RIWAYAT_MENU = [
+    ['utama', 'Data Utama'], ['pangkat', 'Pangkat / Golongan'], ['pmk', 'Peninjauan Masa Kerja'],
+    ['pendidikan', 'Pendidikan'], ['jabatan', 'Jabatan'], ['jabatan_tambahan', 'Jabatan Tambahan'],
+    ['subkoor', 'Sub Koordinator / Koordinator'], ['diklat_struktural', 'Diklat Struktural'],
+    ['keluarga', 'Keluarga'], ['kursus', 'Kursus / Diklat Non Struktural'], ['penghargaan', 'Penghargaan'],
+    ['skp', 'SKP'], ['kinerja', 'Kinerja Periodik'], ['hukdis', 'Hukuman Disiplin'], ['cuti', 'Cuti'],
+    ['cpns', 'CPNS / PNS'], ['angka_kredit', 'Angka Kredit'], ['izin_belajar', 'Izin Belajar'],
+    ['gelar', 'Pencantuman Gelar'], ['ujian_dinas', 'Ujian Dinas'], ['diperbantukan', 'Diperbantukan'],
+    ['mpp', 'Masa Persiapan Pensiun'], ['uji_kompetensi', 'Uji Kompetensi']
+  ];
+  let dkToken = ''; let dkRole = ''; let dkUnit = '';
+  let dkSchema = null; let dkUnits = [];
+  let dkList = []; let dkListTotal = 0; let dkListUnit = ''; let dkListQ = '';
+  let dkProfil = null; let dkSection = 'utama'; let dkUtamaTab = 'identitas';
+  let dkEditRiwayatId = '';
+  let dkImport = null;
+  let dkSearchTimer = null;
+  try {
+    dkToken = sessionStorage.getItem(DK_TOKEN_KEY) || '';
+    dkRole = sessionStorage.getItem(DK_ROLE_KEY) || '';
+    dkUnit = sessionStorage.getItem(DK_UNIT_KEY) || '';
+  } catch {}
+  function dkStoreSession() {
+    try {
+      if (dkToken) { sessionStorage.setItem(DK_TOKEN_KEY, dkToken); sessionStorage.setItem(DK_ROLE_KEY, dkRole); sessionStorage.setItem(DK_UNIT_KEY, dkUnit); }
+      else { sessionStorage.removeItem(DK_TOKEN_KEY); sessionStorage.removeItem(DK_ROLE_KEY); sessionStorage.removeItem(DK_UNIT_KEY); }
+    } catch {}
+  }
+  function dkClearSession() { dkToken = ''; dkRole = ''; dkUnit = ''; dkSchema = null; dkProfil = null; dkImport = null; dkStoreSession(); }
+  function dkLabel(field) { return DK_LABELS[field] || String(field).replace(/_/g, ' '); }
+  function dkPegawaiFields() {
+    const fromSchema = dkSchema && Array.isArray(dkSchema.pegawaiFields) && dkSchema.pegawaiFields.length ? dkSchema.pegawaiFields : DK_PEGAWAI_FIELDS;
+    return fromSchema;
+  }
+  function dkUtamaGroups() {
+    const fields = dkPegawaiFields();
+    const iLulus = fields.indexOf('Tahun_Lulus');
+    const iKtua = fields.indexOf('KTUA');
+    return {
+      identitas: fields.slice(0, iLulus >= 0 ? iLulus + 1 : fields.length),
+      posisi: iLulus >= 0 ? fields.slice(iLulus + 1, iKtua >= 0 ? iKtua + 1 : fields.length) : [],
+      lainnya: iKtua >= 0 ? fields.slice(iKtua + 1) : []
+    };
+  }
+  function dkInputType(field) {
+    const f = String(field);
+    if (/url$/i.test(f)) return 'url';
+    if (/(tanggal|tgl_|^tmt_)/i.test(f)) return 'date';
+    if (/(tahun|jml_|masa_kerja_|gaji_pokok|lama|jumlah_jam)/i.test(f)) return 'number';
+    return 'text';
+  }
+  function dkDateValue(value) {
+    const text = String(value || '').trim();
+    if (!text) return '';
+    const m = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    const d = new Date(text);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function dkFormatDateTime(value) {
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value || '');
+    return kepDateTime.format(d) + ' WIB';
+  }
+  function dkFullName(row) {
+    const parts = [row.Gelar_Depan, row.Nama, row.Gelar_Belakang].map((v) => String(v || '').trim()).filter(Boolean);
+    return parts.join(' ') || '-';
+  }
+  function dkInitials(name) {
+    const words = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return '?';
+    return (words[0][0] + (words[1] ? words[1][0] : '')).toUpperCase();
+  }
+  async function dkRequest(payload) {
+    if (!DASHBOARD_API_URL) { const err = new Error('Layanan data kepegawaian belum dikonfigurasi. Hubungkan Apps Script terlebih dahulu.'); err.dkCode = 'unconfigured'; throw err; }
+    let response;
+    try { response = await fetch(DASHBOARD_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); }
+    catch { throw new Error('Gagal menghubungi layanan data kepegawaian. Periksa koneksi internet lalu coba lagi.'); }
+    let result;
+    try { result = await response.json(); } catch { throw new Error('Respons layanan data kepegawaian tidak dapat dibaca.'); }
+    if (!result || result.ok !== true) {
+      const err = new Error((result && result.error) || 'Permintaan data kepegawaian tidak berhasil.');
+      if (/sesi berakhir/i.test(err.message)) err.dkCode = 'session';
+      throw err;
+    }
+    return result;
+  }
+  function dkHandleError(error, retry) {
+    if (error && error.dkCode === 'session') { dkClearSession(); dkRenderLogin('Sesi berakhir. Silakan masuk kembali.'); return; }
+    dkRenderError(error, retry);
+  }
+  function dkRenderLoading(text) {
+    const state = element('div', '', 'kep-state');
+    state.append(element('div', '', 'kep-spinner'), element('p', text || 'Memuat data…'));
+    dkRoot.replaceChildren(state);
+  }
+  function dkRenderError(error, retry) {
+    const state = element('div', '', 'kep-state');
+    state.append(element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'));
+    if (retry) state.append(kepButton('Coba lagi', retry));
+    if (dkToken) state.append(kepButton('Keluar modul', dkLogout));
+    dkRoot.replaceChildren(state);
+  }
+  function dkLogout() { dkClearSession(); dkRenderLogin(''); }
+  function dkToolbar() {
+    const roleText = dkRole === 'admin' ? 'Admin Dinas — semua unit' : 'Operator ' + dkUnit;
+    return kepToolbar(element('strong', roleText), kepSpacer(), kepButton('Keluar modul', dkLogout));
+  }
+  async function dkLoadUnits() {
+    const result = await dkRequest({ action: 'units' });
+    dkUnits = Array.isArray(result.units) ? result.units : [];
+    return dkUnits;
+  }
+  function dkRenderLogin(messageText) {
+    const box = element('div', '', 'dk-login');
+    const toggle = element('div', '', 'dk-role-toggle');
+    const btnAdmin = element('button', 'Admin Dinas'); btnAdmin.type = 'button';
+    const btnUnit = element('button', 'Operator Unit'); btnUnit.type = 'button';
+    toggle.append(btnAdmin, btnUnit);
+    const form = element('form');
+    const error = element('p', messageText || '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+    const fields = element('div');
+    const submit = element('button', 'Masuk', 'button profile-button'); submit.type = 'submit';
+    const note = element('p', 'Modul ini khusus admin Dinas dan operator unit. Sesi hanya disimpan selama browser ini terbuka.', 'admin-form-hint');
+    form.append(fields, error, submit, note);
+    box.append(toggle, form);
+    const state = element('div', '', 'kep-state'); state.append(box);
+    dkRoot.replaceChildren(state);
+    let mode = 'admin';
+    let unitSelect = null; let secretInput = null;
+    function renderFields() {
+      btnAdmin.setAttribute('aria-pressed', String(mode === 'admin'));
+      btnUnit.setAttribute('aria-pressed', String(mode === 'unit'));
+      fields.replaceChildren();
+      unitSelect = null;
+      if (mode === 'unit') {
+        const label = element('label', 'Unit kerja');
+        unitSelect = element('select'); unitSelect.required = true; unitSelect.setAttribute('aria-label', 'Unit kerja');
+        unitSelect.append(new Option('Memuat daftar unit…', ''));
+        label.append(unitSelect);
+        fields.append(label);
+        dkLoadUnits().then((units) => {
+          unitSelect.replaceChildren(new Option('Pilih unit', ''));
+          for (const unit of units) unitSelect.append(new Option(unit, unit));
+        }).catch((err) => { error.textContent = err.message; });
+      }
+      const secretLabel = element('label', mode === 'admin' ? 'Kata sandi dashboard' : 'PIN operator');
+      secretInput = element('input'); secretInput.type = 'password'; secretInput.required = true;
+      secretInput.autocomplete = 'current-password';
+      secretInput.placeholder = mode === 'admin' ? 'Masukkan kata sandi dashboard' : 'Masukkan PIN unit';
+      secretInput.setAttribute('aria-label', mode === 'admin' ? 'Kata sandi dashboard' : 'PIN operator');
+      secretLabel.append(secretInput);
+      fields.append(secretLabel);
+    }
+    btnAdmin.addEventListener('click', () => { mode = 'admin'; error.textContent = ''; renderFields(); });
+    btnUnit.addEventListener('click', () => { mode = 'unit'; error.textContent = ''; renderFields(); });
+    renderFields();
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      submit.disabled = true; error.textContent = '';
+      try {
+        let result;
+        if (mode === 'admin') {
+          result = await dkRequest({ action: 'loginAdmin', password: secretInput.value });
+          dkRole = 'admin'; dkUnit = '';
+        } else {
+          if (!unitSelect || !unitSelect.value) throw new Error('Pilih unit kerja terlebih dahulu.');
+          result = await dkRequest({ action: 'loginUnit', unit: unitSelect.value, pin: secretInput.value });
+          dkRole = 'unit'; dkUnit = result.unit || unitSelect.value;
+        }
+        dkToken = result.token || '';
+        if (!dkToken) throw new Error('Layanan tidak memberikan sesi. Coba lagi.');
+        dkStoreSession();
+        await dkEnterModule();
+      } catch (err) {
+        error.textContent = err.message;
+        submit.disabled = false;
+      }
+    });
+  }
+  async function dkEnterModule() {
+    dkRenderLoading('Memuat modul data kepegawaian…');
+    try {
+      dkSchema = await dkRequest({ action: 'schema', token: dkToken });
+      dkUnits = Array.isArray(dkSchema.units) ? dkSchema.units : dkUnits;
+      dkListUnit = dkRole === 'unit' ? dkUnit : '';
+      dkListQ = '';
+      await dkLoadList();
+    } catch (error) { dkHandleError(error, () => void dkEnterModule()); }
+  }
+  async function dkLoadList() {
+    dkRenderLoading('Memuat daftar pegawai…');
+    try {
+      const payload = { action: 'listPegawai', token: dkToken };
+      if (dkRole === 'admin' && dkListUnit) payload.unit = dkListUnit;
+      if (dkListQ) payload.q = dkListQ;
+      const result = await dkRequest(payload);
+      dkList = Array.isArray(result.rows) ? result.rows : [];
+      dkListTotal = Number(result.total) || dkList.length;
+      dkRenderList();
+    } catch (error) { dkHandleError(error, () => void dkLoadList()); }
+  }
+  function dkRenderList() {
+    const toolbar = kepToolbar(
+      kepButton('Tambah Pegawai', () => dkRenderPegawaiForm(null)),
+      kepButton('Impor Excel', () => dkRenderImport()),
+      kepButton('Ekspor Excel', () => void dkExport()),
+      kepButton('Unduh Templat', () => void dkTemplate())
+    );
+    if (dkRole === 'admin') toolbar.append(kepButton('Akun Operator', () => void dkLoadAkun()));
+    toolbar.append(kepSpacer(), kepButton('Muat ulang', () => void dkLoadList()), kepButton('Keluar modul', dkLogout));
+    const roleLine = element('p', dkRole === 'admin' ? 'Masuk sebagai Admin Dinas — semua unit.' : 'Masuk sebagai Operator ' + dkUnit + ' — hanya data unit ini.', 'kep-count');
+    const filters = element('div', '', 'dk-filters' + (dkRole === 'admin' ? '' : ' dk-filters-single'));
+    const search = element('input'); search.type = 'search'; search.placeholder = 'Cari nama atau NIP…'; search.setAttribute('aria-label', 'Cari pegawai'); search.value = dkListQ;
+    filters.append(search);
+    if (dkRole === 'admin') {
+      const unitSelect = element('select'); unitSelect.setAttribute('aria-label', 'Filter unit kerja');
+      unitSelect.append(new Option('Semua unit', ''));
+      for (const unit of dkUnits) unitSelect.append(new Option(unit, unit));
+      unitSelect.value = dkListUnit;
+      unitSelect.addEventListener('change', () => { dkListUnit = unitSelect.value; void dkLoadList(); });
+      filters.append(unitSelect);
+    }
+    search.addEventListener('input', () => {
+      clearTimeout(dkSearchTimer);
+      dkSearchTimer = setTimeout(() => { dkListQ = search.value.trim(); void dkLoadList(); }, 350);
+    });
+    const countText = element('p', 'Menampilkan ' + kepNum(dkList.length) + ' dari ' + kepNum(dkListTotal) + ' pegawai.', 'kep-count');
+    const tableWrap = element('div', '', 'kep-table-wrap');
+    const table = element('table', '', 'kep-table');
+    const thead = element('thead'); const headRow = element('tr');
+    for (const head of ['Nama', 'NIP', 'Unit', 'Jabatan', 'Gol/R Akhir', 'Status', 'Pendidikan Terakhir', 'Diubah', 'Aksi']) headRow.append(element('th', head));
+    thead.append(headRow);
+    const tbody = element('tbody');
+    if (!dkList.length) {
+      const tr = element('tr'); const td = element('td', 'Belum ada data pegawai. Gunakan Tambah Pegawai atau Impor Excel untuk mulai mengisi.');
+      td.colSpan = 9; tr.append(td); tbody.append(tr);
+    }
+    for (const row of dkList) {
+      const tr = element('tr');
+      tr.append(
+        element('td', dkFullName(row)),
+        element('td', row.NIP_Baru || '-'),
+        element('td', row.Unit_Kerja || '-'),
+        element('td', row.Jabatan || '-'),
+        element('td', row.Gol_R_Akhir || '-'),
+        element('td', row.Status_Pegawai || '-'),
+        element('td', row.Pendidikan_Terakhir || '-'),
+        element('td', row.Diubah_Pada ? dkFormatDateTime(row.Diubah_Pada) : '-')
+      );
+      const actions = element('td', '', 'dk-table-actions');
+      actions.append(
+        kepButton('Profil', () => void dkOpenProfil(row.NIP_Baru)),
+        kepButton('Hapus', () => void dkDeletePegawai(row))
+      );
+      tr.append(actions);
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    tableWrap.append(table);
+    dkRoot.replaceChildren(toolbar, roleLine, filters, countText, tableWrap);
+  }
+  async function dkDeletePegawai(row) {
+    if (!window.confirm('Hapus data pegawai ' + dkFullName(row) + ' (' + (row.NIP_Baru || '') + ')? Data riwayatnya ikut terhapus dan tidak dapat dikembalikan.')) return;
+    dkRenderLoading('Menghapus data pegawai…');
+    try {
+      await dkRequest({ action: 'deletePegawai', token: dkToken, nip: row.NIP_Baru });
+      await dkLoadList();
+    } catch (error) { dkHandleError(error, () => void dkLoadList()); }
+  }
+  function dkFieldInput(field, value, options) {
+    const opts = options || {};
+    const label = element('label', dkLabel(field));
+    if (field === 'NIP_Baru' || field === 'Nama') label.append(element('span', ' *', 'dk-required'));
+    let input;
+    if (field === 'Unit_Kerja') {
+      input = element('select');
+      input.append(new Option('Pilih unit', ''));
+      for (const unit of dkUnits) input.append(new Option(unit, unit));
+      input.value = value || '';
+      if (dkRole === 'unit') { input.value = dkUnit; input.disabled = true; }
+    } else if (field === 'Jenis_Kelamin') {
+      input = element('select');
+      input.append(new Option('Pilih jenis kelamin', ''), new Option('Laki-laki', 'Laki-laki'), new Option('Perempuan', 'Perempuan'));
+      input.value = value || '';
+    } else {
+      input = element('input');
+      input.type = dkInputType(field);
+      if (input.type === 'date') input.value = dkDateValue(value);
+      else input.value = value === undefined || value === null ? '' : String(value);
+      if (input.type === 'number') input.step = 'any';
+    }
+    input.name = field;
+    input.setAttribute('aria-label', dkLabel(field));
+    if (opts.readonly) { input.readOnly = true; if (input.tagName === 'SELECT') input.disabled = true; }
+    if (field === 'NIP_Baru' || field === 'Nama') input.required = true;
+    label.append(input);
+    return label;
+  }
+  function dkRenderPegawaiForm(existing) {
+    const isEdit = Boolean(existing);
+    const data = existing || {};
+    const title = element('h4', isEdit ? 'Ubah Data Utama — ' + dkFullName(data) : 'Tambah Pegawai', 'kep-detail-title');
+    const sub = element('p', 'Isi data utama pegawai seperti format SIMPEG. NIP Baru dan Nama wajib diisi.', 'kep-detail-sub');
+    const groups = dkUtamaGroups();
+    const tabsDef = [['identitas', 'Identitas'], ['posisi', 'Posisi & Jabatan'], ['lainnya', 'Data Lainnya']];
+    const tabs = element('div', '', 'dk-form-tabs');
+    const form = element('form');
+    const panels = {};
+    const inputs = {};
+    for (const [key, labelText] of tabsDef) {
+      const btn = element('button', labelText); btn.type = 'button';
+      btn.dataset.dkTab = key;
+      btn.addEventListener('click', () => showGroup(key));
+      tabs.append(btn);
+      const panel = element('div', '', 'dk-field-grid');
+      for (const field of groups[key]) {
+        const node = dkFieldInput(field, data[field], { readonly: isEdit && field === 'NIP_Baru' });
+        inputs[field] = node.querySelector('input, select');
+        panel.append(node);
+      }
+      panels[key] = panel;
+      form.append(panel);
+    }
+    function showGroup(key) {
+      for (const [k] of tabsDef) panels[k].hidden = k !== key;
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dkTab === key)));
+    }
+    showGroup('identitas');
+    if (isEdit) form.append(element('p', 'NIP Baru tidak dapat diubah karena menjadi kunci data pegawai.', 'admin-form-hint'));
+    const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+    const save = element('button', 'Simpan', 'button profile-button'); save.type = 'submit';
+    const actions = element('div', '', 'dk-form-actions');
+    actions.append(save, kepButton('Batal', () => { if (isEdit && dkProfil) dkRenderProfil(); else void dkLoadList(); }));
+    form.append(error, actions);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const pegawai = {};
+      for (const field of dkPegawaiFields()) {
+        const input = inputs[field];
+        pegawai[field] = input ? input.value.trim() : '';
+      }
+      if (dkRole === 'unit') pegawai.Unit_Kerja = dkUnit;
+      if (!pegawai.NIP_Baru || !pegawai.Nama) { error.textContent = 'NIP Baru dan Nama wajib diisi.'; showGroup('identitas'); return; }
+      save.disabled = true; error.textContent = '';
+      try {
+        const result = await dkRequest({ action: 'savePegawai', token: dkToken, pegawai });
+        await dkOpenProfil(result.nip || pegawai.NIP_Baru);
+      } catch (err) {
+        if (err.dkCode === 'session') { dkHandleError(err); return; }
+        error.textContent = err.message; save.disabled = false;
+      }
+    });
+    dkRoot.replaceChildren(dkToolbar(), title, sub, tabs, form);
+  }
+  async function dkOpenProfil(nip) {
+    dkRenderLoading('Memuat profil pegawai…');
+    try {
+      dkProfil = await dkRequest({ action: 'getProfil', token: dkToken, nip });
+      dkSection = 'utama'; dkUtamaTab = 'identitas'; dkEditRiwayatId = '';
+      dkRenderProfil();
+    } catch (error) { dkHandleError(error, () => void dkOpenProfil(nip)); }
+  }
+  function dkRiwayatFields(type) {
+    const entry = dkSchema && dkSchema.riwayat ? dkSchema.riwayat[type] : null;
+    return entry && Array.isArray(entry.fields) ? entry.fields : [];
+  }
+  function dkRiwayatLabel(type) {
+    const entry = dkSchema && dkSchema.riwayat ? dkSchema.riwayat[type] : null;
+    if (entry && entry.label) return entry.label;
+    const found = DK_RIWAYAT_MENU.find(([k]) => k === type);
+    return found ? found[1] : type;
+  }
+  function dkRenderProfil() {
+    const pegawai = dkProfil.pegawai || {};
+    const head = element('div', '', 'dk-profile-head');
+    const fotoUrl = String(pegawai.Foto_URL || '').trim();
+    if (/^https?:\/\//i.test(fotoUrl)) {
+      const img = element('img', '', 'dk-photo'); img.alt = 'Foto pegawai'; img.src = fotoUrl;
+      img.addEventListener('error', () => { img.replaceWith(element('div', dkInitials(pegawai.Nama), 'dk-initials')); });
+      head.append(img);
+    } else {
+      head.append(element('div', dkInitials(pegawai.Nama), 'dk-initials'));
+    }
+    const idBox = element('div', '', 'dk-profile-id');
+    idBox.append(element('h4', dkFullName(pegawai)));
+    idBox.append(element('p', 'NIP ' + (pegawai.NIP_Baru || '-')));
+    idBox.append(element('p', (pegawai.Unit_Kerja || '-') + (pegawai.Jabatan ? ' · ' + pegawai.Jabatan : '')));
+    if (pegawai.Diubah_Pada) idBox.append(element('p', 'Terakhir diubah ' + dkFormatDateTime(pegawai.Diubah_Pada) + (pegawai.Diubah_Oleh ? ' oleh ' + pegawai.Diubah_Oleh : '')));
+    head.append(idBox);
+    head.append(kepButton('Cetak Profil', dkPrintProfil), kepButton('← Daftar pegawai', () => void dkLoadList()));
+    const layout = element('div', '', 'dk-profile-layout');
+    const menu = element('nav', '', 'dk-menu'); menu.setAttribute('aria-label', 'Menu profil');
+    const menuSelect = element('select', '', 'dk-menu-select'); menuSelect.setAttribute('aria-label', 'Pilih bagian profil');
+    for (const [key, labelText] of DK_RIWAYAT_MENU) {
+      const btn = element('button', key === 'utama' ? labelText : dkRiwayatLabel(key)); btn.type = 'button';
+      if (dkSection === key) btn.setAttribute('aria-current', 'page');
+      btn.addEventListener('click', () => { dkSection = key; dkEditRiwayatId = ''; dkRenderProfil(); });
+      menu.append(btn);
+      menuSelect.append(new Option(key === 'utama' ? labelText : dkRiwayatLabel(key), key));
+    }
+    menuSelect.value = dkSection;
+    menuSelect.addEventListener('change', () => { dkSection = menuSelect.value; dkEditRiwayatId = ''; dkRenderProfil(); });
+    const panel = element('div', '', 'dk-panel');
+    if (dkSection === 'utama') dkRenderUtamaPanel(panel, pegawai);
+    else dkRenderRiwayatPanel(panel, dkSection);
+    layout.append(menu, panel);
+    dkRoot.replaceChildren(dkToolbar(), head, menuSelect, layout);
+  }
+  function dkRenderUtamaPanel(panel, pegawai) {
+    panel.append(element('h4', 'Data Utama'));
+    const groups = dkUtamaGroups();
+    const tabsDef = [['identitas', 'Identitas'], ['posisi', 'Posisi & Jabatan'], ['lainnya', 'Data Lainnya']];
+    const tabs = element('div', '', 'dk-form-tabs');
+    const panels = {};
+    for (const [key, labelText] of tabsDef) {
+      const btn = element('button', labelText); btn.type = 'button'; btn.dataset.dkTab = key;
+      btn.addEventListener('click', () => { dkUtamaTab = key; showGroup(); });
+      tabs.append(btn);
+      const dl = element('dl', '', 'dk-dl');
+      for (const field of groups[key]) {
+        const wrap = element('div');
+        wrap.append(element('dt', dkLabel(field)));
+        const dd = element('dd');
+        const value = pegawai[field];
+        if (/_URL$/i.test(field) && /^https?:\/\//i.test(String(value || ''))) {
+          const a = element('a', 'Buka tautan'); a.href = String(value); a.target = '_blank'; a.rel = 'noopener noreferrer';
+          dd.append(a);
+        } else {
+          dd.textContent = value === undefined || value === null || value === '' ? '-' : String(value);
+        }
+        wrap.append(dd);
+        dl.append(wrap);
+      }
+      panels[key] = dl;
+    }
+    function showGroup() {
+      for (const [k] of tabsDef) panels[k].hidden = k !== dkUtamaTab;
+      tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dkTab === dkUtamaTab)));
+    }
+    panel.append(tabs);
+    for (const [key] of tabsDef) panel.append(panels[key]);
+    showGroup();
+    const actions = element('div', '', 'dk-form-actions');
+    actions.append(kepButton('Ubah Data Utama', () => dkRenderPegawaiForm(pegawai)));
+    panel.append(actions);
+  }
+  function dkDocCell(value) {
+    const td = element('td');
+    if (/^https?:\/\//i.test(String(value || ''))) {
+      const a = element('a', 'Dokumen'); a.href = String(value); a.target = '_blank'; a.rel = 'noopener noreferrer';
+      td.append(a);
+    } else td.textContent = '-';
+    return td;
+  }
+  function dkRenderRiwayatPanel(panel, type) {
+    const pegawai = dkProfil.pegawai || {};
+    const fields = dkRiwayatFields(type);
+    const rows = (dkProfil.riwayat && Array.isArray(dkProfil.riwayat[type])) ? dkProfil.riwayat[type] : [];
+    panel.append(element('h4', dkRiwayatLabel(type)));
+    if (!fields.length) {
+      panel.append(element('p', 'Skema bagian ini belum tersedia dari layanan. Muat ulang modul lalu coba lagi.', 'kep-count'));
+      return;
+    }
+    const urlFields = fields.filter((f) => /_URL$/i.test(f));
+    const tableFields = fields.slice(0, 6);
+    const extraUrl = urlFields.filter((f) => !tableFields.includes(f));
+    const tableWrap = element('div', '', 'kep-table-wrap');
+    const table = element('table', '', 'kep-table');
+    const thead = element('thead'); const headRow = element('tr');
+    for (const field of tableFields) headRow.append(element('th', dkLabel(field)));
+    if (extraUrl.length) headRow.append(element('th', 'Dokumen'));
+    headRow.append(element('th', 'Aksi'));
+    thead.append(headRow);
+    const tbody = element('tbody');
+    if (!rows.length) {
+      const tr = element('tr'); const td = element('td', 'Belum ada data. Isi formulir di bawah untuk menambah.');
+      td.colSpan = tableFields.length + (extraUrl.length ? 1 : 0) + 1; tr.append(td); tbody.append(tr);
+    }
+    for (const row of rows) {
+      const tr = element('tr');
+      for (const field of tableFields) {
+        if (/_URL$/i.test(field)) tr.append(dkDocCell(row[field]));
+        else tr.append(element('td', row[field] === undefined || row[field] === null || row[field] === '' ? '-' : String(row[field])));
+      }
+      if (extraUrl.length) tr.append(dkDocCell(row[extraUrl[0]]));
+      const actions = element('td', '', 'dk-table-actions');
+      actions.append(
+        kepButton('Ubah', () => { dkEditRiwayatId = row.ID || ''; dkRenderProfil(); }),
+        kepButton('Hapus', () => void dkDeleteRiwayat(type, row))
+      );
+      tr.append(actions);
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    tableWrap.append(table);
+    panel.append(tableWrap);
+    const editing = dkEditRiwayatId ? rows.find((r) => String(r.ID) === String(dkEditRiwayatId)) : null;
+    panel.append(element('h4', editing ? 'Ubah data' : 'Tambah data'));
+    const form = element('form');
+    const grid = element('div', '', 'dk-field-grid');
+    const inputs = {};
+    for (const field of fields) {
+      const node = dkFieldInput(field, editing ? editing[field] : '');
+      inputs[field] = node.querySelector('input, select');
+      grid.append(node);
+    }
+    const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+    const save = element('button', 'Simpan', 'button profile-button'); save.type = 'submit';
+    const actions = element('div', '', 'dk-form-actions');
+    actions.append(save, kepButton('Reset', () => { dkEditRiwayatId = ''; dkRenderProfil(); }));
+    if (editing) actions.append(kepButton('Hapus', () => void dkDeleteRiwayat(type, editing)));
+    form.append(grid, error, actions);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = {};
+      for (const field of fields) data[field] = inputs[field] ? inputs[field].value.trim() : '';
+      if (editing) data.ID = editing.ID;
+      save.disabled = true; error.textContent = '';
+      try {
+        await dkRequest({ action: 'saveRiwayat', token: dkToken, type, nip: pegawai.NIP_Baru, data });
+        dkEditRiwayatId = '';
+        dkProfil = await dkRequest({ action: 'getProfil', token: dkToken, nip: pegawai.NIP_Baru });
+        dkRenderProfil();
+      } catch (err) {
+        if (err.dkCode === 'session') { dkHandleError(err); return; }
+        error.textContent = err.message; save.disabled = false;
+      }
+    });
+    panel.append(form);
+  }
+  async function dkDeleteRiwayat(type, row) {
+    if (!window.confirm('Hapus baris data ' + dkRiwayatLabel(type) + ' ini?')) return;
+    dkRenderLoading('Menghapus data…');
+    try {
+      await dkRequest({ action: 'deleteRiwayat', token: dkToken, type, id: row.ID });
+      dkEditRiwayatId = '';
+      dkProfil = await dkRequest({ action: 'getProfil', token: dkToken, nip: dkProfil.pegawai.NIP_Baru });
+      dkRenderProfil();
+    } catch (error) { dkHandleError(error, () => dkRenderProfil()); }
+  }
+  function dkPrintProfil() {
+    const pegawai = dkProfil.pegawai || {};
+    const win = window.open('', '_blank');
+    if (!win) { window.alert('Jendela cetak diblokir browser. Izinkan pop-up untuk situs ini lalu coba lagi.'); return; }
+    const doc = win.document;
+    doc.title = 'Profil Pegawai — ' + dkFullName(pegawai);
+    const style = doc.createElement('style');
+    style.textContent = 'body{font-family:Arial,sans-serif;color:#073b3a;margin:32px}h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 8px;border-bottom:2px solid #e6c87a;padding-bottom:4px}p{margin:2px 0;color:#444}table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0 12px}th,td{border:1px solid #ccc;padding:5px 7px;text-align:left;vertical-align:top}th{background:#073b3a;color:#e6e2c2;width:34%}img{width:90px;height:90px;border-radius:50%;object-fit:cover}';
+    doc.head.append(style);
+    const h1 = doc.createElement('h1'); h1.textContent = 'Profil Pegawai — Dinas Kesehatan Kabupaten Sumenep';
+    const name = doc.createElement('h2'); name.textContent = dkFullName(pegawai);
+    const meta = doc.createElement('p'); meta.textContent = 'NIP ' + (pegawai.NIP_Baru || '-') + ' · ' + (pegawai.Unit_Kerja || '-') + (pegawai.Jabatan ? ' · ' + pegawai.Jabatan : '');
+    doc.body.append(h1, name, meta);
+    if (/^https?:\/\//i.test(String(pegawai.Foto_URL || ''))) { const img = doc.createElement('img'); img.src = String(pegawai.Foto_URL); img.alt = 'Foto pegawai'; doc.body.append(img); }
+    const groups = dkUtamaGroups();
+    const groupLabels = { identitas: 'Identitas', posisi: 'Posisi & Jabatan', lainnya: 'Data Lainnya' };
+    for (const key of ['identitas', 'posisi', 'lainnya']) {
+      const h = doc.createElement('h2'); h.textContent = groupLabels[key]; doc.body.append(h);
+      const table = doc.createElement('table');
+      for (const field of groups[key]) {
+        const tr = doc.createElement('tr');
+        const th = doc.createElement('th'); th.textContent = dkLabel(field);
+        const td = doc.createElement('td'); td.textContent = pegawai[field] === undefined || pegawai[field] === null || pegawai[field] === '' ? '-' : String(pegawai[field]);
+        tr.append(th, td); table.append(tr);
+      }
+      doc.body.append(table);
+    }
+    for (const [type] of DK_RIWAYAT_MENU) {
+      if (type === 'utama') continue;
+      const rows = (dkProfil.riwayat && Array.isArray(dkProfil.riwayat[type])) ? dkProfil.riwayat[type] : [];
+      if (!rows.length) continue;
+      const h = doc.createElement('h2'); h.textContent = dkRiwayatLabel(type); doc.body.append(h);
+      const fields = dkRiwayatFields(type);
+      const table = doc.createElement('table');
+      const headTr = doc.createElement('tr');
+      for (const field of fields) { const th = doc.createElement('th'); th.textContent = dkLabel(field); headTr.append(th); }
+      table.append(headTr);
+      for (const row of rows) {
+        const tr = doc.createElement('tr');
+        for (const field of fields) { const td = doc.createElement('td'); td.textContent = row[field] === undefined || row[field] === null || row[field] === '' ? '-' : String(row[field]); tr.append(td); }
+        table.append(tr);
+      }
+      doc.body.append(table);
+    }
+    win.focus();
+    win.print();
+  }
+  let dkSheetJsPromise = null;
+  function dkLoadSheetJs() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (dkSheetJsPromise) return dkSheetJsPromise;
+    dkSheetJsPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+      script.onload = () => resolve(window.XLSX);
+      script.onerror = () => { dkSheetJsPromise = null; reject(new Error('Pustaka Excel gagal dimuat.')); };
+      document.head.append(script);
+    });
+    return dkSheetJsPromise;
+  }
+  function dkParseCsv(text) {
+    const firstLine = String(text).split(/\r?\n/)[0] || '';
+    const delim = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ';' : ',';
+    const rows = []; let row = []; let cell = ''; let quoted = false;
+    const src = String(text).replace(/^\uFEFF/, '');
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (quoted) {
+        if (ch === '"') { if (src[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+        else cell += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === delim) { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && src[i + 1] === '\n') i++;
+        row.push(cell); cell = ''; rows.push(row); row = [];
+      } else cell += ch;
+    }
+    row.push(cell); rows.push(row);
+    return rows;
+  }
+  function dkNormalizeHeader(header) { return String(header || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function dkHeaderMap() {
+    const map = {};
+    for (const field of dkPegawaiFields()) {
+      map[dkNormalizeHeader(field)] = field;
+      map[dkNormalizeHeader(dkLabel(field))] = field;
+    }
+    map.nip = 'NIP_Baru'; map.namapegawai = 'Nama'; map.unit = 'Unit_Kerja';
+    map.nohp = 'No_HP1'; map.hp = 'No_HP1'; map.telepon = 'No_HP1'; map.notelp = 'No_HP1';
+    map.golongan = 'Gol_R_Akhir'; map.pangkatgolongan = 'Gol_R_Akhir';
+    map.tanggallahir = 'Tanggal_Lahir'; map.tglLahir = 'Tanggal_Lahir';
+    return map;
+  }
+  function dkCellText(value) {
+    if (value === undefined || value === null) return '';
+    if (value instanceof Date) return dkDateValue(value.toISOString());
+    return String(value).trim();
+  }
+  function dkRenderImport() {
+    const title = element('h4', 'Impor Data Pegawai dari Excel', 'kep-detail-title');
+    const sub = element('p', 'Baris pertama berkas harus berisi judul kolom. Kolom dikenali dari nama field (mis. NIP_Baru) atau label tampil (mis. NIP Baru). NIP Baru dan Nama wajib terisi; tanggal memakai format YYYY-MM-DD; Unit_Kerja harus persis salah satu dari daftar unit. Maksimal 500 baris per impor.', 'kep-detail-sub');
+    const fileLabel = element('label', 'Pilih berkas Excel (.xlsx, .xls) atau CSV');
+    const fileInput = element('input', '', 'dk-file-input'); fileInput.type = 'file'; fileInput.accept = '.xlsx,.xls,.csv';
+    fileLabel.append(fileInput);
+    const status = element('p', '', 'kep-count'); status.setAttribute('aria-live', 'polite');
+    const previewBox = element('div');
+    const actions = element('div', '', 'dk-form-actions');
+    actions.append(kepButton('← Daftar pegawai', () => dkRenderList()));
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files && fileInput.files[0];
+      previewBox.replaceChildren(); dkImport = null;
+      if (!file) return;
+      status.textContent = 'Membaca berkas…';
+      try {
+        let aoa;
+        if (/\.csv$/i.test(file.name)) {
+          aoa = dkParseCsv(await file.text());
+        } else {
+          let XLSX;
+          try { XLSX = await dkLoadSheetJs(); }
+          catch { throw new Error('Pustaka Excel gagal dimuat dari CDN. Simpan berkas sebagai CSV lalu impor berkas CSV tersebut.'); }
+          const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+        }
+        dkBuildImportPreview(aoa, previewBox, status);
+      } catch (err) {
+        status.textContent = '';
+        previewBox.append(element('p', err.message, 'kep-error'));
+      }
+    });
+    dkRoot.replaceChildren(dkToolbar(), title, sub, fileLabel, status, previewBox, actions);
+  }
+  function dkBuildImportPreview(aoa, previewBox, status) {
+    const rows = (aoa || []).filter((r) => Array.isArray(r) && r.some((c) => dkCellText(c) !== ''));
+    if (rows.length < 2) { previewBox.append(element('p', 'Berkas tidak berisi baris data. Pastikan baris pertama adalah judul kolom dan ada baris data di bawahnya.', 'kep-error')); return; }
+    const headerMap = dkHeaderMap();
+    const headers = rows[0].map((h) => dkCellText(h));
+    const mapping = headers.map((h) => headerMap[dkNormalizeHeader(h)] || '');
+    const mapped = headers.map((h, i) => mapping[i] ? h + ' → ' + dkLabel(mapping[i]) : '').filter(Boolean);
+    const unmapped = headers.filter((h, i) => h && !mapping[i]);
+    const dataRows = []; let skippedExample = 0; let missingKey = 0;
+    for (let i = 1; i < rows.length; i++) {
+      const rec = {};
+      headers.forEach((h, idx) => { if (mapping[idx]) rec[mapping[idx]] = dkCellText(rows[i][idx]); });
+      if (/contoh/i.test(rec.NIP_Baru || '') || /contoh/i.test(rec.Nama || '')) { skippedExample++; continue; }
+      if (!rec.NIP_Baru || !rec.Nama) missingKey++;
+      rec.__baris = i + 1;
+      dataRows.push(rec);
+    }
+    dkImport = { rows: dataRows };
+    status.textContent = 'Berkas terbaca: ' + kepNum(dataRows.length) + ' baris data.';
+    const box = element('div', '', 'dk-import-preview');
+    box.append(element('h4', 'Pratinjau impor'));
+    const list = element('ul');
+    list.append(element('li', 'Kolom terpetakan (' + mapped.length + '): ' + (mapped.join('; ') || 'tidak ada')));
+    if (unmapped.length) list.append(element('li', 'Kolom diabaikan: ' + unmapped.join(', ')));
+    if (skippedExample) list.append(element('li', 'Baris contoh templat dilewati: ' + skippedExample));
+    if (missingKey) list.append(element('li', 'Baris tanpa NIP Baru/Nama (akan gagal): ' + missingKey));
+    if (dataRows.length > 500) list.append(element('li', 'Jumlah baris melebihi 500. Pecah berkas menjadi beberapa bagian lalu impor bergantian.'));
+    box.append(list);
+    const tableWrap = element('div', '', 'kep-table-wrap');
+    const table = element('table', '', 'kep-table');
+    const thead = element('thead'); const headRow = element('tr');
+    for (const head of ['Baris', 'NIP Baru', 'Nama', 'Unit', 'Jabatan']) headRow.append(element('th', head));
+    thead.append(headRow);
+    const tbody = element('tbody');
+    for (const rec of dataRows.slice(0, 5)) {
+      const tr = element('tr');
+      tr.append(element('td', String(rec.__baris)), element('td', rec.NIP_Baru || '-'), element('td', rec.Nama || '-'), element('td', rec.Unit_Kerja || '-'), element('td', rec.Jabatan || '-'));
+      tbody.append(tr);
+    }
+    table.append(thead, tbody); tableWrap.append(table);
+    box.append(tableWrap);
+    const resultBox = element('div');
+    const importBtn = kepButton('Impor sekarang', async () => {
+      if (dataRows.length > 500) { resultBox.replaceChildren(element('p', 'Jumlah baris melebihi 500. Pecah berkas lalu impor bergantian.', 'kep-error')); return; }
+      importBtn.disabled = true;
+      resultBox.replaceChildren(element('p', 'Mengimpor…', 'kep-count'));
+      try {
+        const payloadRows = dataRows.map((rec) => { const copy = { ...rec }; delete copy.__baris; return copy; });
+        const result = await dkRequest({ action: 'importPegawai', token: dkToken, rows: payloadRows });
+        const done = element('div');
+        done.append(element('p', 'Impor selesai: ' + kepNum(result.added) + ' pegawai baru, ' + kepNum(result.updated) + ' pegawai diperbarui.', 'dk-success'));
+        const errors = Array.isArray(result.errors) ? result.errors : [];
+        if (errors.length) {
+          done.append(element('p', 'Baris yang gagal (' + errors.length + '):', 'kep-error'));
+          const ul = element('ul', '', 'dk-error-list');
+          for (const err of errors) ul.append(element('li', 'Baris ' + err.baris + ': ' + err.pesan));
+          done.append(ul);
+        }
+        done.append(kepButton('Lihat daftar pegawai', () => void dkLoadList()));
+        resultBox.replaceChildren(done);
+      } catch (err) {
+        if (err.dkCode === 'session') { dkHandleError(err); return; }
+        resultBox.replaceChildren(element('p', err.message, 'kep-error'));
+        importBtn.disabled = false;
+      }
+    });
+    box.append(importBtn, resultBox);
+    previewBox.replaceChildren(box);
+  }
+  function dkDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  function dkCsvEscape(value) {
+    const text = String(value === undefined || value === null ? '' : value);
+    return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+  function dkTodayStamp() {
+    const d = new Date(); const pad = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  async function dkExport() {
+    const unitName = dkRole === 'admin' ? (dkListUnit || 'semua') : dkUnit;
+    if (!window.confirm('Ekspor data pegawai ' + (unitName === 'semua' ? 'semua unit' : 'unit ' + unitName) + ' ke Excel?')) return;
+    dkRenderLoading('Menyiapkan ekspor…');
+    try {
+      const payload = { action: 'exportPegawai', token: dkToken };
+      if (dkRole === 'admin' && dkListUnit) payload.unit = dkListUnit;
+      const result = await dkRequest(payload);
+      const fields = Array.isArray(result.fields) && result.fields.length ? result.fields : dkPegawaiFields();
+      const rows = Array.isArray(result.rows) ? result.rows : [];
+      const filename = 'data-kepegawaian-' + unitName.replace(/\s+/g, '-').toLowerCase() + '-' + dkTodayStamp();
+      let done = false;
+      try {
+        const XLSX = await dkLoadSheetJs();
+        const aoa = [fields, ...rows.map((r) => fields.map((f) => r[f] === undefined || r[f] === null ? '' : r[f]))];
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Data Pegawai');
+        XLSX.writeFile(wb, filename + '.xlsx');
+        done = true;
+      } catch {}
+      if (!done) {
+        const csv = [fields.join(','), ...rows.map((r) => fields.map((f) => dkCsvEscape(r[f])).join(','))].join('\r\n');
+        dkDownload(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }), filename + '.csv');
+      }
+      dkRenderList();
+    } catch (error) { dkHandleError(error, () => dkRenderList()); }
+  }
+  async function dkTemplate() {
+    const fields = dkPegawaiFields();
+    const example = {};
+    for (const f of fields) example[f] = '';
+    example.NIP_Baru = 'CONTOH-0001';
+    example.Nama = 'CONTOH — hapus baris ini sebelum impor';
+    example.Jenis_Kelamin = 'Laki-laki';
+    example.Tanggal_Lahir = '1990-01-01';
+    example.Status_Pegawai = 'PNS';
+    example.Unit_Kerja = dkRole === 'unit' ? dkUnit : (dkUnits[0] || 'Pamolokan');
+    example.Jabatan = 'CONTOH Jabatan';
+    const filename = 'templat-data-kepegawaian';
+    let done = false;
+    try {
+      const XLSX = await dkLoadSheetJs();
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet([fields, fields.map((f) => example[f])]);
+      XLSX.utils.book_append_sheet(wb, ws, 'Data Pegawai');
+      const petunjuk = [
+        ['Petunjuk pengisian templat data kepegawaian'],
+        ['1. Baris pertama adalah judul kolom — jangan diubah.'],
+        ['2. Hapus baris CONTOH sebelum mengimpor (baris contoh otomatis dilewati saat impor).'],
+        ['3. NIP_Baru dan Nama wajib diisi. NIP yang sudah ada akan diperbarui, NIP baru akan ditambahkan.'],
+        ['4. Tanggal memakai format YYYY-MM-DD (contoh 1990-01-01).'],
+        ['5. Unit_Kerja harus persis salah satu dari daftar unit berikut:'],
+        ...dkUnits.map((u) => [u]),
+        ['6. Jenis_Kelamin diisi Laki-laki atau Perempuan.'],
+        ['7. Maksimal 500 baris per impor. Operator hanya dapat mengimpor data unitnya sendiri.']
+      ];
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(petunjuk), 'Petunjuk');
+      XLSX.writeFile(wb, filename + '.xlsx');
+      done = true;
+    } catch {}
+    if (!done) {
+      const csv = [fields.join(','), fields.map((f) => dkCsvEscape(example[f])).join(',')].join('\r\n');
+      dkDownload(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }), filename + '.csv');
+    }
+  }
+  async function dkLoadAkun() {
+    dkRenderLoading('Memuat akun operator…');
+    try {
+      const result = await dkRequest({ action: 'listAkun', token: dkToken });
+      dkRenderAkun(Array.isArray(result.akun) ? result.akun : []);
+    } catch (error) { dkHandleError(error, () => void dkLoadAkun()); }
+  }
+  function dkRenderAkun(akunList) {
+    const title = element('h4', 'Akun Operator Unit', 'kep-detail-title');
+    const sub = element('p', 'PIN dibuatkan admin dan dibagikan ke operator unit. PIN tidak pernah ditampilkan kembali; atur ulang bila operator lupa.', 'kep-detail-sub');
+    const tableWrap = element('div', '', 'kep-table-wrap');
+    const table = element('table', '', 'kep-table');
+    const thead = element('thead'); const headRow = element('tr');
+    for (const head of ['Unit', 'PIN', 'Status', 'Terakhir diubah', 'Aksi']) headRow.append(element('th', head));
+    thead.append(headRow);
+    const tbody = element('tbody');
+    const formBox = element('div');
+    function openPinForm(unit, aktifNow) {
+      const form = element('form', '', 'dk-pin-form');
+      const pinLabel = element('label', 'PIN baru untuk ' + unit);
+      const pin = element('input'); pin.type = 'password'; pin.required = true; pin.minLength = 6; pin.autocomplete = 'new-password'; pin.placeholder = 'Minimal 6 karakter';
+      pinLabel.append(pin);
+      const confirmLabel = element('label', 'Ulangi PIN baru');
+      const confirm = element('input'); confirm.type = 'password'; confirm.required = true; confirm.minLength = 6; confirm.autocomplete = 'new-password';
+      confirmLabel.append(confirm);
+      const aktifLabel = element('label', '', 'dk-check');
+      const aktif = element('input'); aktif.type = 'checkbox'; aktif.checked = aktifNow !== false;
+      aktifLabel.append(aktif, element('span', 'Akun aktif'));
+      const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+      const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
+      const save = element('button', 'Simpan PIN', 'button profile-button'); save.type = 'submit';
+      const actions = element('div', '', 'dk-form-actions');
+      actions.append(save, kepButton('Batal', () => formBox.replaceChildren()));
+      form.append(pinLabel, confirmLabel, aktifLabel, error, success, actions);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (pin.value.length < 6) { error.textContent = 'PIN minimal 6 karakter.'; return; }
+        if (pin.value !== confirm.value) { error.textContent = 'PIN dan ulangannya tidak sama.'; return; }
+        save.disabled = true; error.textContent = '';
+        try {
+          await dkRequest({ action: 'setPin', token: dkToken, unit, pin: pin.value, aktif: aktif.checked });
+          success.textContent = 'PIN untuk ' + unit + ' tersimpan. Bagikan PIN ini ke operator unit tersebut.';
+          pin.value = ''; confirm.value = '';
+          setTimeout(() => void dkLoadAkun(), 1200);
+        } catch (err) {
+          if (err.dkCode === 'session') { dkHandleError(err); return; }
+          error.textContent = err.message; save.disabled = false;
+        }
+      });
+      formBox.replaceChildren(form);
+      pin.focus();
+    }
+    const byUnit = {};
+    for (const akun of akunList) byUnit[akun.unit] = akun;
+    for (const unit of dkUnits) {
+      const akun = byUnit[unit] || {};
+      const tr = element('tr');
+      tr.append(
+        element('td', unit),
+        element('td', akun.punyaPin ? 'Sudah dibuat' : 'Belum dibuat'),
+        element('td', akun.punyaPin ? (akun.aktif === false ? 'Nonaktif' : 'Aktif') : '-'),
+        element('td', akun.diubah ? dkFormatDateTime(akun.diubah) : '-')
+      );
+      const actions = element('td', '', 'dk-table-actions');
+      actions.append(kepButton(akun.punyaPin ? 'Atur ulang PIN' : 'Buat PIN', () => openPinForm(unit, akun.aktif)));
+      tr.append(actions);
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    tableWrap.append(table);
+    const toolbar = kepToolbar(kepButton('← Daftar pegawai', () => dkRenderList()), kepSpacer(), kepButton('Muat ulang', () => void dkLoadAkun()), kepButton('Keluar modul', dkLogout));
+    dkRoot.replaceChildren(toolbar, title, sub, tableWrap, formBox);
+  }
+  function dkOpen() {
+    dialog.classList.add('kep-wide');
+    if (!dkToken) { dkRenderLogin(''); return; }
+    if (dkProfil) { dkRenderProfil(); return; }
+    if (dkSchema) { dkRenderList(); return; }
+    void dkEnterModule();
+  }
+  document.querySelector('[data-admin-tab="datakepegawaian"]').addEventListener('click', dkOpen);
+  activate('admin-logout').addEventListener('click', () => { dkClearSession(); });
 
   sapaConnection.addEventListener('submit',event=>{
     event.preventDefault();const values=Object.fromEntries(new FormData(sapaConnection));
