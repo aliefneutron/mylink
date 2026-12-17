@@ -2090,6 +2090,68 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
 });
 
 </script>
+<style>
+/* Dashboard Kepegawaian (khusus admin) */
+.admin-dialog.kep-wide { width: min(1280px, calc(100% - 20px)); }
+.kep-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+.kep-toolbar .kep-spacer { flex: 1 1 auto; }
+.kep-highlights { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.kep-highlight { flex: 1 1 150px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: linear-gradient(135deg, rgba(168,208,193,.16), rgba(230,200,122,.07)); }
+.kep-highlight small { display: block; color: var(--muted); font-size: 12px; }
+.kep-highlight strong { display: block; margin-top: 4px; font: 700 26px var(--heading); color: var(--green); }
+.kep-highlight.kep-alert strong { color: #b3261e; }
+.kep-updated { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.kep-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+.kep-card { display: block; width: 100%; padding: 16px; text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--stroke); border-radius: 16px; background: linear-gradient(140deg, rgba(168,208,193,.15), rgba(230,200,122,.06)); backdrop-filter: blur(10px); cursor: pointer; }
+.kep-card:hover { border-color: #e6c87a; box-shadow: 0 6px 22px rgba(7,59,58,.18); }
+.kep-card h4 { margin: 0 0 10px; font: 650 17px var(--heading); letter-spacing: -.02em; }
+.kep-card .kep-total { display: block; font: 700 30px var(--heading); color: var(--green); line-height: 1.05; }
+.kep-card .kep-total-label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.kep-nums { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+.kep-nums small { display: block; color: var(--muted); font-size: 11px; line-height: 1.3; }
+.kep-nums strong { display: block; margin-top: 2px; font: 700 17px var(--heading); }
+.kep-nums .kep-num-alert strong { color: #b3261e; }
+.kep-card .kep-open { display: inline-block; margin-top: 14px; padding: 5px 12px; border-radius: 999px; border: 1px solid #e6c87a; color: var(--green); font-size: 12px; font-weight: 700; }
+.kep-card.kep-has-alert { border-color: rgba(230,200,122,.85); box-shadow: inset 0 0 0 1px rgba(230,200,122,.45); }
+.kep-state { padding: 28px 20px; text-align: center; border: 1px solid var(--stroke); border-radius: 16px; background: rgba(168,208,193,.08); }
+.kep-state p { margin: 0 0 14px; color: var(--muted); }
+.kep-spinner { width: 34px; height: 34px; margin: 0 auto 14px; border-radius: 50%; border: 4px solid rgba(168,208,193,.3); border-top-color: var(--green); animation: kep-spin .8s linear infinite; }
+@keyframes kep-spin { to { transform: rotate(360deg); } }
+.kep-password { max-width: 420px; margin: 0 auto; text-align: left; }
+.kep-error { color: #b3261e; font-size: 13px; min-height: 1.4em; }
+.kep-status-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 0 0 18px; }
+.kep-status-box { padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
+.kep-status-box h4 { margin: 0 0 10px; font: 650 15px var(--heading); }
+.kep-status-box ul { margin: 0; padding: 0; list-style: none; }
+.kep-status-box li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--stroke); font-size: 13px; }
+.kep-status-box li:first-child { border-top: 0; }
+.kep-status-box li strong { font-weight: 700; }
+.kep-bars { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
+.kep-bars h4 { margin: 0 0 12px; font: 650 15px var(--heading); }
+.kep-bar-row { display: grid; grid-template-columns: minmax(90px, 180px) 1fr auto; gap: 10px; align-items: center; padding: 4px 0; font-size: 12px; }
+.kep-bar-track { height: 14px; border-radius: 7px; background: rgba(168,208,193,.22); overflow: hidden; }
+.kep-bar-fill { height: 100%; border-radius: 7px; background: linear-gradient(90deg, #0f766e, #a8d0c1); min-width: 2px; }
+.kep-bar-value { color: var(--muted); white-space: nowrap; }
+.kep-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px; margin: 0 0 10px; }
+.kep-count { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+.kep-table-wrap { overflow: auto; max-height: 55dvh; border: 1px solid var(--stroke); border-radius: 14px; }
+.kep-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; }
+.kep-table th { position: sticky; top: 0; z-index: 1; padding: 10px 12px; text-align: left; background: #073b3a; color: #e6e2c2; font-weight: 650; white-space: nowrap; }
+.kep-table td { padding: 9px 12px; border-top: 1px solid var(--stroke); vertical-align: top; }
+.kep-table tr.kep-row-tindak td { background: rgba(230,200,122,.18); }
+.kep-table tr.kep-row-selesai td { opacity: .78; }
+.kep-flag { display: inline-block; margin-top: 4px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.kep-flag-tindak { background: #e6c87a; color: #073b3a; }
+.kep-flag-selesai { background: rgba(168,208,193,.5); color: #073b3a; }
+.kep-detail-title { margin: 0 0 4px; font: 650 22px var(--heading); letter-spacing: -.03em; }
+.kep-detail-sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+@media (max-width: 980px) { .kep-cards { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 640px) {
+  .kep-cards { grid-template-columns: 1fr; }
+  .kep-status-grid, .kep-filters { grid-template-columns: 1fr; }
+  .kep-bar-row { grid-template-columns: minmax(70px, 110px) 1fr auto; }
+}
+</style>
 <button type="button" class="admin-entry" id="admin-open" hidden>Admin</button>
 <dialog id="admin-dialog" class="admin-dialog admin-login-mode" aria-labelledby="admin-login-title">
   <div class="dialog-head">
@@ -2126,6 +2188,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       <button type="button" data-admin-tab="content" aria-current="page">Konten</button>
       <button type="button" data-admin-tab="gallery">Galeri</button>
       <button type="button" data-admin-tab="sapa">SAPA</button>
+      <button type="button" data-admin-tab="kepegawaian">Dashboard Kepegawaian</button>
       <button type="button" data-admin-tab="accounts" id="admin-accounts-tab" hidden>Akun Editor</button>
       <button type="button" data-admin-tab="security">Kode Akses</button>
       <button type="button" data-admin-tab="appearance" id="admin-appearance-tab" hidden>Tampilan</button>
@@ -2221,6 +2284,10 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
         <div class="admin-line admin-wide"><button class="button profile-button" type="submit" id="admin-tab-save">Tambah tab</button><button class="button profile-button" type="button" id="admin-tab-cancel" hidden>Batal</button></div>
       </form>
       <ul id="admin-tab-list" class="admin-list"></ul>
+    </section>
+    <section class="admin-section" aria-labelledby="admin-kepegawaian-title" data-admin-section="kepegawaian" hidden>
+      <div class="admin-section-heading"><h3 id="admin-kepegawaian-title">Dashboard Kepegawaian</h3><p>Ringkasan pengajuan kepegawaian dari spreadsheet Sub Bagian Umum dan Kepegawaian. Khusus admin — data diambil langsung dari spreadsheet dan tidak ditampilkan ke publik.</p></div>
+      <div id="admin-kepegawaian"></div>
     </section>
   </div>
 </dialog>
@@ -3141,6 +3208,212 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     }catch(error){activate('admin-sapa-items').replaceChildren(row('SAPA belum siap',error.message));}
   }
   document.querySelector('[data-admin-tab="sapa"]').addEventListener('click',()=>{void loadSapaAdmin();});
+  /* ===== Dashboard Kepegawaian (khusus admin) =====
+     Data live dari Apps Script di akun ladinihumpeg@gmail.com.
+     Ganti DASHBOARD_API_URL dengan URL /exec deployment Apps Script. */
+  const DASHBOARD_API_URL = '';
+  const KEP_PASSWORD_KEY = 'teras-kep-password';
+  const kepRoot = activate('admin-kepegawaian');
+  let kepSummary = null;
+  let kepDetail = null;
+  let kepDetailCategory = '';
+  let kepFilters = { search: '', unit: '', status: '' };
+  const kepNumber = new Intl.NumberFormat('id-ID');
+  const kepDateTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  function kepPassword() { try { return sessionStorage.getItem(KEP_PASSWORD_KEY) || ''; } catch { return ''; } }
+  function kepStorePassword(value) { try { if (value) sessionStorage.setItem(KEP_PASSWORD_KEY, value); else sessionStorage.removeItem(KEP_PASSWORD_KEY); } catch {} }
+  function kepFormatDate(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : kepDateTime.format(date) + ' WIB'; }
+  function kepNum(value) { return kepNumber.format(Number(value) || 0); }
+  async function kepRequest(payload) {
+    if (!DASHBOARD_API_URL) { const err = new Error('Layanan data dashboard belum dikonfigurasi. Hubungkan Apps Script dashboard terlebih dahulu.'); err.kepCode = 'unconfigured'; throw err; }
+    let response;
+    try { response = await fetch(DASHBOARD_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); }
+    catch { throw new Error('Gagal menghubungi layanan dashboard. Periksa koneksi internet lalu coba lagi.'); }
+    let result;
+    try { result = await response.json(); } catch { throw new Error('Respons layanan dashboard tidak dapat dibaca.'); }
+    if (!result || result.ok !== true) throw new Error((result && result.error) || 'Permintaan dashboard tidak berhasil.');
+    return result;
+  }
+  function kepButton(label, onClick) { const btn = element('button', label, 'button profile-button'); btn.type = 'button'; btn.addEventListener('click', onClick); return btn; }
+  function kepToolbar(...children) { const bar = element('div', '', 'kep-toolbar'); bar.append(...children); return bar; }
+  function kepSpacer() { return element('span', '', 'kep-spacer'); }
+  function kepRenderPassword(messageText) {
+    const form = element('form', '', 'kep-password');
+    const label = element('label', 'Kata sandi dashboard');
+    const input = element('input'); input.type = 'password'; input.autocomplete = 'current-password'; input.required = true; input.placeholder = 'Masukkan kata sandi dashboard'; input.setAttribute('aria-label', 'Kata sandi dashboard');
+    label.append(input);
+    const error = element('p', messageText || '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+    const submit = element('button', 'Buka dashboard', 'button profile-button'); submit.type = 'submit';
+    const note = element('p', 'Kata sandi hanya disimpan selama sesi browser ini dan tidak pernah ditulis ke halaman publik.', 'admin-form-hint');
+    form.append(label, error, submit, note);
+    form.addEventListener('submit', (event) => { event.preventDefault(); kepStorePassword(input.value); void kepLoadSummary(); });
+    const state = element('div', '', 'kep-state'); state.append(form);
+    kepRoot.replaceChildren(state);
+    input.focus();
+  }
+  function kepRenderLoading(text) {
+    const state = element('div', '', 'kep-state');
+    state.append(element('div', '', 'kep-spinner'), element('p', text || 'Memuat data…'));
+    kepRoot.replaceChildren(state);
+  }
+  function kepRenderError(error, retry) {
+    const state = element('div', '', 'kep-state');
+    state.append(element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'), kepButton('Coba lagi', retry));
+    if (error && error.kepCode !== 'unconfigured') state.append(kepButton('Keluar dashboard', kepLogout));
+    kepRoot.replaceChildren(state);
+  }
+  function kepLogout() { kepStorePassword(''); kepSummary = null; kepDetail = null; kepDetailCategory = ''; kepRenderPassword(''); }
+  function kepIsAuthError(error) { return error instanceof Error && /kata sandi/i.test(error.message); }
+  async function kepLoadSummary() {
+    kepRenderLoading('Memuat ringkasan pengajuan…');
+    try {
+      kepSummary = await kepRequest({ password: kepPassword(), action: 'summary' });
+      kepDetail = null; kepDetailCategory = '';
+      kepRenderSummary();
+    } catch (error) {
+      if (kepIsAuthError(error)) { kepStorePassword(''); kepRenderPassword(error.message); return; }
+      kepRenderError(error, () => void kepLoadSummary());
+    }
+  }
+  function kepRenderSummary() {
+    const categories = Array.isArray(kepSummary?.categories) ? kepSummary.categories : [];
+    const totals = categories.reduce((acc, cat) => ({ pengajuan: acc.pengajuan + (Number(cat.totalPengajuan) || 0), antrean: acc.antrean + (Number(cat.antrean) || 0), tindak: acc.tindak + (Number(cat.tindakLanjut) || 0) }), { pengajuan: 0, antrean: 0, tindak: 0 });
+    const toolbar = kepToolbar(kepButton('Muat ulang data', () => void kepLoadSummary()), kepSpacer(), kepButton('Keluar dashboard', kepLogout));
+    const highlights = element('div', '', 'kep-highlights');
+    const addHighlight = (label, value, alert) => { const box = element('div', '', 'kep-highlight' + (alert ? ' kep-alert' : '')); box.append(element('small', label), element('strong', kepNum(value))); highlights.append(box); };
+    addHighlight('Total semua pengajuan', totals.pengajuan, false);
+    addHighlight('Total antrean belum selesai', totals.antrean, false);
+    addHighlight('Total perlu tindak lanjut', totals.tindak, totals.tindak > 0);
+    const updated = kepFormatDate(kepSummary?.generatedAt);
+    if (updated) highlights.append(element('p', 'Data diperbarui ' + updated + ' · sumber: spreadsheet Sub Bagian Umum dan Kepegawaian', 'kep-updated'));
+    const cards = element('div', '', 'kep-cards');
+    for (const cat of categories) {
+      const tindak = Number(cat.tindakLanjut) || 0;
+      const card = element('button', '', 'kep-card' + (tindak > 0 ? ' kep-has-alert' : '')); card.type = 'button';
+      card.append(element('h4', cat.label || cat.key || 'Kategori'));
+      card.append(element('span', kepNum(cat.totalPengajuan), 'kep-total'));
+      card.append(element('span', 'Total pengajuan', 'kep-total-label'));
+      const nums = element('div', '', 'kep-nums');
+      const addNum = (label, value, alert) => { const cell = element('div', '', alert ? 'kep-num-alert' : ''); cell.append(element('small', label), element('strong', kepNum(value))); nums.append(cell); };
+      addNum('Antrean', cat.antrean, false);
+      addNum('Selesai (SK Terbit)', cat.selesai, false);
+      addNum('Perlu tindak lanjut', tindak, tindak > 0);
+      card.append(nums, element('span', 'Lihat daftar lengkap', 'kep-open'));
+      card.addEventListener('click', () => void kepLoadDetail(cat.key));
+      cards.append(card);
+    }
+    kepRoot.replaceChildren(toolbar, highlights, cards);
+    if (!categories.length) kepRoot.append(element('p', 'Belum ada kategori yang dapat ditampilkan.', 'kep-count'));
+  }
+  async function kepLoadDetail(category) {
+    kepDetailCategory = category;
+    kepFilters = { search: '', unit: '', status: '' };
+    kepRenderLoading('Memuat daftar lengkap…');
+    try {
+      kepDetail = await kepRequest({ password: kepPassword(), action: 'detail', category });
+      kepRenderDetail();
+    } catch (error) {
+      if (kepIsAuthError(error)) { kepStorePassword(''); kepRenderPassword(error.message); return; }
+      kepRenderError(error, () => void kepLoadDetail(category));
+    }
+  }
+  function kepStatusList(title, counts) {
+    const box = element('div', '', 'kep-status-box');
+    box.append(element('h4', title));
+    const list = element('ul');
+    const entries = Object.entries(counts || {}).sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0));
+    if (!entries.length) list.append(element('li', 'Belum ada data status.'));
+    for (const [status, count] of entries) { const li = element('li'); li.append(element('span', status), element('strong', kepNum(count))); list.append(li); }
+    box.append(list);
+    return box;
+  }
+  function kepRowFlags(row) {
+    const both = ((row.statusPuskesmas || '') + ' ' + (row.statusHumpeg || ''));
+    return { tindak: /kurang lengkap|tidak memenuhi|\btms\b/i.test(both), selesai: /terbit/i.test(row.statusHumpeg || '') };
+  }
+  function kepRenderDetail() {
+    const summary = kepDetail?.summary || {};
+    const rows = Array.isArray(kepDetail?.rows) ? kepDetail.rows : [];
+    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory)), kepButton('Keluar dashboard', kepLogout));
+    const title = element('h4', kepDetail?.label || summary.label || 'Detail kategori', 'kep-detail-title');
+    const sub = element('p', 'Total pengajuan ' + kepNum(summary.totalPengajuan) + ' · Antrean ' + kepNum(summary.antrean) + ' · Selesai (SK Terbit) ' + kepNum(summary.selesai) + ' · Perlu tindak lanjut ' + kepNum(summary.tindakLanjut) + (kepFormatDate(kepDetail?.generatedAt) ? ' · Data diperbarui ' + kepFormatDate(kepDetail.generatedAt) : ''), 'kep-detail-sub');
+    const statusGrid = element('div', '', 'kep-status-grid');
+    statusGrid.append(kepStatusList('Status di Puskesmas/Unit', summary.statusPuskesmas), kepStatusList('Status di Humpeg', summary.statusHumpeg));
+    const bars = element('div', '', 'kep-bars');
+    bars.append(element('h4', 'Pengajuan per unit kerja'));
+    const units = (Array.isArray(summary.units) ? summary.units : []).filter((u) => (Number(u.pengajuan) || 0) > 0).sort((a, b) => (Number(b.pengajuan) || 0) - (Number(a.pengajuan) || 0));
+    if (!units.length) bars.append(element('p', 'Belum ada pengajuan per unit.', 'kep-count'));
+    const maxUnit = units.reduce((max, u) => Math.max(max, Number(u.pengajuan) || 0), 0) || 1;
+    for (const unit of units) {
+      const rowEl = element('div', '', 'kep-bar-row');
+      const track = element('div', '', 'kep-bar-track');
+      const fill = element('div', '', 'kep-bar-fill'); fill.style.width = Math.max(2, Math.round(((Number(unit.pengajuan) || 0) / maxUnit) * 100)) + '%';
+      track.append(fill);
+      rowEl.append(element('span', unit.unit || '-'), track, element('span', kepNum(unit.pengajuan) + ' pengajuan · antrean ' + kepNum(unit.antrean) + ' · selesai ' + kepNum(unit.selesai), 'kep-bar-value'));
+      bars.append(rowEl);
+    }
+    const extraKeys = [];
+    for (const row of rows) for (const key of Object.keys(row || {})) if (!['nama', 'unit', 'statusPuskesmas', 'statusHumpeg', 'sumber'].includes(key) && !extraKeys.includes(key)) extraKeys.push(key);
+    const filters = element('div', '', 'kep-filters');
+    const search = element('input'); search.type = 'search'; search.placeholder = 'Cari nama, unit, atau status…'; search.setAttribute('aria-label', 'Cari dalam daftar'); search.value = kepFilters.search;
+    const unitSelect = element('select'); unitSelect.setAttribute('aria-label', 'Filter unit kerja');
+    unitSelect.append(new Option('Semua unit', ''));
+    for (const unit of [...new Set(rows.map((r) => r.unit || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'))) unitSelect.append(new Option(unit, unit));
+    unitSelect.value = kepFilters.unit;
+    const statusSelect = element('select'); statusSelect.setAttribute('aria-label', 'Filter status');
+    statusSelect.append(new Option('Semua status', ''));
+    const statusValues = [...new Set(rows.flatMap((r) => [r.statusPuskesmas || '', r.statusHumpeg || '']).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+    for (const status of statusValues) statusSelect.append(new Option(status, status));
+    statusSelect.value = kepFilters.status;
+    filters.append(search, unitSelect, statusSelect);
+    const countText = element('p', '', 'kep-count');
+    const tableWrap = element('div', '', 'kep-table-wrap');
+    const table = element('table', '', 'kep-table');
+    const thead = element('thead'); const headRow = element('tr');
+    for (const head of ['Nama', 'Unit', 'Status Puskesmas', 'Status Humpeg', ...extraKeys, 'Sumber']) headRow.append(element('th', head));
+    thead.append(headRow);
+    const tbody = element('tbody');
+    table.append(thead, tbody);
+    tableWrap.append(table);
+    function renderRows() {
+      const term = kepFilters.search.trim().toLocaleLowerCase('id');
+      const visible = rows.filter((row) => {
+        if (kepFilters.unit && (row.unit || '') !== kepFilters.unit) return false;
+        if (kepFilters.status && row.statusPuskesmas !== kepFilters.status && row.statusHumpeg !== kepFilters.status) return false;
+        if (!term) return true;
+        return [row.nama, row.unit, row.statusPuskesmas, row.statusHumpeg, row.sumber, ...extraKeys.map((k) => row[k])].join(' ').toLocaleLowerCase('id').includes(term);
+      });
+      countText.textContent = 'Menampilkan ' + kepNum(visible.length) + ' dari ' + kepNum(rows.length) + ' baris.';
+      tbody.replaceChildren(...visible.map((row) => {
+        const flags = kepRowFlags(row);
+        const tr = element('tr', '', flags.tindak ? 'kep-row-tindak' : flags.selesai ? 'kep-row-selesai' : '');
+        const nameCell = element('td', row.nama || '-');
+        if (flags.tindak) nameCell.append(element('span', 'Perlu tindak lanjut', 'kep-flag kep-flag-tindak'));
+        else if (flags.selesai) nameCell.append(element('span', 'Selesai', 'kep-flag kep-flag-selesai'));
+        tr.append(nameCell, element('td', row.unit || '-'), element('td', row.statusPuskesmas || '-'), element('td', row.statusHumpeg || '-'));
+        for (const key of extraKeys) tr.append(element('td', row[key] === undefined || row[key] === null || row[key] === '' ? '-' : String(row[key])));
+        tr.append(element('td', row.sumber || '-'));
+        return tr;
+      }));
+      if (!visible.length) { const tr = element('tr'); const td = element('td', 'Tidak ada baris yang cocok dengan filter.'); td.colSpan = 5 + extraKeys.length; tr.append(td); tbody.append(tr); }
+    }
+    search.addEventListener('input', () => { kepFilters.search = search.value; renderRows(); });
+    unitSelect.addEventListener('change', () => { kepFilters.unit = unitSelect.value; renderRows(); });
+    statusSelect.addEventListener('change', () => { kepFilters.status = statusSelect.value; renderRows(); });
+    renderRows();
+    kepRoot.replaceChildren(toolbar, title, sub, statusGrid, bars, filters, countText, tableWrap);
+  }
+  function kepOpen() {
+    dialog.classList.add('kep-wide');
+    if (!kepPassword()) { kepRenderPassword(''); return; }
+    if (kepDetail && kepDetailCategory) kepRenderDetail();
+    else if (kepSummary) kepRenderSummary();
+    else void kepLoadSummary();
+  }
+  document.querySelector('[data-admin-tab="kepegawaian"]').addEventListener('click', kepOpen);
+  document.querySelectorAll('[data-admin-tab]').forEach((button) => { if (button.dataset.adminTab !== 'kepegawaian') button.addEventListener('click', () => dialog.classList.remove('kep-wide')); });
+  activate('admin-logout').addEventListener('click', () => { kepStorePassword(''); kepSummary = null; kepDetail = null; kepDetailCategory = ''; dialog.classList.remove('kep-wide'); });
+
   sapaConnection.addEventListener('submit',event=>{
     event.preventDefault();const values=Object.fromEntries(new FormData(sapaConnection));
     void run(event.submitter,async()=>{await request('admin/sapa/connection',{method:'POST',auth:true,body:values});sapaConnection.reset();await Promise.all([loadSapaAdmin(),loadSapa()]);notice('Spreadsheet berhasil tersambung. Pemesanan SAPA dibuka.');});
