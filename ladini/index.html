@@ -2210,8 +2210,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-toolbar .kep-spacer { flex: 1 1 auto; }
 .kep-highlights { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
 .dash-sections { display: flex; gap: 5px; padding: 5px; margin: 0 0 16px; border: 1px solid var(--stroke); border-radius: 13px; background: var(--theme-input, #0d182a); overflow-x: auto; }
-.dash-sections button { flex: 1; padding: 10px 14px; min-height: 42px; border: 1px solid rgba(7,59,58,.38); border-radius: 9px; white-space: nowrap; color: #073b3a; background: #f7f6e9; font: inherit; font-weight: 650; cursor: pointer; }
-.dash-sections button[aria-current] { background: #a8d0c1; color: #073b3a; border-color: rgba(7,59,58,.45); box-shadow: inset 0 -2px 0 #e6c87a; }
+.dash-sections button { flex: 1; padding: 10px 14px; min-height: 42px; border: 0; border-radius: 9px; white-space: nowrap; color: #2f4f47; background: transparent; font: inherit; font-weight: 650; cursor: pointer; }
+.dash-sections button[aria-current] { background: #a8d0c1; color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
 .dash-count { display: inline-block; margin-left: 7px; padding: 0 7px; border-radius: 999px; background: #e6c87a; color: #073b3a; font-size: 11px; font-weight: 800; line-height: 18px; vertical-align: 1px; }
 .rm-section { margin: 0 0 24px; }
 .rm-section-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
@@ -2228,6 +2228,22 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-highlight strong { display: block; margin-top: 4px; font: 800 26px var(--heading); color: #073b3a; }
 .kep-highlight.kep-alert strong { color: #a11f16; }
 .kep-updated { flex-basis: 100%; color: #2f4f47; font-size: 12px; }
+.kep-highlight { display: flex; align-items: center; gap: 12px; }
+.kep-highlight-text { display: block; min-width: 0; }
+.kep-icon-chip { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 13px; border: 1px solid rgba(7,59,58,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.kep-icon-chip svg { width: 26px; height: 26px; display: block; }
+.kep-tone-teal { background: #073b3a; color: #f4f1d8; }
+.kep-tone-soft { background: #0f5257; color: #f4f1d8; }
+.kep-tone-mint { background: #a8d0c1; color: #073b3a; }
+.kep-tone-champagne { background: #e6c87a; color: #073b3a; }
+.kep-composition { margin: 0 0 18px; }
+.kep-composition .kep-detail-title { margin: 0 0 10px; }
+.kep-comp-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+.kep-comp-card { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid rgba(7,59,58,.22); border-radius: 14px; background: linear-gradient(135deg, rgba(255,255,255,.55), rgba(230,226,194,.38)); }
+.kep-comp-card small { display: block; color: #2f4f47; font-size: 12px; font-weight: 600; }
+.kep-comp-card strong { display: block; margin-top: 4px; font: 800 26px var(--heading); color: #073b3a; }
+@media (max-width: 1000px) { .kep-comp-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 640px) { .kep-icon-chip { width: 40px; height: 40px; border-radius: 11px; } .kep-icon-chip svg { width: 22px; height: 22px; } .kep-comp-card { padding: 12px; gap: 10px; } .kep-comp-card strong { font-size: 22px; } }
 .kep-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
 .kep-card { display: block; width: 100%; padding: 16px; text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--stroke); border-radius: 16px; background: linear-gradient(140deg, rgba(168,208,193,.15), rgba(230,200,122,.06)); backdrop-filter: blur(10px); cursor: pointer; }
 .kep-card:hover { border-color: #e6c87a; box-shadow: 0 6px 22px rgba(7,59,58,.18); }
@@ -2325,8 +2341,8 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-table-actions { white-space: nowrap; }
 .dk-table-actions button { margin-right: 6px; }
 .dk-form-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
-.dk-form-tabs button { padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(7,59,58,.38); background: #f7f6e9; color: #073b3a; font: inherit; font-weight: 650; cursor: pointer; }
-.dk-form-tabs button[aria-pressed="true"] { background: #a8d0c1; color: #073b3a; border-color: rgba(7,59,58,.45); box-shadow: inset 0 -2px 0 #e6c87a; }
+.dk-form-tabs button { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--stroke); background: rgba(168,208,193,.1); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
+.dk-form-tabs button[aria-pressed="true"] { background: #a8d0c1; color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
 .dk-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 0 0 16px; }
 .dk-field-grid label { display: block; font-weight: 650; font-size: 13px; }
 .dk-field-grid input, .dk-field-grid select, .dk-field-grid textarea { display: block; width: 100%; margin-top: 5px; font-weight: 400; }
@@ -2418,8 +2434,8 @@ html:root[data-theme] .icon-button, html:root[data-theme] .gallery-controls butt
 html:root[data-theme] .icon-button:not(:disabled):hover, html:root[data-theme] .gallery-controls button:not(:disabled):hover { background: #e6e2c2; color: #073b3a; border-color: #073b3a; }
 html:root[data-theme] .source-action { background: #f7f6e9; color: #073b3a; border: 1px solid rgba(7,59,58,.38); }
 html:root[data-theme] .source-action:hover { background: #e6c87a; color: #073b3a; border-color: #a5822f; }
-html:root[data-theme] .admin-tabs button { background: #f7f6e9; color: #073b3a; border: 1px solid rgba(7,59,58,.38); }
-html:root[data-theme] .admin-tabs button[aria-current] { background: #a8d0c1; color: #073b3a; border-color: rgba(7,59,58,.45); box-shadow: inset 0 -2px 0 #e6c87a; }
+html:root[data-theme] .admin-tabs button { color: #2f4f47; }
+html:root[data-theme] .admin-tabs button[aria-current] { background: #a8d0c1; color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
 html:root[data-theme] .arsip-type-tabs button { background: #f7f6e9; color: #073b3a; border: 1px solid rgba(7,59,58,.38); }
 html:root[data-theme] .arsip-type-tabs button[aria-selected="true"] { background: #073b3a; color: #f4f1d8; border-color: #073b3a; }
 html:root[data-theme] .arsip-success strong { color: #073b3a; }
@@ -3781,6 +3797,51 @@ html:root[data-theme] .admin-entry:hover { background: #e6c87a; color: #073b3a; 
     }
     return { pengajuan: Number(cat.totalPengajuan) || 0, antrean: Number(cat.antrean) || 0, selesai: Number(cat.selesai) || 0, tindak: Number(cat.tindakLanjut) || 0 };
   }
+  const KEP_ICON_PATHS = {
+    users: { circles: [[9, 8, 3.2], [17, 9, 2.6]], paths: ['M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5', 'M16 14.6c2.3.2 3.9 1.7 4.4 4.4'] },
+    calendar: { paths: ['M3.5 10h17', 'M8 3v4', 'M16 3v4', 'M12 13v3l2 1.5'], rects: [[3.5, 5, 17, 15.5, 2]] },
+    trending: { paths: ['M3 17l6-6 4 4 7-8', 'M14 7h6v6'] },
+    flag: { paths: ['M5 21V4', 'M5 4h12l-2.5 4L17 12H5'] },
+    inbox: { paths: ['M3 13l3-8h12l3 8v6a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19v-6z', 'M3 13h6l1.5 2h3L15 13h6'] },
+    alert: { paths: ['M12 3.5L2.8 20h18.4L12 3.5z', 'M12 10v4.5', 'M12 17.3h.01'] },
+    check: { circles: [[12, 12, 8.5]], paths: ['M8.5 12.5l2.5 2.5 4.5-5'] },
+    male: { circles: [[12, 5.5, 2.8]], paths: ['M12 8.5V15', 'M8.5 11h7', 'M12 15l-2.5 6', 'M12 15l2.5 6'] },
+    female: { circles: [[12, 5.5, 2.8]], paths: ['M12 8.5V14', 'M9 11h6', 'M12 14l-2.8 7', 'M12 14l2.8 7', 'M9.2 21h5.6'] },
+    badge: { circles: [[12, 10.5, 2.4]], paths: ['M7.5 17c.7-1.8 2.4-2.7 4.5-2.7s3.8.9 4.5 2.7'], rects: [[4, 4.5, 16, 15, 2]] },
+    briefcase: { paths: ['M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2', 'M3.5 13h17'], rects: [[3.5, 8, 17, 11, 2]] },
+    sitemap: { paths: ['M12 8v4', 'M6.2 16v-2.2A1.8 1.8 0 0 1 8 12h8a1.8 1.8 0 0 1 1.8 1.8V16'], rects: [[9, 3.5, 6, 4.5, 1], [3.5, 16, 5.5, 4.5, 1], [15, 16, 5.5, 4.5, 1]] },
+    book: { paths: ['M12 6c-1.8-1.3-4-1.8-7-1.8v13c3 0 5.2.5 7 1.8 1.8-1.3 4-1.8 7-1.8v-13c-3 0-5.2.5-7 1.8z', 'M12 6v13'] },
+    hammer: { paths: ['M14 4l6 6-2.5 2.5-6-6L14 4z', 'M12.5 9.5L4 18a2 2 0 0 0 2.8 2.8l8.5-8.5'] }
+  };
+  function kepIcon(name, tone) {
+    const spec = KEP_ICON_PATHS[name] || KEP_ICON_PATHS.users;
+    const chip = element('span', '', 'kep-icon-chip kep-tone-' + (tone || 'teal'));
+    chip.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.9');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    for (const [cx, cy, r] of (spec.circles || [])) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', r);
+      svg.append(c);
+    }
+    for (const [x, y, w, h, rx] of (spec.rects || [])) {
+      const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      r.setAttribute('x', x); r.setAttribute('y', y); r.setAttribute('width', w); r.setAttribute('height', h); r.setAttribute('rx', rx);
+      svg.append(r);
+    }
+    for (const d of (spec.paths || [])) {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', d);
+      svg.append(p);
+    }
+    chip.append(svg);
+    return chip;
+  }
   function kepRenderSummary() {
     const categories = Array.isArray(kepSummary?.categories) ? kepSummary.categories : [];
     const totals = categories.reduce((acc, cat) => {
@@ -3796,7 +3857,7 @@ html:root[data-theme] .admin-entry:hover { background: #e6c87a; color: #073b3a; 
       scope.append(' ', kepButton('Tampilkan keseluruhan', () => { dashUnitFilter = ''; dkListUnit = ''; kepRenderSummary(); }));
     }
     const highlights = element('div', '', 'kep-highlights');
-    const addHighlight = (label, value, alert) => { const box = element('div', '', 'kep-highlight' + (alert ? ' kep-alert' : '')); box.append(element('small', label), element('strong', value)); highlights.append(box); };
+    const addHighlight = (label, value, alert, icon, tone) => { const box = element('div', '', 'kep-highlight' + (alert ? ' kep-alert' : '')); const text = element('span', '', 'kep-highlight-text'); text.append(element('small', label), element('strong', value)); box.append(kepIcon(icon, tone), text); highlights.append(box); };
     let pegawaiTotal = '–';
     if (dashStats) {
       if (dashUnitFilter) {
@@ -3804,7 +3865,7 @@ html:root[data-theme] .admin-entry:hover { background: #e6c87a; color: #073b3a; 
         pegawaiTotal = kepNum(perUnit.total);
       } else pegawaiTotal = kepNum(dashStats.total);
     }
-    addHighlight('Total pegawai', pegawaiTotal, false);
+    addHighlight('Total pegawai', pegawaiTotal, false, 'users', 'teal');
     const statSegera = (field) => {
       if (!dashStats) return '–';
       if (dashUnitFilter) {
@@ -3821,15 +3882,28 @@ html:root[data-theme] .admin-entry:hover { background: #e6c87a; color: #073b3a; 
       }
       return Number(dashStats[field]) > 0;
     };
-    addHighlight('Berkala ≤3 bln', statSegera('berkalaSegera'), segeraAlert('berkalaSegera'));
-    addHighlight('Naik Pangkat ≤6 bln', statSegera('pangkatSegera'), segeraAlert('pangkatSegera'));
-    addHighlight('Pensiun ≤1 thn', statSegera('pensiunSegera'), segeraAlert('pensiunSegera'));
-    addHighlight('Pengajuan antrean', kepNum(totals.antrean), false);
-    addHighlight('Perlu tindak lanjut', kepNum(totals.tindak), totals.tindak > 0);
-    addHighlight('Selesai (SK Terbit)', kepNum(totals.selesai), false);
+    addHighlight('Berkala ≤3 bln', statSegera('berkalaSegera'), segeraAlert('berkalaSegera'), 'calendar', 'mint');
+    addHighlight('Naik Pangkat ≤6 bln', statSegera('pangkatSegera'), segeraAlert('pangkatSegera'), 'trending', 'champagne');
+    addHighlight('Pensiun ≤1 thn', statSegera('pensiunSegera'), segeraAlert('pensiunSegera'), 'flag', 'soft');
+    addHighlight('Pengajuan antrean', kepNum(totals.antrean), false, 'inbox', 'mint');
+    addHighlight('Perlu tindak lanjut', kepNum(totals.tindak), totals.tindak > 0, 'alert', 'champagne');
+    addHighlight('Selesai (SK Terbit)', kepNum(totals.selesai), false, 'check', 'teal');
     const updated = kepFormatDate(kepSummary?.generatedAt);
     if (updated) highlights.append(element('p', 'Data diperbarui ' + updated + ' · sumber: spreadsheet Sub Bagian Umum dan Kepegawaian', 'kep-updated'));
-    const parts = [toolbar, scope, highlights];
+    const composition = element('div', '', 'kep-composition');
+    composition.append(element('h4', 'Komposisi pegawai', 'kep-detail-title'));
+    const compGrid = element('div', '', 'kep-comp-grid');
+    const addComp = (label, field, icon, tone) => { const box = element('div', '', 'kep-comp-card'); const text = element('span', '', 'kep-highlight-text'); text.append(element('small', label), element('strong', statSegera(field))); box.append(kepIcon(icon, tone), text); compGrid.append(box); };
+    addComp('Total Pegawai', 'total', 'users', 'teal');
+    addComp('Laki-laki', 'lakiLaki', 'male', 'mint');
+    addComp('Perempuan', 'perempuan', 'female', 'champagne');
+    addComp('PNS', 'pns', 'badge', 'soft');
+    addComp('PPPK', 'pppk', 'briefcase', 'mint');
+    addComp('Struktural', 'struktural', 'sitemap', 'champagne');
+    addComp('Fungsional', 'fungsional', 'book', 'teal');
+    addComp('Pelaksana', 'pelaksana', 'hammer', 'soft');
+    composition.append(compGrid);
+    const parts = [toolbar, scope, highlights, composition];
     if (dkRole === 'admin') parts.push(kepRenderUnitTable(categories));
     const cards = element('div', '', 'kep-cards');
     for (const cat of categories) {
