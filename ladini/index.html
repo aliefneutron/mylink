@@ -2099,6 +2099,13 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
 .kep-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
 .kep-toolbar .kep-spacer { flex: 1 1 auto; }
 .kep-highlights { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.dash-sections { display: flex; gap: 5px; padding: 5px; margin: 0 0 16px; border: 1px solid var(--stroke); border-radius: 13px; background: var(--theme-input, #0d182a); overflow-x: auto; }
+.dash-sections button { flex: 1; padding: 10px 14px; min-height: 42px; border: 0; border-radius: 9px; white-space: nowrap; color: var(--muted); background: transparent; font: inherit; font-weight: 650; cursor: pointer; }
+.dash-sections button[aria-current] { background: rgba(168,208,193,.55); color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
+.dash-unit-table { margin: 0 0 18px; }
+.dash-unit-row { cursor: pointer; }
+.dash-unit-row:hover td { background: rgba(168,208,193,.18); }
+.dash-unit-row[aria-current] td { background: rgba(230,200,122,.25); font-weight: 650; }
 .kep-highlight { flex: 1 1 150px; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: linear-gradient(135deg, rgba(168,208,193,.16), rgba(230,200,122,.07)); }
 .kep-highlight small { display: block; color: var(--muted); font-size: 12px; }
 .kep-highlight strong { display: block; margin-top: 4px; font: 700 26px var(--heading); color: var(--green); }
@@ -2249,7 +2256,6 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       <button type="button" data-admin-tab="gallery">Galeri</button>
       <button type="button" data-admin-tab="sapa">SAPA</button>
       <button type="button" data-admin-tab="kepegawaian">Dashboard Kepegawaian</button>
-      <button type="button" data-admin-tab="datakepegawaian">Data Kepegawaian</button>
       <button type="button" data-admin-tab="accounts" id="admin-accounts-tab" hidden>Akun Editor</button>
       <button type="button" data-admin-tab="security">Kode Akses</button>
       <button type="button" data-admin-tab="appearance" id="admin-appearance-tab" hidden>Tampilan</button>
@@ -2348,12 +2354,15 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       <ul id="admin-tab-list" class="admin-list"></ul>
     </section>
     <section class="admin-section" aria-labelledby="admin-kepegawaian-title" data-admin-section="kepegawaian" hidden>
-      <div class="admin-section-heading"><h3 id="admin-kepegawaian-title">Dashboard Kepegawaian</h3><p>Ringkasan pengajuan kepegawaian dari spreadsheet Sub Bagian Umum dan Kepegawaian. Khusus admin — data diambil langsung dari spreadsheet dan tidak ditampilkan ke publik.</p></div>
-      <div id="admin-kepegawaian"></div>
-    </section>
-    <section class="admin-section" aria-labelledby="admin-datakepegawaian-title" data-admin-section="datakepegawaian" hidden>
-      <div class="admin-section-heading"><h3 id="admin-datakepegawaian-title">Data Kepegawaian</h3><p>Input dan pengelolaan data pegawai semua unit di bawah Dinas Kesehatan dengan format profil SIMPEG. Admin Dinas mengakses semua unit; operator hanya mengakses unitnya. Khusus admin/operator — tidak ditampilkan ke publik.</p></div>
-      <div id="admin-datakepegawaian"></div>
+      <div class="admin-section-heading"><h3 id="admin-kepegawaian-title">Dashboard Kepegawaian</h3><p>Ringkasan pengajuan dan data pegawai semua instansi di bawah Dinas Kesehatan. Admin Dinas melihat keseluruhan; operator hanya instansinya. Khusus admin/operator — tidak ditampilkan ke publik.</p></div>
+      <div id="admin-kepegawaian">
+        <div id="dash-login"></div>
+        <div id="dash-shell" hidden>
+          <div id="dash-toolbar"></div>
+          <div id="dash-ringkasan"></div>
+          <div id="dash-pegawai" hidden></div>
+        </div>
+      </div>
     </section>
   </div>
 </dialog>
@@ -2515,7 +2524,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     login.hidden = true;
     dashboard.hidden = false;
     dialog.classList.remove('admin-login-mode');
-    if (activeTab === 'kepegawaian' || activeTab === 'datakepegawaian') dialog.classList.add('kep-wide');
+    if (activeTab === 'kepegawaian') dialog.classList.add('kep-wide');
     dialog.setAttribute('aria-labelledby', 'admin-title');
   }
 
@@ -2604,8 +2613,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     activate('admin-change-code').reset();
     updateAdminChrome();
     showTab(activeTab);
-    if (activeTab === 'kepegawaian') kepOpen();
-    if (activeTab === 'datakepegawaian') dkOpen();
+    if (activeTab === 'kepegawaian') dashOpen();
     void refreshAdminView().catch((error) => notice(error instanceof Error ? error.message : 'Data admin belum dapat dimuat.', true));
   }
 
@@ -3401,20 +3409,24 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     }catch(error){activate('admin-sapa-items').replaceChildren(row('SAPA belum siap',error.message));}
   }
   document.querySelector('[data-admin-tab="sapa"]').addEventListener('click',()=>{void loadSapaAdmin();});
-  /* ===== Dashboard Kepegawaian (khusus admin) =====
-     Data live dari Apps Script di akun ladinihumpeg@gmail.com.
-     Ganti DASHBOARD_API_URL dengan URL /exec deployment Apps Script. */
+  /* ===== Dashboard Kepegawaian terpadu (admin Dinas & operator unit) =====
+     Satu tab berisi Ringkasan Pengajuan dan Data Pegawai.
+     Login terpadu memakai token modul kepegawaian (loginAdmin/loginUnit).
+     Data live dari Apps Script di akun ladinihumpeg@gmail.com. */
   const DASHBOARD_API_URL = 'https://script.google.com/macros/s/AKfycbyuW08UbeBdCMQ3hn8aYhLBDneA1xyf_FVNDSOyyAyLSapsiqEYKMHYfZbxGlCguTtoxg/exec';
-  const KEP_PASSWORD_KEY = 'teras-kep-password';
-  const kepRoot = activate('admin-kepegawaian');
+  const kepRoot = activate('dash-ringkasan');
+  const dashLoginRoot = activate('dash-login');
+  const dashShell = activate('dash-shell');
+  const dashToolbarRoot = activate('dash-toolbar');
   let kepSummary = null;
   let kepDetail = null;
   let kepDetailCategory = '';
   let kepFilters = { search: '', unit: '', status: '' };
+  let dashStats = null;
+  let dashUnitFilter = '';
+  let dashSection = 'ringkasan';
   const kepNumber = new Intl.NumberFormat('id-ID');
   const kepDateTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  function kepPassword() { try { return sessionStorage.getItem(KEP_PASSWORD_KEY) || ''; } catch { return ''; } }
-  function kepStorePassword(value) { try { if (value) sessionStorage.setItem(KEP_PASSWORD_KEY, value); else sessionStorage.removeItem(KEP_PASSWORD_KEY); } catch {} }
   function kepFormatDate(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : kepDateTime.format(date) + ' WIB'; }
   function kepNum(value) { return kepNumber.format(Number(value) || 0); }
   async function kepRequest(payload) {
@@ -3430,20 +3442,6 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   function kepButton(label, onClick) { const btn = element('button', label, 'button profile-button'); btn.type = 'button'; btn.addEventListener('click', onClick); return btn; }
   function kepToolbar(...children) { const bar = element('div', '', 'kep-toolbar'); bar.append(...children); return bar; }
   function kepSpacer() { return element('span', '', 'kep-spacer'); }
-  function kepRenderPassword(messageText) {
-    const form = element('form', '', 'kep-password');
-    const label = element('label', 'Kata sandi dashboard');
-    const input = element('input'); input.type = 'password'; input.autocomplete = 'current-password'; input.required = true; input.placeholder = 'Masukkan kata sandi dashboard'; input.setAttribute('aria-label', 'Kata sandi dashboard');
-    label.append(input);
-    const error = element('p', messageText || '', 'kep-error'); error.setAttribute('aria-live', 'polite');
-    const submit = element('button', 'Buka dashboard', 'button profile-button'); submit.type = 'submit';
-    const note = element('p', 'Kata sandi hanya disimpan selama sesi browser ini dan tidak pernah ditulis ke halaman publik.', 'admin-form-hint');
-    form.append(label, error, submit, note);
-    form.addEventListener('submit', (event) => { event.preventDefault(); kepStorePassword(input.value); void kepLoadSummary(); });
-    const state = element('div', '', 'kep-state'); state.append(form);
-    kepRoot.replaceChildren(state);
-    input.focus();
-  }
   function kepRenderLoading(text) {
     const state = element('div', '', 'kep-state');
     state.append(element('div', '', 'kep-spinner'), element('p', text || 'Memuat data…'));
@@ -3452,61 +3450,140 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   function kepRenderError(error, retry) {
     const state = element('div', '', 'kep-state');
     state.append(element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'), kepButton('Coba lagi', retry));
-    if (error && error.kepCode !== 'unconfigured') state.append(kepButton('Keluar dashboard', kepLogout));
+    if (error && error.kepCode !== 'unconfigured') state.append(kepButton('Keluar', dashLogout));
     kepRoot.replaceChildren(state);
   }
-  function kepLogout() { kepStorePassword(''); kepSummary = null; kepDetail = null; kepDetailCategory = ''; kepRenderPassword(''); }
-  function kepIsAuthError(error) { return error instanceof Error && /kata sandi/i.test(error.message); }
+  function kepIsSessionError(error) { return error instanceof Error && /sesi berakhir/i.test(error.message); }
   async function kepLoadSummary() {
     kepRenderLoading('Memuat ringkasan pengajuan…');
     try {
-      kepSummary = await kepRequest({ password: kepPassword(), action: 'summary' });
+      const [summary, stats] = await Promise.all([
+        kepRequest({ action: 'summary', token: dkToken }),
+        kepRequest({ action: 'personnelStats', token: dkToken }).catch(() => null)
+      ]);
+      kepSummary = summary;
+      dashStats = stats;
       kepDetail = null; kepDetailCategory = '';
       kepRenderSummary();
     } catch (error) {
-      if (kepIsAuthError(error)) { kepStorePassword(''); kepRenderPassword(error.message); return; }
+      if (kepIsSessionError(error)) { dashSessionExpired(); return; }
       kepRenderError(error, () => void kepLoadSummary());
     }
   }
+  function kepCatNumbers(cat) {
+    if (dashUnitFilter) {
+      const unit = (Array.isArray(cat.units) ? cat.units : []).find((u) => u.unit === dashUnitFilter);
+      return { pengajuan: Number(unit?.pengajuan) || 0, antrean: Number(unit?.antrean) || 0, selesai: Number(unit?.selesai) || 0, tindak: Number(unit?.tindakLanjut) || 0 };
+    }
+    return { pengajuan: Number(cat.totalPengajuan) || 0, antrean: Number(cat.antrean) || 0, selesai: Number(cat.selesai) || 0, tindak: Number(cat.tindakLanjut) || 0 };
+  }
   function kepRenderSummary() {
     const categories = Array.isArray(kepSummary?.categories) ? kepSummary.categories : [];
-    const totals = categories.reduce((acc, cat) => ({ pengajuan: acc.pengajuan + (Number(cat.totalPengajuan) || 0), antrean: acc.antrean + (Number(cat.antrean) || 0), tindak: acc.tindak + (Number(cat.tindakLanjut) || 0) }), { pengajuan: 0, antrean: 0, tindak: 0 });
-    const toolbar = kepToolbar(kepButton('Muat ulang data', () => void kepLoadSummary()), kepSpacer(), kepButton('Keluar dashboard', kepLogout));
+    const totals = categories.reduce((acc, cat) => {
+      const n = kepCatNumbers(cat);
+      return { pengajuan: acc.pengajuan + n.pengajuan, antrean: acc.antrean + n.antrean, selesai: acc.selesai + n.selesai, tindak: acc.tindak + n.tindak };
+    }, { pengajuan: 0, antrean: 0, selesai: 0, tindak: 0 });
+    const toolbar = kepToolbar(kepButton('Muat ulang data', () => void kepLoadSummary()), kepSpacer(), kepButton('Keluar', dashLogout));
+    const scopeText = dkRole === 'admin'
+      ? (dashUnitFilter ? 'Menampilkan instansi ' + dashUnitFilter + '.' : 'Menampilkan keseluruhan instansi.')
+      : 'Menampilkan instansi ' + dkUnit + '.';
+    const scope = element('p', scopeText, 'kep-count');
+    if (dkRole === 'admin' && dashUnitFilter) {
+      scope.append(' ', kepButton('Tampilkan keseluruhan', () => { dashUnitFilter = ''; dkListUnit = ''; kepRenderSummary(); }));
+    }
     const highlights = element('div', '', 'kep-highlights');
-    const addHighlight = (label, value, alert) => { const box = element('div', '', 'kep-highlight' + (alert ? ' kep-alert' : '')); box.append(element('small', label), element('strong', kepNum(value))); highlights.append(box); };
-    addHighlight('Total semua pengajuan', totals.pengajuan, false);
-    addHighlight('Total antrean belum selesai', totals.antrean, false);
-    addHighlight('Total perlu tindak lanjut', totals.tindak, totals.tindak > 0);
+    const addHighlight = (label, value, alert) => { const box = element('div', '', 'kep-highlight' + (alert ? ' kep-alert' : '')); box.append(element('small', label), element('strong', value)); highlights.append(box); };
+    let pegawaiTotal = '–';
+    if (dashStats) {
+      if (dashUnitFilter) {
+        const perUnit = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).find((u) => u.unit === dashUnitFilter);
+        pegawaiTotal = kepNum(perUnit?.total);
+      } else pegawaiTotal = kepNum(dashStats.total);
+    }
+    addHighlight('Total pegawai', pegawaiTotal, false);
+    addHighlight('Pengajuan antrean', kepNum(totals.antrean), false);
+    addHighlight('Perlu tindak lanjut', kepNum(totals.tindak), totals.tindak > 0);
+    addHighlight('Selesai (SK Terbit)', kepNum(totals.selesai), false);
     const updated = kepFormatDate(kepSummary?.generatedAt);
     if (updated) highlights.append(element('p', 'Data diperbarui ' + updated + ' · sumber: spreadsheet Sub Bagian Umum dan Kepegawaian', 'kep-updated'));
+    const parts = [toolbar, scope, highlights];
+    if (dkRole === 'admin') parts.push(kepRenderUnitTable(categories));
     const cards = element('div', '', 'kep-cards');
     for (const cat of categories) {
-      const tindak = Number(cat.tindakLanjut) || 0;
-      const card = element('button', '', 'kep-card' + (tindak > 0 ? ' kep-has-alert' : '')); card.type = 'button';
+      const n = kepCatNumbers(cat);
+      const card = element('button', '', 'kep-card' + (n.tindak > 0 ? ' kep-has-alert' : '')); card.type = 'button';
       card.append(element('h4', cat.label || cat.key || 'Kategori'));
-      card.append(element('span', kepNum(cat.totalPengajuan), 'kep-total'));
+      card.append(element('span', kepNum(n.pengajuan), 'kep-total'));
       card.append(element('span', 'Total pengajuan', 'kep-total-label'));
       const nums = element('div', '', 'kep-nums');
       const addNum = (label, value, alert) => { const cell = element('div', '', alert ? 'kep-num-alert' : ''); cell.append(element('small', label), element('strong', kepNum(value))); nums.append(cell); };
-      addNum('Antrean', cat.antrean, false);
-      addNum('Selesai (SK Terbit)', cat.selesai, false);
-      addNum('Perlu tindak lanjut', tindak, tindak > 0);
+      addNum('Antrean', n.antrean, false);
+      addNum('Selesai (SK Terbit)', n.selesai, false);
+      addNum('Perlu tindak lanjut', n.tindak, n.tindak > 0);
       card.append(nums, element('span', 'Lihat daftar lengkap', 'kep-open'));
       card.addEventListener('click', () => void kepLoadDetail(cat.key));
       cards.append(card);
     }
-    kepRoot.replaceChildren(toolbar, highlights, cards);
+    parts.push(cards);
+    kepRoot.replaceChildren(...parts);
     if (!categories.length) kepRoot.append(element('p', 'Belum ada kategori yang dapat ditampilkan.', 'kep-count'));
+  }
+  function kepRenderUnitTable(categories) {
+    const wrap = element('div', '', 'dash-unit-table');
+    wrap.append(element('h4', 'Ringkasan per instansi', 'kep-detail-title'));
+    wrap.append(element('p', 'Klik baris instansi untuk menyaring dashboard ke instansi tersebut.', 'kep-count'));
+    const perUnit = new Map();
+    const ensure = (unit) => {
+      if (!perUnit.has(unit)) perUnit.set(unit, { unit, pegawai: 0, pengajuan: 0, antrean: 0, tindak: 0, selesai: 0 });
+      return perUnit.get(unit);
+    };
+    for (const entry of (Array.isArray(dashStats?.perUnit) ? dashStats.perUnit : [])) {
+      if (entry && entry.unit) ensure(entry.unit).pegawai = Number(entry.total) || 0;
+    }
+    for (const cat of categories) {
+      for (const unit of (Array.isArray(cat.units) ? cat.units : [])) {
+        if (!unit || !unit.unit) continue;
+        const rec = ensure(unit.unit);
+        rec.pengajuan += Number(unit.pengajuan) || 0;
+        rec.antrean += Number(unit.antrean) || 0;
+        rec.tindak += Number(unit.tindakLanjut) || 0;
+        rec.selesai += Number(unit.selesai) || 0;
+      }
+    }
+    const rows = [...perUnit.values()].sort((a, b) => (b.pengajuan - a.pengajuan) || a.unit.localeCompare(b.unit, 'id'));
+    const tableWrap = element('div', '', 'kep-table-wrap');
+    const table = element('table', '', 'kep-table');
+    const thead = element('thead'); const headRow = element('tr');
+    for (const head of ['Instansi', 'Jumlah pegawai', 'Pengajuan', 'Antrean', 'Perlu tindak lanjut', 'Selesai']) headRow.append(element('th', head));
+    thead.append(headRow);
+    const tbody = element('tbody');
+    for (const rec of rows) {
+      const tr = element('tr', '', 'dash-unit-row');
+      tr.tabIndex = 0;
+      tr.setAttribute('role', 'button');
+      tr.setAttribute('aria-label', 'Saring dashboard ke instansi ' + rec.unit);
+      if (dashUnitFilter === rec.unit) tr.setAttribute('aria-current', 'true');
+      tr.append(element('td', rec.unit), element('td', kepNum(rec.pegawai)), element('td', kepNum(rec.pengajuan)), element('td', kepNum(rec.antrean)), element('td', kepNum(rec.tindak)), element('td', kepNum(rec.selesai)));
+      const select = () => { dashUnitFilter = dashUnitFilter === rec.unit ? '' : rec.unit; dkListUnit = dashUnitFilter; kepRenderSummary(); };
+      tr.addEventListener('click', select);
+      tr.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(); } });
+      tbody.append(tr);
+    }
+    if (!rows.length) { const tr = element('tr'); const td = element('td', 'Belum ada data per instansi.'); td.colSpan = 6; tr.append(td); tbody.append(tr); }
+    table.append(thead, tbody);
+    tableWrap.append(table);
+    wrap.append(tableWrap);
+    return wrap;
   }
   async function kepLoadDetail(category) {
     kepDetailCategory = category;
-    kepFilters = { search: '', unit: '', status: '' };
+    kepFilters = { search: '', unit: dashUnitFilter, status: '' };
     kepRenderLoading('Memuat daftar lengkap…');
     try {
-      kepDetail = await kepRequest({ password: kepPassword(), action: 'detail', category });
+      kepDetail = await kepRequest({ action: 'detail', token: dkToken, category });
       kepRenderDetail();
     } catch (error) {
-      if (kepIsAuthError(error)) { kepStorePassword(''); kepRenderPassword(error.message); return; }
+      if (kepIsSessionError(error)) { dashSessionExpired(); return; }
       kepRenderError(error, () => void kepLoadDetail(category));
     }
   }
@@ -3524,14 +3601,33 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     const both = ((row.statusPuskesmas || '') + ' ' + (row.statusHumpeg || ''));
     return { tindak: /kurang lengkap|tidak memenuhi|\btms\b/i.test(both), selesai: /terbit/i.test(row.statusHumpeg || '') };
   }
+  function kepDetailStats(subset) {
+    const stats = { totalPengajuan: 0, antrean: 0, selesai: 0, tindakLanjut: 0, statusPuskesmas: {}, statusHumpeg: {} };
+    for (const row of subset) {
+      const sp = row.statusPuskesmas || ''; const sh = row.statusHumpeg || '';
+      if (!sp && !sh) continue;
+      stats.totalPengajuan++;
+      if (sp) stats.statusPuskesmas[sp] = (stats.statusPuskesmas[sp] || 0) + 1;
+      if (sh) stats.statusHumpeg[sh] = (stats.statusHumpeg[sh] || 0) + 1;
+      if (/terbit/i.test(sh)) stats.selesai++; else stats.antrean++;
+      if (kepRowFlags(row).tindak) stats.tindakLanjut++;
+    }
+    return stats;
+  }
   function kepRenderDetail() {
     const summary = kepDetail?.summary || {};
     const rows = Array.isArray(kepDetail?.rows) ? kepDetail.rows : [];
-    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory)), kepButton('Keluar dashboard', kepLogout));
+    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory)), kepButton('Keluar', dashLogout));
     const title = element('h4', kepDetail?.label || summary.label || 'Detail kategori', 'kep-detail-title');
-    const sub = element('p', 'Total pengajuan ' + kepNum(summary.totalPengajuan) + ' · Antrean ' + kepNum(summary.antrean) + ' · Selesai (SK Terbit) ' + kepNum(summary.selesai) + ' · Perlu tindak lanjut ' + kepNum(summary.tindakLanjut) + (kepFormatDate(kepDetail?.generatedAt) ? ' · Data diperbarui ' + kepFormatDate(kepDetail.generatedAt) : ''), 'kep-detail-sub');
+    const sub = element('p', '', 'kep-detail-sub');
     const statusGrid = element('div', '', 'kep-status-grid');
-    statusGrid.append(kepStatusList('Status di Puskesmas/Unit', summary.statusPuskesmas), kepStatusList('Status di Humpeg', summary.statusHumpeg));
+    function renderDetailStats() {
+      const subset = kepFilters.unit ? rows.filter((row) => (row.unit || '') === kepFilters.unit) : rows;
+      const stats = kepFilters.unit ? kepDetailStats(subset) : summary;
+      sub.textContent = 'Total pengajuan ' + kepNum(stats.totalPengajuan) + ' · Antrean ' + kepNum(stats.antrean) + ' · Selesai (SK Terbit) ' + kepNum(stats.selesai) + ' · Perlu tindak lanjut ' + kepNum(stats.tindakLanjut) + (kepFilters.unit ? ' · Instansi ' + kepFilters.unit : '') + (kepFormatDate(kepDetail?.generatedAt) ? ' · Data diperbarui ' + kepFormatDate(kepDetail.generatedAt) : '');
+      statusGrid.replaceChildren(kepStatusList('Status di Puskesmas/Unit', stats.statusPuskesmas), kepStatusList('Status di Humpeg', stats.statusHumpeg));
+    }
+    renderDetailStats();
     const bars = element('div', '', 'kep-bars');
     bars.append(element('h4', 'Pengajuan per unit kerja'));
     const units = (Array.isArray(summary.units) ? summary.units : []).filter((u) => (Number(u.pengajuan) || 0) > 0).sort((a, b) => (Number(b.pengajuan) || 0) - (Number(a.pengajuan) || 0));
@@ -3545,6 +3641,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       rowEl.append(element('span', unit.unit || '-'), track, element('span', kepNum(unit.pengajuan) + ' pengajuan · antrean ' + kepNum(unit.antrean) + ' · selesai ' + kepNum(unit.selesai), 'kep-bar-value'));
       bars.append(rowEl);
     }
+    bars.hidden = dkRole !== 'admin';
     const extraKeys = [];
     for (const row of rows) for (const key of Object.keys(row || {})) if (!['nama', 'unit', 'statusPuskesmas', 'statusHumpeg', 'sumber'].includes(key) && !extraKeys.includes(key)) extraKeys.push(key);
     const filters = element('div', '', 'kep-filters');
@@ -3558,7 +3655,9 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     const statusValues = [...new Set(rows.flatMap((r) => [r.statusPuskesmas || '', r.statusHumpeg || '']).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
     for (const status of statusValues) statusSelect.append(new Option(status, status));
     statusSelect.value = kepFilters.status;
-    filters.append(search, unitSelect, statusSelect);
+    filters.append(search);
+    if (dkRole === 'admin') filters.append(unitSelect);
+    filters.append(statusSelect);
     const countText = element('p', '', 'kep-count');
     const tableWrap = element('div', '', 'kep-table-wrap');
     const table = element('table', '', 'kep-table');
@@ -3591,21 +3690,78 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       if (!visible.length) { const tr = element('tr'); const td = element('td', 'Tidak ada baris yang cocok dengan filter.'); td.colSpan = 5 + extraKeys.length; tr.append(td); tbody.append(tr); }
     }
     search.addEventListener('input', () => { kepFilters.search = search.value; renderRows(); });
-    unitSelect.addEventListener('change', () => { kepFilters.unit = unitSelect.value; renderRows(); });
+    unitSelect.addEventListener('change', () => { kepFilters.unit = unitSelect.value; renderDetailStats(); renderRows(); });
     statusSelect.addEventListener('change', () => { kepFilters.status = statusSelect.value; renderRows(); });
     renderRows();
     kepRoot.replaceChildren(toolbar, title, sub, statusGrid, bars, filters, countText, tableWrap);
   }
-  function kepOpen() {
-    dialog.classList.add('kep-wide');
-    if (!kepPassword()) { kepRenderPassword(''); return; }
-    if (kepDetail && kepDetailCategory) kepRenderDetail();
-    else if (kepSummary) kepRenderSummary();
-    else void kepLoadSummary();
+  function dashRenderToolbar() {
+    const roleText = dkRole === 'admin' ? 'Admin Dinas — keseluruhan instansi' : 'Operator ' + dkUnit + ' — instansi ini saja';
+    const nav = element('nav', '', 'dash-sections');
+    nav.setAttribute('aria-label', 'Bagian dashboard kepegawaian');
+    const btnRingkasan = element('button', 'Ringkasan Pengajuan'); btnRingkasan.type = 'button';
+    const btnPegawai = element('button', 'Data Pegawai'); btnPegawai.type = 'button';
+    btnRingkasan.addEventListener('click', () => dashShowSection('ringkasan'));
+    btnPegawai.addEventListener('click', () => dashShowSection('pegawai'));
+    nav.append(btnRingkasan, btnPegawai);
+    if (dkRole === 'admin') {
+      const btnAkun = element('button', 'Akun Operator'); btnAkun.type = 'button';
+      btnAkun.addEventListener('click', () => { dashShowSection('pegawai'); void dkLoadAkun(); });
+      nav.append(btnAkun);
+    }
+    dashToolbarRoot.replaceChildren(
+      kepToolbar(element('strong', roleText), kepSpacer(), kepButton('Keluar', dashLogout)),
+      nav
+    );
+    dashMarkSection();
   }
-  document.querySelector('[data-admin-tab="kepegawaian"]').addEventListener('click', kepOpen);
-  document.querySelectorAll('[data-admin-tab]').forEach((button) => { if (button.dataset.adminTab !== 'kepegawaian' && button.dataset.adminTab !== 'datakepegawaian') button.addEventListener('click', () => dialog.classList.remove('kep-wide')); });
-  activate('admin-logout').addEventListener('click', () => { kepStorePassword(''); kepSummary = null; kepDetail = null; kepDetailCategory = ''; dialog.classList.remove('kep-wide'); });
+  function dashMarkSection() {
+    const buttons = dashToolbarRoot.querySelectorAll('.dash-sections button');
+    buttons.forEach((button) => {
+      const active = (dashSection === 'ringkasan' && button.textContent === 'Ringkasan Pengajuan') ||
+        (dashSection === 'pegawai' && button.textContent === 'Data Pegawai');
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+  }
+  function dashShowSection(name) {
+    dashSection = name;
+    kepRoot.hidden = name !== 'ringkasan';
+    dkRoot.hidden = name !== 'pegawai';
+    dashMarkSection();
+    if (name === 'ringkasan') {
+      if (kepDetail && kepDetailCategory) kepRenderDetail();
+      else if (kepSummary) kepRenderSummary();
+      else void kepLoadSummary();
+    } else {
+      if (dkRole === 'admin' && dkListUnit !== dashUnitFilter) {
+        dkListUnit = dashUnitFilter;
+        if (dkSchema && !dkProfil) { void dkLoadList(); return; }
+      }
+      if (dkProfil) dkRenderProfil();
+      else if (dkSchema) dkRenderList();
+      else void dkEnterModule();
+    }
+  }
+  function dashEnter() {
+    dashLoginRoot.hidden = true;
+    dashShell.hidden = false;
+    dashRenderToolbar();
+    dashShowSection('ringkasan');
+    void dkEnterModule();
+  }
+  function dashOpen() {
+    dialog.classList.add('kep-wide');
+    if (!dkToken) { dashShowLogin(''); return; }
+    dashLoginRoot.hidden = true;
+    dashShell.hidden = false;
+    dashRenderToolbar();
+    dashShowSection(dashSection);
+    if (!dkSchema) void dkEnterModule();
+  }
+  document.querySelector('[data-admin-tab="kepegawaian"]').addEventListener('click', dashOpen);
+  document.querySelectorAll('[data-admin-tab]').forEach((button) => { if (button.dataset.adminTab !== 'kepegawaian') button.addEventListener('click', () => dialog.classList.remove('kep-wide')); });
+  activate('admin-logout').addEventListener('click', () => { kepSummary = null; kepDetail = null; kepDetailCategory = ''; dashStats = null; dashUnitFilter = ''; dialog.classList.remove('kep-wide'); });
 
   /* ===== Data Kepegawaian (khusus admin/operator unit) =====
      Modul input data pegawai semua unit dengan format profil SIMPEG.
@@ -3613,7 +3769,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
   const DK_TOKEN_KEY = 'teras-kep-token';
   const DK_ROLE_KEY = 'teras-kep-role';
   const DK_UNIT_KEY = 'teras-kep-unit';
-  const dkRoot = activate('admin-datakepegawaian');
+  const dkRoot = activate('dash-pegawai');
   const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL'];
   const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)' };
   const DK_RIWAYAT_MENU = [
@@ -3706,7 +3862,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     return result;
   }
   function dkHandleError(error, retry) {
-    if (error && error.dkCode === 'session') { dkClearSession(); dkRenderLogin('Sesi berakhir. Silakan masuk kembali.'); return; }
+    if (error && error.dkCode === 'session') { dashSessionExpired(); return; }
     dkRenderError(error, retry);
   }
   function dkRenderLoading(text) {
@@ -3718,20 +3874,34 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     const state = element('div', '', 'kep-state');
     state.append(element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'));
     if (retry) state.append(kepButton('Coba lagi', retry));
-    if (dkToken) state.append(kepButton('Keluar modul', dkLogout));
+    if (dkToken) state.append(kepButton('Keluar', dkLogout));
     dkRoot.replaceChildren(state);
   }
-  function dkLogout() { dkClearSession(); dkRenderLogin(''); }
+  function dashLogout() {
+    dkClearSession();
+    kepSummary = null; kepDetail = null; kepDetailCategory = '';
+    dashStats = null; dashUnitFilter = ''; dashSection = 'ringkasan';
+    dashShowLogin('');
+  }
+  function dashSessionExpired() {
+    dkClearSession();
+    kepSummary = null; kepDetail = null; kepDetailCategory = '';
+    dashStats = null; dashUnitFilter = ''; dashSection = 'ringkasan';
+    dashShowLogin('Sesi berakhir. Silakan masuk kembali.');
+  }
+  function dkLogout() { dashLogout(); }
   function dkToolbar() {
     const roleText = dkRole === 'admin' ? 'Admin Dinas — semua unit' : 'Operator ' + dkUnit;
-    return kepToolbar(element('strong', roleText), kepSpacer(), kepButton('Keluar modul', dkLogout));
+    return kepToolbar(element('strong', roleText), kepSpacer(), kepButton('Keluar', dkLogout));
   }
   async function dkLoadUnits() {
     const result = await dkRequest({ action: 'units' });
     dkUnits = Array.isArray(result.units) ? result.units : [];
     return dkUnits;
   }
-  function dkRenderLogin(messageText) {
+  function dashShowLogin(messageText) {
+    dashShell.hidden = true;
+    dashLoginRoot.hidden = false;
     const box = element('div', '', 'dk-login');
     const toggle = element('div', '', 'dk-role-toggle');
     const btnAdmin = element('button', 'Admin Dinas'); btnAdmin.type = 'button';
@@ -3741,11 +3911,11 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     const error = element('p', messageText || '', 'kep-error'); error.setAttribute('aria-live', 'polite');
     const fields = element('div');
     const submit = element('button', 'Masuk', 'button profile-button'); submit.type = 'submit';
-    const note = element('p', 'Modul ini khusus admin Dinas dan operator unit. Sesi hanya disimpan selama browser ini terbuka.', 'admin-form-hint');
+    const note = element('p', 'Dashboard ini khusus admin Dinas dan operator unit. Admin melihat keseluruhan instansi; operator hanya instansinya. Sesi hanya disimpan selama browser ini terbuka.', 'admin-form-hint');
     form.append(fields, error, submit, note);
     box.append(toggle, form);
     const state = element('div', '', 'kep-state'); state.append(box);
-    dkRoot.replaceChildren(state);
+    dashLoginRoot.replaceChildren(state);
     let mode = 'admin';
     let unitSelect = null; let secretInput = null;
     function renderFields() {
@@ -3791,7 +3961,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
         dkToken = result.token || '';
         if (!dkToken) throw new Error('Layanan tidak memberikan sesi. Coba lagi.');
         dkStoreSession();
-        await dkEnterModule();
+        dashEnter();
       } catch (err) {
         error.textContent = err.message;
         submit.disabled = false;
@@ -3828,7 +3998,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       kepButton('Unduh Templat', () => void dkTemplate())
     );
     if (dkRole === 'admin') toolbar.append(kepButton('Akun Operator', () => void dkLoadAkun()));
-    toolbar.append(kepSpacer(), kepButton('Muat ulang', () => void dkLoadList()), kepButton('Keluar modul', dkLogout));
+    toolbar.append(kepSpacer(), kepButton('Muat ulang', () => void dkLoadList()), kepButton('Keluar', dkLogout));
     const roleLine = element('p', dkRole === 'admin' ? 'Masuk sebagai Admin Dinas — semua unit.' : 'Masuk sebagai Operator ' + dkUnit + ' — hanya data unit ini.', 'kep-count');
     const filters = element('div', '', 'dk-filters' + (dkRole === 'admin' ? '' : ' dk-filters-single'));
     const search = element('input'); search.type = 'search'; search.placeholder = 'Cari nama atau NIP…'; search.setAttribute('aria-label', 'Cari pegawai'); search.value = dkListQ;
@@ -3838,7 +4008,7 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
       unitSelect.append(new Option('Semua unit', ''));
       for (const unit of dkUnits) unitSelect.append(new Option(unit, unit));
       unitSelect.value = dkListUnit;
-      unitSelect.addEventListener('change', () => { dkListUnit = unitSelect.value; void dkLoadList(); });
+      unitSelect.addEventListener('change', () => { dkListUnit = unitSelect.value; dashUnitFilter = unitSelect.value; void dkLoadList(); });
       filters.append(unitSelect);
     }
     search.addEventListener('input', () => {
@@ -4511,17 +4681,9 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
     }
     table.append(thead, tbody);
     tableWrap.append(table);
-    const toolbar = kepToolbar(kepButton('← Daftar pegawai', () => dkRenderList()), kepSpacer(), kepButton('Muat ulang', () => void dkLoadAkun()), kepButton('Keluar modul', dkLogout));
+    const toolbar = kepToolbar(kepButton('← Daftar pegawai', () => dkRenderList()), kepSpacer(), kepButton('Muat ulang', () => void dkLoadAkun()), kepButton('Keluar', dkLogout));
     dkRoot.replaceChildren(toolbar, title, sub, tableWrap, formBox);
   }
-  function dkOpen() {
-    dialog.classList.add('kep-wide');
-    if (!dkToken) { dkRenderLogin(''); return; }
-    if (dkProfil) { dkRenderProfil(); return; }
-    if (dkSchema) { dkRenderList(); return; }
-    void dkEnterModule();
-  }
-  document.querySelector('[data-admin-tab="datakepegawaian"]').addEventListener('click', dkOpen);
   activate('admin-logout').addEventListener('click', () => { dkClearSession(); });
 
   sapaConnection.addEventListener('submit',event=>{
