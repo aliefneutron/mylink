@@ -2733,32 +2733,38 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     activate('admin-security-note').hidden = loggedIn;
   }
 
-  async function request(path, { method = 'GET', body, auth = false } = {}) {
+  async function request(path, { method = 'GET', body, auth = false, timeoutMs = 75000, maxAttempts = 3 } = {}) {
     // Aksi yang membutuhkan sesi tidak pernah dikirim sebelum login kode akses berhasil.
     if (auth && !session) await waitForLogin();
     const headers = {};
     if (auth) headers.Authorization = 'Bearer ' + session;
     if (body) headers['Content-Type'] = 'application/json';
-    const retryDelays = [2000, 5000];
-    for (let attempt = 0; attempt < 3; attempt++) {
+    // Request publik ringan memakai batas waktu pendek dan percobaan lebih sedikit
+    // agar tampilan Beranda tidak menggantung; perilaku request auth tidak berubah.
+    const retryDelays = maxAttempts <= 2 ? [1000] : [2000, 5000];
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 75000);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       let response;
       try {
         response = await fetch(root + '/api/' + path, { method, headers, body: body && JSON.stringify(body), signal: controller.signal });
       } catch (error) {
         // Hanya kegagalan jaringan (fetch throw / batas waktu) yang dicoba ulang.
         // Jawaban server berapa pun statusnya tidak pernah diulang.
-        if (attempt < 2) {
+        clearTimeout(timer);
+        if (attempt < maxAttempts - 1) {
           await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
           continue;
         }
         throw new Error('Layanan Setting sedang lambat atau tidak terhubung. Silakan coba lagi beberapa saat lagi.');
+      }
+      if (response.status === 204) { clearTimeout(timer); return; }
+      let result;
+      try {
+        result = await response.json();
       } finally {
         clearTimeout(timer);
       }
-      if (response.status === 204) return;
-      const result = await response.json();
       if (!response.ok) {
         if (auth && response.status === 401) signedOut();
         throw new Error(result.error || 'Permintaan tidak berhasil.');
@@ -3327,7 +3333,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   });
 
   async function refreshContent() {
-    const { items, overrides, settings } = await request('content');
+    const { items, overrides, settings } = await request('content', { timeoutMs: 10000, maxAttempts: 2 });
     siteSettings={value:{...defaultSettings,...(settings?.value||{})},version:settings?.version||0};
     applyOverrides(overrides);
     applyAppearance();
@@ -3356,11 +3362,21 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   const widget = activate('visitor-widget-template').content.cloneNode(true);
   activate('home-view').append(widget);
   const numberFormat = new Intl.NumberFormat('id-ID');
+  let statsLoading = false;
   async function refreshStats() {
-    const stats = await request('stats?tz=' + encodeURIComponent(timezone));
-    document.querySelectorAll('[data-stat]').forEach((stat) => {
-      stat.textContent = numberFormat.format(stats[stat.dataset.stat]);
-    });
+    if (statsLoading) return;
+    statsLoading = true;
+    try {
+      const stats = await request('stats?tz=' + encodeURIComponent(timezone), { timeoutMs: 10000, maxAttempts: 2 });
+      document.querySelectorAll('[data-stat]').forEach((stat) => {
+        const value = Number(stats?.[stat.dataset.stat]);
+        if (Number.isFinite(value)) stat.textContent = numberFormat.format(value);
+      });
+    } catch {
+      // Kegagalan memuat statistik mempertahankan angka terakhir yang tampil.
+    } finally {
+      statsLoading = false;
+    }
   }
   const timePanel = element('div', '', 'ladini-local-clock');
   const clock = element('time');
@@ -3392,7 +3408,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   activate('prev').addEventListener('click', () => showGallerySlide(-1));
   activate('next').addEventListener('click', () => showGallerySlide(1));
   async function refreshGallery() {
-    const { images } = await request('images');
+    const { images } = await request('images', { timeoutMs: 10000, maxAttempts: 2 });
     const selectedId = gallery.querySelector('figure:not([hidden])')?.dataset.imageId;
     activate('managed-gallery')?.remove();
     gallery.replaceChildren(...images.map((image) => {
@@ -3455,6 +3471,17 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     gallery.replaceChildren(element('p', 'Galeri belum dapat dimuat. Silakan muat ulang halaman.', 'gallery-empty'));
     showGallerySlide();
   });
+  window.setTimeout(() => {
+    const loading = gallery.querySelector('.gallery-empty');
+    if (loading && loading.textContent === 'Memuat galeri…') {
+      gallery.replaceChildren(element('p', 'Galeri belum dapat dimuat. Silakan muat ulang halaman.', 'gallery-empty'));
+      showGallerySlide();
+    }
+  }, 25000);
+  void refreshStats();
+  window.setInterval(() => {
+    if (!document.hidden && !activate('home-view').hidden) void refreshStats();
+  }, 60000);
   void visit();
   // Shares the existing authenticated request helper; connection keys never reach public pages.
   const sapaForm=activate('sapa-form');
