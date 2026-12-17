@@ -508,6 +508,18 @@ body { background-color: var(--site-background,#073b3a); background-size: cover;
 .arsip-status-terbit { color:var(--green,#09583d); font-weight:600; }
 .arsip-row-batal td { opacity:.65; }
 .arsip-admin-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.arsip-config { margin-top:26px; padding-top:18px; border-top:1px solid var(--stroke); }
+.arsip-config-group { margin:0 0 22px; }
+.arsip-config-group h4 { margin:0 0 12px; font-size:16px; }
+.arsip-config-bidang { border:1px solid var(--stroke); border-radius:14px; padding:14px; margin-bottom:12px; }
+.arsip-config-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.arsip-config-subs { margin-top:10px; }
+.arsip-config-subs-title { margin:0 0 8px; font-size:13px; font-weight:650; }
+.arsip-config-row { display:flex; gap:8px; align-items:flex-start; margin-bottom:8px; }
+.arsip-config-row input { flex:1; min-width:0; }
+.arsip-config-row .button { flex:0 0 auto; }
+.arsip-config-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+@media (max-width:640px) { .arsip-config-row { flex-direction:column; } .arsip-config-row .button { width:100%; } .arsip-config-actions .button { flex:1 1 100%; } }
 
 .sapa-list-heading { margin-top:35px; }
 .sapa-filters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:18px 0; }
@@ -2439,6 +2451,15 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       </div>
       <p id="admin-arsip-status" class="sapa-notice" role="status">Masukkan kata sandi admin dashboard untuk memuat register.</p>
       <div class="sapa-table-wrap"><table class="sapa-table arsip-table"><thead><tr><th>Nomor</th><th>Tanggal</th><th>Bidang</th><th>Perihal</th><th>Berkas</th><th>Keterangan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="admin-arsip-body"></tbody></table></div>
+      <div class="arsip-config" aria-labelledby="admin-arsip-config-title">
+        <div class="admin-section-heading"><h3 id="admin-arsip-config-title">Kelola Kode Bidang &amp; Sub Unit</h3><p>Atur daftar bidang, sub-unit, dan kode bidang yang tampil pada formulir permohonan nomor. Perubahan berlaku setelah disimpan.</p></div>
+        <p id="admin-arsip-config-status" class="sapa-notice" role="status">Konfigurasi dimuat saat tab dibuka.</p>
+        <div id="admin-arsip-config-body"></div>
+        <div class="arsip-config-actions">
+          <button class="button" id="admin-arsip-config-save" type="button">Simpan konfigurasi</button>
+          <button class="button secondary" id="admin-arsip-config-reload" type="button">Muat ulang konfigurasi</button>
+        </div>
+      </div>
     </section>
     <section class="admin-section" aria-labelledby="admin-appearance-title" data-admin-section="appearance" hidden>
       <div class="admin-section-heading"><h3 id="admin-appearance-title">Tampilan dan navigasi</h3><p>Pengaturan ini diterapkan untuk seluruh pengunjung. Unggah logo aplikasi langsung dari perangkat Anda.</p></div>
@@ -5300,6 +5321,27 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     'Pencegahan dan Pengendalian Penyakit': '102.5 Bidang Pencegahan dan Pengendalian Penyakit',
     'Pengendalian Penduduk dan keluarga Berencana': '102.6 Bidang Pencegahan Penduduk dan Keluarga Berencana'
   };
+  const ARSIP_KODE_DEFAULT = ['102.1 Sekretariat', '102.2 Bidang Pelayanan Kesehatan', '102.3 Bidang Sumber Daya Kesehatan', '102.4 Bidang Kesehatan Masyarakat', '102.5 Bidang Pencegahan dan Pengendalian Penyakit', '102.6 Bidang Pencegahan Penduduk dan Keluarga Berencana', '102.7 Kelompok Jabatan Fungsional', '102.132 Intalasi Farmasi Kesehatan', '102.133 Laboratorium Kesehatan Daerah'];
+  function arsipDefaultConfig() {
+    return {
+      bidang: Object.keys(ARSIP_SUBUNITS).map((nama) => ({ nama, kode: ARSIP_KODE_BY_BIDANG[nama] || '', subUnit: [...ARSIP_SUBUNITS[nama]] })),
+      kodeBidang: [...ARSIP_KODE_DEFAULT]
+    };
+  }
+  let arsipConfigData = null;
+  function arsipNormalizeConfig(raw) {
+    if (!raw || !Array.isArray(raw.bidang) || !Array.isArray(raw.kodeBidang)) return null;
+    const kodeBidang = raw.kodeBidang.map((k) => String(k || '').trim()).filter(Boolean);
+    const bidang = raw.bidang.map((b) => ({
+      nama: String((b && b.nama) || '').trim(),
+      kode: String((b && b.kode) || '').trim(),
+      subUnit: Array.isArray(b && b.subUnit) ? b.subUnit.map((s) => String(s || '').trim()).filter(Boolean) : []
+    })).filter((b) => b.nama);
+    if (!bidang.length || !kodeBidang.length) return null;
+    return { bidang, kodeBidang };
+  }
+  function arsipActiveConfig() { return arsipConfigData || arsipDefaultConfig(); }
+  function arsipBidangEntry(nama) { return arsipActiveConfig().bidang.find((b) => b.nama === nama) || null; }
   const arsipForm = activate('arsip-form');
   const arsipFields = activate('arsip-fields');
   const arsipStatus = activate('arsip-status');
@@ -5356,13 +5398,32 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const info = arsipInfoCache && arsipInfoCache.find((t) => t.key === arsipType);
     arsipBadge.textContent = info ? `Nomor urut berikutnya: ${info.nextUrut}` : 'Nomor berikutnya: memeriksa…';
   }
+  function arsipFillSelect(select, values, placeholder) {
+    const current = select.value;
+    select.replaceChildren();
+    const first = document.createElement('option');
+    first.value = ''; first.textContent = placeholder; select.append(first);
+    values.forEach((value) => {
+      const opt = document.createElement('option');
+      opt.value = value; opt.textContent = value; select.append(opt);
+    });
+    if (current && values.includes(current)) select.value = current;
+  }
+  function arsipApplyConfig() {
+    if (!arsipForm) return;
+    const cfg = arsipActiveConfig();
+    arsipFillSelect(arsipForm.elements.bidang, cfg.bidang.map((b) => b.nama), 'Pilih bidang');
+    arsipFillSelect(arsipForm.elements.kodeBidang, cfg.kodeBidang, 'Pilih sesuai kode bidang');
+    arsipFillSubUnits();
+  }
   function arsipAutoKode() {
-    const bidang = arsipForm.elements.bidang.value;
+    const cfg = arsipActiveConfig();
+    const entry = arsipBidangEntry(arsipForm.elements.bidang.value);
     const subUnit = arsipForm.elements.subUnit.value;
-    let kode = ARSIP_KODE_BY_BIDANG[bidang] || '';
-    if (subUnit.startsWith('IFK')) kode = '102.132 Intalasi Farmasi Kesehatan';
-    if (subUnit.startsWith('LABKESDA')) kode = '102.133 Laboratorium Kesehatan Daerah';
-    if (kode) arsipForm.elements.kodeBidang.value = kode;
+    let kode = entry ? entry.kode : '';
+    if (subUnit.startsWith('IFK') && cfg.kodeBidang.includes('102.132 Intalasi Farmasi Kesehatan')) kode = '102.132 Intalasi Farmasi Kesehatan';
+    if (subUnit.startsWith('LABKESDA') && cfg.kodeBidang.includes('102.133 Laboratorium Kesehatan Daerah')) kode = '102.133 Laboratorium Kesehatan Daerah';
+    if (kode && cfg.kodeBidang.includes(kode)) arsipForm.elements.kodeBidang.value = kode;
   }
   function arsipFillSubUnits() {
     const bidang = arsipForm.elements.bidang.value;
@@ -5372,7 +5433,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     first.value = '';
     first.textContent = bidang ? 'Pilih sub-unit (bila ada)' : 'Pilih bidang terlebih dahulu';
     select.append(first);
-    (ARSIP_SUBUNITS[bidang] || []).forEach((name) => {
+    const entry = arsipBidangEntry(bidang);
+    (entry ? entry.subUnit : []).forEach((name) => {
       const opt = document.createElement('option');
       opt.value = name; opt.textContent = name; select.append(opt);
     });
@@ -5439,6 +5501,11 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   }
   async function loadArsip() {
     if (!arsipForm) return;
+    try {
+      const cfg = await arsipRequest({ action: 'arsipConfig' });
+      arsipConfigData = arsipNormalizeConfig(cfg.config);
+    } catch { arsipConfigData = null; }
+    arsipApplyConfig();
     try {
       const info = await arsipRequest({ action: 'arsipInfo' });
       arsipInfoCache = info.types || [];
@@ -5518,6 +5585,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         arsipFields.disabled = !arsipLoaded;
       }
     });
+    arsipApplyConfig();
     setArsipType('surat-keluar');
     function onArsipRoute() { if (location.hash.split('?')[0] === '#layanan/penomoran-arsip') void loadArsip(); }
     window.addEventListener('hashchange', onArsipRoute); onArsipRoute();
@@ -5540,6 +5608,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   }
   async function loadArsipAdmin() {
     if (!arsipAdminBody) return;
+    void loadArsipConfigAdmin();
     const password = arsipAdminPassword();
     if (!password) { arsipNotice(arsipAdminStatus, 'Masukkan kata sandi admin dashboard untuk memuat register.'); return; }
     arsipNotice(arsipAdminStatus, 'Memuat register penomoran…');
@@ -5589,6 +5658,167 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     activate('admin-arsip-login').addEventListener('submit', (event) => { event.preventDefault(); void loadArsipAdmin(); });
     arsipAdminType.addEventListener('change', () => void loadArsipAdmin());
     activate('admin-arsip-refresh').addEventListener('click', () => void loadArsipAdmin());
+  }
+  /* ===== Setting: kelola Kode Bidang & Sub Unit Penomoran Arsip ===== */
+  const arsipCfgBody = activate('admin-arsip-config-body');
+  const arsipCfgStatus = activate('admin-arsip-config-status');
+  let arsipCfgDraft = null;
+  function arsipCfgNotice(text, error = false) { arsipNotice(arsipCfgStatus, text, error); }
+  function arsipCfgEl(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function arsipCfgKodeOptions(select, value) {
+    const cfg = arsipCfgDraft || arsipDefaultConfig();
+    select.replaceChildren();
+    const none = document.createElement('option');
+    none.value = ''; none.textContent = 'Tanpa kode bawaan'; select.append(none);
+    cfg.kodeBidang.forEach((kode) => {
+      const opt = document.createElement('option');
+      opt.value = kode; opt.textContent = kode; select.append(opt);
+    });
+    if (value && cfg.kodeBidang.includes(value)) select.value = value;
+  }
+  function renderArsipConfig() {
+    if (!arsipCfgBody) return;
+    if (!arsipCfgDraft) arsipCfgDraft = arsipDefaultConfig();
+    const cfg = arsipCfgDraft;
+    arsipCfgBody.replaceChildren();
+    const bidangWrap = arsipCfgEl('div', 'arsip-config-group');
+    bidangWrap.append(arsipCfgEl('h4', null, 'Daftar Bidang'));
+    cfg.bidang.forEach((bidang, bi) => {
+      const block = arsipCfgEl('div', 'arsip-config-bidang');
+      const head = arsipCfgEl('div', 'arsip-config-head');
+      head.append(arsipCfgEl('strong', null, `Bidang ${bi + 1}`));
+      const del = arsipCfgEl('button', 'button secondary', 'Hapus bidang');
+      del.type = 'button';
+      del.addEventListener('click', () => { arsipCfgCollect(); arsipCfgDraft.bidang.splice(bi, 1); renderArsipConfig(); });
+      head.append(del); block.append(head);
+      const namaLabel = arsipCfgEl('label', null, 'Nama bidang');
+      const namaInput = document.createElement('input');
+      namaInput.value = bidang.nama; namaInput.maxLength = 120; namaInput.dataset.cfgBidangNama = String(bi);
+      namaLabel.append(namaInput); block.append(namaLabel);
+      const kodeLabel = arsipCfgEl('label', null, 'Kode bawaan bidang');
+      const kodeSelect = document.createElement('select');
+      kodeSelect.dataset.cfgBidangKode = String(bi);
+      arsipCfgKodeOptions(kodeSelect, bidang.kode);
+      kodeLabel.append(kodeSelect); block.append(kodeLabel);
+      const subWrap = arsipCfgEl('div', 'arsip-config-subs');
+      subWrap.append(arsipCfgEl('p', 'arsip-config-subs-title', 'Sub-unit'));
+      bidang.subUnit.forEach((sub, si) => {
+        const row = arsipCfgEl('div', 'arsip-config-row');
+        const input = document.createElement('input');
+        input.value = sub; input.maxLength = 160; input.dataset.cfgSub = `${bi}:${si}`;
+        input.setAttribute('aria-label', `Sub-unit ${si + 1} bidang ${bi + 1}`);
+        const rm = arsipCfgEl('button', 'button secondary', 'Hapus');
+        rm.type = 'button';
+        rm.addEventListener('click', () => { arsipCfgCollect(); arsipCfgDraft.bidang[bi].subUnit.splice(si, 1); renderArsipConfig(); });
+        row.append(input, rm); subWrap.append(row);
+      });
+      const addSub = arsipCfgEl('button', 'button secondary', 'Tambah sub-unit');
+      addSub.type = 'button';
+      addSub.addEventListener('click', () => { arsipCfgCollect(); arsipCfgDraft.bidang[bi].subUnit.push(''); renderArsipConfig(); });
+      subWrap.append(addSub); block.append(subWrap);
+      bidangWrap.append(block);
+    });
+    const addBidang = arsipCfgEl('button', 'button secondary', 'Tambah bidang');
+    addBidang.type = 'button';
+    addBidang.addEventListener('click', () => { arsipCfgCollect(); arsipCfgDraft.bidang.push({ nama: '', kode: '', subUnit: [] }); renderArsipConfig(); });
+    bidangWrap.append(addBidang);
+    arsipCfgBody.append(bidangWrap);
+    const kodeWrap = arsipCfgEl('div', 'arsip-config-group');
+    kodeWrap.append(arsipCfgEl('h4', null, 'Daftar Kode Bidang'));
+    cfg.kodeBidang.forEach((kode, ki) => {
+      const row = arsipCfgEl('div', 'arsip-config-row');
+      const input = document.createElement('input');
+      input.value = kode; input.maxLength = 160; input.dataset.cfgKode = String(ki);
+      input.setAttribute('aria-label', `Kode bidang ${ki + 1}`);
+      input.addEventListener('input', arsipCfgSyncKodeSelects);
+      const rm = arsipCfgEl('button', 'button secondary', 'Hapus');
+      rm.type = 'button';
+      rm.addEventListener('click', () => { arsipCfgCollect(); arsipCfgDraft.kodeBidang.splice(ki, 1); renderArsipConfig(); });
+      row.append(input, rm); kodeWrap.append(row);
+    });
+    const addKode = arsipCfgEl('button', 'button secondary', 'Tambah kode bidang');
+    addKode.type = 'button';
+    addKode.addEventListener('click', () => { arsipCfgCollect(); arsipCfgDraft.kodeBidang.push(''); renderArsipConfig(); });
+    kodeWrap.append(addKode);
+    arsipCfgBody.append(kodeWrap);
+  }
+  function arsipCfgSyncKodeSelects() {
+    arsipCfgCollect();
+    if (!arsipCfgBody || !arsipCfgDraft) return;
+    arsipCfgBody.querySelectorAll('[data-cfg-bidang-kode]').forEach((select) => {
+      const bi = Number(select.dataset.cfgBidangKode);
+      arsipCfgKodeOptions(select, arsipCfgDraft.bidang[bi] ? arsipCfgDraft.bidang[bi].kode : '');
+    });
+  }
+  function arsipCfgCollect() {
+    if (!arsipCfgBody || !arsipCfgDraft) return arsipCfgDraft;
+    const cfg = arsipCfgDraft;
+    arsipCfgBody.querySelectorAll('[data-cfg-bidang-nama]').forEach((input) => {
+      const bi = Number(input.dataset.cfgBidangNama);
+      if (cfg.bidang[bi]) cfg.bidang[bi].nama = input.value;
+    });
+    arsipCfgBody.querySelectorAll('[data-cfg-bidang-kode]').forEach((select) => {
+      const bi = Number(select.dataset.cfgBidangKode);
+      if (cfg.bidang[bi]) cfg.bidang[bi].kode = select.value;
+    });
+    arsipCfgBody.querySelectorAll('[data-cfg-sub]').forEach((input) => {
+      const parts = input.dataset.cfgSub.split(':').map(Number);
+      if (cfg.bidang[parts[0]]) cfg.bidang[parts[0]].subUnit[parts[1]] = input.value;
+    });
+    arsipCfgBody.querySelectorAll('[data-cfg-kode]').forEach((input) => {
+      cfg.kodeBidang[Number(input.dataset.cfgKode)] = input.value;
+    });
+    return cfg;
+  }
+  function arsipCfgClean() {
+    const cfg = arsipCfgCollect();
+    return {
+      bidang: cfg.bidang.map((b) => ({ nama: String(b.nama || '').trim(), kode: String(b.kode || '').trim(), subUnit: b.subUnit.map((s) => String(s || '').trim()).filter(Boolean) })),
+      kodeBidang: cfg.kodeBidang.map((k) => String(k || '').trim()).filter(Boolean)
+    };
+  }
+  async function loadArsipConfigAdmin() {
+    if (!arsipCfgBody) return;
+    arsipCfgNotice('Memuat konfigurasi kode bidang & sub-unit…');
+    try {
+      const data = await arsipRequest({ action: 'arsipConfig' });
+      const cfg = arsipNormalizeConfig(data.config);
+      arsipCfgDraft = cfg || arsipDefaultConfig();
+      renderArsipConfig();
+      arsipCfgNotice(cfg ? 'Konfigurasi termuat. Ubah lalu klik Simpan konfigurasi.' : 'Konfigurasi backend kosong; menampilkan daftar bawaan.');
+    } catch (error) {
+      arsipCfgDraft = arsipDefaultConfig();
+      renderArsipConfig();
+      arsipCfgNotice(`Gagal memuat konfigurasi (${error.message}). Menampilkan daftar bawaan.`, true);
+    }
+  }
+  async function saveArsipConfig() {
+    const password = arsipAdminPassword();
+    if (!password) { arsipCfgNotice('Masukkan kata sandi admin dashboard terlebih dahulu.', true); return; }
+    const config = arsipCfgClean();
+    if (config.bidang.some((b) => !b.nama)) { arsipCfgNotice('Nama bidang tidak boleh kosong. Isi atau hapus bidang yang kosong.', true); return; }
+    if (!config.bidang.length) { arsipCfgNotice('Daftar bidang tidak boleh kosong.', true); return; }
+    if (!config.kodeBidang.length) { arsipCfgNotice('Daftar kode bidang tidak boleh kosong.', true); return; }
+    const saveBtn = activate('admin-arsip-config-save');
+    if (saveBtn) saveBtn.disabled = true;
+    arsipCfgNotice('Menyimpan konfigurasi…');
+    try {
+      const data = await arsipRequest({ action: 'arsipConfigSave', password, config });
+      const saved = arsipNormalizeConfig(data.config) || config;
+      arsipCfgDraft = saved; renderArsipConfig();
+      arsipConfigData = saved; arsipApplyConfig();
+      arsipCfgNotice('Konfigurasi tersimpan. Formulir permohonan nomor memakai daftar terbaru.');
+    } catch (error) { arsipCfgNotice(error.message, true); }
+    finally { if (saveBtn) saveBtn.disabled = false; }
+  }
+  if (arsipCfgBody) {
+    activate('admin-arsip-config-save').addEventListener('click', () => { void saveArsipConfig(); });
+    activate('admin-arsip-config-reload').addEventListener('click', () => { void loadArsipConfigAdmin(); });
   }
 
   try{sessionStorage.removeItem('teras-welcome-seen');}catch{}
