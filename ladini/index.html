@@ -3657,6 +3657,54 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
   const kepDateTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   function kepFormatDate(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : kepDateTime.format(date) + ' WIB'; }
   function kepNum(value) { return kepNumber.format(Number(value) || 0); }
+  const KEP_CANONICAL_UNITS = ['Pamolokan','Talango','Batuan','Kalianget','Pandian','RSAK','Gapura','Dungkek','Legung','Batang-Batang','Batuputih','Pasongsongan','Bluto','Saronggi','Pragaan','Moncek','Guluk-Guluk','Ganding','Lenteng','Ambunten','Rubaru','Dasuk','Manding','Giligenting','Nonggunong','Gayam','Raas','Kangayan','Arjasa','Sapeken','Masalembu','RSMA','Pagerungan','Sekretariat','SDK','KESMAS','YANKES','P2P','KB','Labkesda','IFK'];
+  const KEP_UNIT_ALIASES = {
+    rsudak: 'rsak', rsak: 'rsak', mohanwar: 'rsak', anwar: 'rsak', rsudmohanwar: 'rsak',
+    rsudma: 'rsma', rsma: 'rsma', abuya: 'rsma', rsudabuya: 'rsma',
+    kesehatanmasyarakat: 'kesmas', kesmas: 'kesmas',
+    sumberdayakesehatan: 'sdk', sdk: 'sdk',
+    pelayanankesehatan: 'yankes', yankes: 'yankes',
+    pencegahandanpengendalianpenyakit: 'p2p', p2p: 'p2p',
+    pengendalianpendudukdankeluargaberencana: 'kb', keluargaberencana: 'kb', kb: 'kb',
+    batang2: 'batangbatang', guluk2: 'gulukguluk',
+    laboratoriumkesehatandaerah: 'labkesda', labkesda: 'labkesda',
+    instalasifarmasikesehatan: 'ifk', intalasifarmasikesehatan: 'ifk', ifk: 'ifk'
+  };
+  function kepUnitKey(value) {
+    let key = String(value || '').trim().toLocaleLowerCase('id').replace(/^\d+\.\s*/, '');
+    key = key.replace(/^(puskesmas|rsud|rumah sakit umum daerah|rs|uptd|unit|bidang)\b[\s\-–—:]*/, '');
+    key = key.replace(/^(puskesmas|rsud|rumah sakit umum daerah|rs|uptd|unit|bidang)\b[\s\-–—:]*/, '');
+    key = key.replace(/[^a-z0-9]/g, '');
+    if (KEP_UNIT_ALIASES[key]) return KEP_UNIT_ALIASES[key];
+    if (key.includes('sekretariat')) return 'sekretariat';
+    if (key.includes('kesehatanmasyarakat') || key.includes('kesmas')) return 'kesmas';
+    if (key.includes('sumberdayakesehatan')) return 'sdk';
+    if (key.includes('pelayanankesehatan') || key.includes('yankes')) return 'yankes';
+    if (key.includes('pencegahandanpengendalianpenyakit') || key.includes('p2p')) return 'p2p';
+    if (key.includes('keluargaberencana')) return 'kb';
+    if (key.includes('labkesda')) return 'labkesda';
+    if (key.includes('ifk')) return 'ifk';
+    return key;
+  }
+  function kepCanonicalUnit(value) {
+    const text = String(value || '').trim();
+    if (!text) return '';
+    const key = kepUnitKey(text);
+    return KEP_CANONICAL_UNITS.find((unit) => kepUnitKey(unit) === key) || text;
+  }
+  function kepSameUnit(a, b) {
+    const left = kepUnitKey(a); const right = kepUnitKey(b);
+    return !!left && !!right && left === right;
+  }
+  function kepSumUnitEntries(entries, unit, fields) {
+    const totals = {};
+    for (const field of fields) totals[field] = 0;
+    for (const entry of Array.isArray(entries) ? entries : []) {
+      if (!entry || !kepSameUnit(entry.unit, unit)) continue;
+      for (const field of fields) totals[field] += Number(entry[field]) || 0;
+    }
+    return totals;
+  }
   async function kepRequest(payload) {
     if (!DASHBOARD_API_URL) { const err = new Error('Layanan data dashboard belum dikonfigurasi. Hubungkan Apps Script dashboard terlebih dahulu.'); err.kepCode = 'unconfigured'; throw err; }
     let response;
@@ -3700,8 +3748,8 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
   }
   function kepCatNumbers(cat) {
     if (dashUnitFilter) {
-      const unit = (Array.isArray(cat.units) ? cat.units : []).find((u) => u.unit === dashUnitFilter);
-      return { pengajuan: Number(unit?.pengajuan) || 0, antrean: Number(unit?.antrean) || 0, selesai: Number(unit?.selesai) || 0, tindak: Number(unit?.tindakLanjut) || 0 };
+      const unit = kepSumUnitEntries(cat.units, dashUnitFilter, ['pengajuan', 'antrean', 'selesai', 'tindakLanjut']);
+      return { pengajuan: unit.pengajuan, antrean: unit.antrean, selesai: unit.selesai, tindak: unit.tindakLanjut };
     }
     return { pengajuan: Number(cat.totalPengajuan) || 0, antrean: Number(cat.antrean) || 0, selesai: Number(cat.selesai) || 0, tindak: Number(cat.tindakLanjut) || 0 };
   }
@@ -3724,24 +3772,24 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     let pegawaiTotal = '–';
     if (dashStats) {
       if (dashUnitFilter) {
-        const perUnit = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).find((u) => u.unit === dashUnitFilter);
-        pegawaiTotal = kepNum(perUnit?.total);
+        const perUnit = kepSumUnitEntries(dashStats.perUnit, dashUnitFilter, ['total']);
+        pegawaiTotal = kepNum(perUnit.total);
       } else pegawaiTotal = kepNum(dashStats.total);
     }
     addHighlight('Total pegawai', pegawaiTotal, false);
     const statSegera = (field) => {
       if (!dashStats) return '–';
       if (dashUnitFilter) {
-        const perUnit = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).find((u) => u.unit === dashUnitFilter);
-        return perUnit && Number.isFinite(Number(perUnit[field])) ? kepNum(perUnit[field]) : '–';
+        const matching = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).filter((u) => kepSameUnit(u.unit, dashUnitFilter));
+        return matching.some((u) => Number.isFinite(Number(u[field]))) ? kepNum(matching.reduce((sum, u) => sum + (Number(u[field]) || 0), 0)) : '–';
       }
       return Number.isFinite(Number(dashStats[field])) ? kepNum(dashStats[field]) : '–';
     };
     const segeraAlert = (field) => {
       if (!dashStats) return false;
       if (dashUnitFilter) {
-        const perUnit = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).find((u) => u.unit === dashUnitFilter);
-        return Boolean(perUnit && Number(perUnit[field]) > 0);
+        const matching = (Array.isArray(dashStats.perUnit) ? dashStats.perUnit : []).filter((u) => kepSameUnit(u.unit, dashUnitFilter));
+        return matching.some((u) => Number(u[field]) > 0);
       }
       return Number(dashStats[field]) > 0;
     };
@@ -3781,8 +3829,10 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     wrap.append(element('p', 'Klik baris instansi untuk menyaring dashboard ke instansi tersebut.', 'kep-count'));
     const perUnit = new Map();
     const ensure = (unit) => {
-      if (!perUnit.has(unit)) perUnit.set(unit, { unit, pegawai: 0, pengajuan: 0, antrean: 0, tindak: 0, selesai: 0 });
-      return perUnit.get(unit);
+      const displayUnit = kepCanonicalUnit(unit);
+      const key = kepUnitKey(displayUnit);
+      if (!perUnit.has(key)) perUnit.set(key, { unit: displayUnit, pegawai: 0, pengajuan: 0, antrean: 0, tindak: 0, selesai: 0 });
+      return perUnit.get(key);
     };
     for (const entry of (Array.isArray(dashStats?.perUnit) ? dashStats.perUnit : [])) {
       if (entry && entry.unit) ensure(entry.unit).pegawai = Number(entry.total) || 0;
@@ -3809,9 +3859,9 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
       tr.tabIndex = 0;
       tr.setAttribute('role', 'button');
       tr.setAttribute('aria-label', 'Saring dashboard ke instansi ' + rec.unit);
-      if (dashUnitFilter === rec.unit) tr.setAttribute('aria-current', 'true');
+      if (kepSameUnit(dashUnitFilter, rec.unit)) tr.setAttribute('aria-current', 'true');
       tr.append(element('td', rec.unit), element('td', kepNum(rec.pegawai)), element('td', kepNum(rec.pengajuan)), element('td', kepNum(rec.antrean)), element('td', kepNum(rec.tindak)), element('td', kepNum(rec.selesai)));
-      const select = () => { dashUnitFilter = dashUnitFilter === rec.unit ? '' : rec.unit; dkListUnit = dashUnitFilter; kepRenderSummary(); };
+      const select = () => { dashUnitFilter = kepSameUnit(dashUnitFilter, rec.unit) ? '' : rec.unit; dkListUnit = dashUnitFilter; kepRenderSummary(); };
       tr.addEventListener('click', select);
       tr.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(); } });
       tbody.append(tr);
@@ -3878,7 +3928,7 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     const sub = element('p', '', 'kep-detail-sub');
     const statusGrid = element('div', '', 'kep-status-grid');
     function renderDetailStats() {
-      const subset = kepFilters.unit ? rows.filter((row) => (row.unit || '') === kepFilters.unit) : rows;
+      const subset = kepFilters.unit ? rows.filter((row) => kepSameUnit(row.unit, kepFilters.unit)) : rows;
       const stats = kepFilters.unit ? kepDetailStats(subset) : summary;
       sub.textContent = 'Total pengajuan ' + kepNum(stats.totalPengajuan) + ' · Antrean ' + kepNum(stats.antrean) + ' · Selesai (SK Terbit) ' + kepNum(stats.selesai) + ' · Perlu tindak lanjut ' + kepNum(stats.tindakLanjut) + (kepFilters.unit ? ' · Instansi ' + kepFilters.unit : '') + (kepFormatDate(kepDetail?.generatedAt) ? ' · Data diperbarui ' + kepFormatDate(kepDetail.generatedAt) : '');
       statusGrid.replaceChildren(kepStatusList('Status di Puskesmas/Unit', stats.statusPuskesmas), kepStatusList('Status di Humpeg', stats.statusHumpeg));
@@ -3886,7 +3936,19 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     renderDetailStats();
     const bars = element('div', '', 'kep-bars');
     bars.append(element('h4', 'Pengajuan per unit kerja'));
-    const units = (Array.isArray(summary.units) ? summary.units : []).filter((u) => (Number(u.pengajuan) || 0) > 0).sort((a, b) => (Number(b.pengajuan) || 0) - (Number(a.pengajuan) || 0));
+    const unitTotals = new Map();
+    for (const entry of Array.isArray(summary.units) ? summary.units : []) {
+      if (!entry || !entry.unit || !(Number(entry.pengajuan) > 0)) continue;
+      const displayUnit = kepCanonicalUnit(entry.unit);
+      const key = kepUnitKey(displayUnit);
+      if (!unitTotals.has(key)) unitTotals.set(key, { unit: displayUnit, pengajuan: 0, antrean: 0, selesai: 0, tindakLanjut: 0 });
+      const total = unitTotals.get(key);
+      total.pengajuan += Number(entry.pengajuan) || 0;
+      total.antrean += Number(entry.antrean) || 0;
+      total.selesai += Number(entry.selesai) || 0;
+      total.tindakLanjut += Number(entry.tindakLanjut) || 0;
+    }
+    const units = [...unitTotals.values()].sort((a, b) => (Number(b.pengajuan) || 0) - (Number(a.pengajuan) || 0));
     if (!units.length) bars.append(element('p', 'Belum ada pengajuan per unit.', 'kep-count'));
     const maxUnit = units.reduce((max, u) => Math.max(max, Number(u.pengajuan) || 0), 0) || 1;
     for (const unit of units) {
@@ -3904,8 +3966,17 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     const search = element('input'); search.type = 'search'; search.placeholder = 'Cari nama, unit, atau status…'; search.setAttribute('aria-label', 'Cari dalam daftar'); search.value = kepFilters.search;
     const unitSelect = element('select'); unitSelect.setAttribute('aria-label', 'Filter unit kerja');
     unitSelect.append(new Option('Semua unit', ''));
-    for (const unit of [...new Set(rows.map((r) => r.unit || '').filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'))) unitSelect.append(new Option(unit, unit));
+    const unitOptions = new Map();
+    for (const row of rows) {
+      const displayUnit = kepCanonicalUnit(row.unit);
+      if (!displayUnit) continue;
+      const key = kepUnitKey(displayUnit);
+      if (!unitOptions.has(key)) unitOptions.set(key, displayUnit);
+    }
+    for (const unit of [...unitOptions.values()].sort((a, b) => a.localeCompare(b, 'id'))) unitSelect.append(new Option(unit, unit));
+    kepFilters.unit = kepFilters.unit ? (unitOptions.get(kepUnitKey(kepFilters.unit)) || '') : '';
     unitSelect.value = kepFilters.unit;
+    renderDetailStats();
     const statusSelect = element('select'); statusSelect.setAttribute('aria-label', 'Filter status');
     statusSelect.append(new Option('Semua status', ''));
     const statusValues = [...new Set(rows.flatMap((r) => [r.statusPuskesmas || '', r.statusHumpeg || '']).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
@@ -3926,10 +3997,10 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
     function renderRows() {
       const term = kepFilters.search.trim().toLocaleLowerCase('id');
       const visible = rows.filter((row) => {
-        if (kepFilters.unit && (row.unit || '') !== kepFilters.unit) return false;
+        if (kepFilters.unit && !kepSameUnit(row.unit, kepFilters.unit)) return false;
         if (kepFilters.status && row.statusPuskesmas !== kepFilters.status && row.statusHumpeg !== kepFilters.status) return false;
         if (!term) return true;
-        return [row.nama, row.unit, row.statusPuskesmas, row.statusHumpeg, row.sumber, ...extraKeys.map((k) => row[k])].join(' ').toLocaleLowerCase('id').includes(term);
+        return [row.nama, row.unit, kepCanonicalUnit(row.unit), row.statusPuskesmas, row.statusHumpeg, row.sumber, ...extraKeys.map((k) => row[k])].join(' ').toLocaleLowerCase('id').includes(term);
       });
       countText.textContent = 'Menampilkan ' + kepNum(visible.length) + ' dari ' + kepNum(rows.length) + ' baris.';
       tbody.replaceChildren(...visible.map((row) => {
@@ -3942,7 +4013,7 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
         statusCell.append(statusBadge);
         if (flags.tindak) statusCell.append(element('span', 'Perlu tindak lanjut', 'kep-status-note'));
         else if (flags.selesai) statusCell.append(element('span', 'Selesai', 'kep-status-note'));
-        tr.append(nameCell, element('td', row.unit || '-'), statusCell, element('td', row.statusPuskesmas || '-'));
+        tr.append(nameCell, element('td', kepCanonicalUnit(row.unit) || '-'), statusCell, element('td', row.statusPuskesmas || '-'));
         for (const key of extraKeys) {
           let cellText = row[key] === undefined || row[key] === null || row[key] === '' ? '-' : String(row[key]);
           if (cellText !== '-' && key.trim().toLocaleLowerCase('id').includes('periode pengajuan')) cellText = kepPeriodePengajuanText(cellText);
