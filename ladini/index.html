@@ -2041,6 +2041,7 @@ html:root[data-theme] .welcome-screen .welcome-brand span{line-height:1.25;margi
             <div id="dash-ringkasan"></div>
             <div id="dash-pegawai" hidden></div>
             <div id="dash-pengajuan" hidden></div>
+            <div id="dash-pengingat" hidden></div>
           </div>
         </div>
       </div>
@@ -2211,6 +2212,13 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dash-sections { display: flex; gap: 5px; padding: 5px; margin: 0 0 16px; border: 1px solid var(--stroke); border-radius: 13px; background: var(--theme-input, #0d182a); overflow-x: auto; }
 .dash-sections button { flex: 1; padding: 10px 14px; min-height: 42px; border: 0; border-radius: 9px; white-space: nowrap; color: var(--muted); background: transparent; font: inherit; font-weight: 650; cursor: pointer; }
 .dash-sections button[aria-current] { background: rgba(168,208,193,.55); color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
+.dash-count { display: inline-block; margin-left: 7px; padding: 0 7px; border-radius: 999px; background: #e6c87a; color: #073b3a; font-size: 11px; font-weight: 800; line-height: 18px; vertical-align: 1px; }
+.rm-section { margin: 0 0 24px; }
+.rm-section-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.rm-wa-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
+.rm-wa-note { color: var(--muted); font-size: 13px; }
+.rm-name-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 650; color: inherit; text-align: left; cursor: pointer; }
+.rm-name-btn:hover { text-decoration: underline; text-decoration-color: #e6c87a; text-underline-offset: 3px; }
 .dash-unit-table { margin: 0 0 18px; }
 .dash-unit-row { cursor: pointer; }
 .dash-unit-row:hover td { background: rgba(168,208,193,.18); }
@@ -3575,6 +3583,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   const DASHBOARD_API_URL = 'https://script.google.com/macros/s/AKfycbyuW08UbeBdCMQ3hn8aYhLBDneA1xyf_FVNDSOyyAyLSapsiqEYKMHYfZbxGlCguTtoxg/exec';
   const kepRoot = activate('dash-ringkasan');
   const pgRoot = activate('dash-pengajuan');
+  const rmRoot = activate('dash-pengingat');
   const dashLoginRoot = activate('dash-login');
   const dashShell = activate('dash-shell');
   const dashToolbarRoot = activate('dash-toolbar');
@@ -3585,6 +3594,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   let dashStats = null;
   let dashUnitFilter = '';
   let dashSection = 'ringkasan';
+  let rmData = null;
+  let rmCount = null;
   const kepNumber = new Intl.NumberFormat('id-ID');
   const kepDateTime = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   function kepFormatDate(value) { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : kepDateTime.format(date) + ' WIB'; }
@@ -3882,13 +3893,20 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     const roleText = dkRole === 'admin' ? 'Admin Dinas — keseluruhan instansi' : 'Operator ' + dkUnit + ' — instansi ini saja';
     const nav = element('nav', '', 'dash-sections');
     nav.setAttribute('aria-label', 'Bagian dashboard kepegawaian');
-    const btnRingkasan = element('button', 'Ringkasan Pengajuan'); btnRingkasan.type = 'button';
-    const btnPegawai = element('button', 'Data Pegawai'); btnPegawai.type = 'button';
-    const btnPengajuan = element('button', 'Buat Pengajuan'); btnPengajuan.type = 'button';
+    const btnRingkasan = element('button', 'Ringkasan Pengajuan'); btnRingkasan.type = 'button'; btnRingkasan.dataset.section = 'ringkasan';
+    const btnPegawai = element('button', 'Data Pegawai'); btnPegawai.type = 'button'; btnPegawai.dataset.section = 'pegawai';
+    const btnPengajuan = element('button', 'Buat Pengajuan'); btnPengajuan.type = 'button'; btnPengajuan.dataset.section = 'pengajuan';
+    const btnPengingat = element('button'); btnPengingat.type = 'button'; btnPengingat.dataset.section = 'pengingat';
+    btnPengingat.append(document.createTextNode('Pengingat'));
+    const rmBadge = element('span', '', 'dash-count');
+    rmBadge.hidden = !(rmCount > 0);
+    if (rmCount > 0) rmBadge.textContent = kepNum(rmCount);
+    btnPengingat.append(rmBadge);
     btnRingkasan.addEventListener('click', () => dashShowSection('ringkasan'));
     btnPegawai.addEventListener('click', () => dashShowSection('pegawai'));
     btnPengajuan.addEventListener('click', () => dashShowSection('pengajuan'));
-    nav.append(btnRingkasan, btnPegawai, btnPengajuan);
+    btnPengingat.addEventListener('click', () => dashShowSection('pengingat'));
+    nav.append(btnRingkasan, btnPegawai, btnPengajuan, btnPengingat);
     if (dkRole === 'admin') {
       const btnAkun = element('button', 'Akun Operator'); btnAkun.type = 'button';
       btnAkun.addEventListener('click', () => { dashShowSection('pegawai'); void dkLoadAkun(); });
@@ -3903,9 +3921,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   function dashMarkSection() {
     const buttons = dashToolbarRoot.querySelectorAll('.dash-sections button');
     buttons.forEach((button) => {
-      const active = (dashSection === 'ringkasan' && button.textContent === 'Ringkasan Pengajuan') ||
-        (dashSection === 'pegawai' && button.textContent === 'Data Pegawai') ||
-        (dashSection === 'pengajuan' && button.textContent === 'Buat Pengajuan');
+      const active = button.dataset.section === dashSection;
       if (active) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
@@ -3915,8 +3931,10 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     kepRoot.hidden = name !== 'ringkasan';
     dkRoot.hidden = name !== 'pegawai';
     pgRoot.hidden = name !== 'pengajuan';
+    rmRoot.hidden = name !== 'pengingat';
     dashMarkSection();
     if (name === 'pengajuan') { pgRender(); return; }
+    if (name === 'pengingat') { void rmLoad(); return; }
     if (name === 'ringkasan') {
       if (kepDetail && kepDetailCategory) kepRenderDetail();
       else if (kepSummary) kepRenderSummary();
@@ -3937,6 +3955,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     dashRenderToolbar();
     dashShowSection('ringkasan');
     void dkEnterModule();
+    void rmLoadCounts();
   }
   function dashOpen() {
     if (!dkToken) { dashShowLogin(''); return; }
@@ -3945,8 +3964,201 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     dashRenderToolbar();
     dashShowSection(dashSection);
     if (!dkSchema) void dkEnterModule();
+    if (rmCount === null) void rmLoadCounts();
   }
 
+
+
+  /* ===== Pengingat berkala, kenaikan pangkat, dan pensiun =====
+     Daftar pegawai yang jatuh tempo dari backend (aksi reminders).
+     Operator hanya instansinya; admin semua instansi. Notifikasi WA
+     berupa tautan wa.me siap kirim ke nomor operator instansi. */
+  const RM_SECTIONS = [
+    { key: 'berkala', title: 'Berkala (≤3 bulan)', waTitle: 'Kenaikan gaji berkala (≤3 bulan)', pg: 'berkala', sk: 'SK Berkala' },
+    { key: 'pangkat', title: 'Kenaikan Pangkat (≤6 bulan)', waTitle: 'Kenaikan pangkat (≤6 bulan)', pg: 'pangkat', sk: 'SK Pangkat' },
+    { key: 'pensiun', title: 'Pensiun (≤1 tahun)', waTitle: 'Masa pensiun (≤1 tahun)', pg: '', sk: '' }
+  ];
+  function rmNormalizeWa(value) {
+    let digits = String(value || '').replace(/[^0-9]/g, '');
+    if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+    else if (digits.startsWith('8')) digits = '62' + digits;
+    return digits;
+  }
+  function rmValidWa(value) {
+    const digits = rmNormalizeWa(value);
+    return /^628\d{7,12}$/.test(digits);
+  }
+  function rmFormatWa(value) {
+    const digits = rmNormalizeWa(value);
+    if (!digits) return 'Belum diisi';
+    if (!digits.startsWith('62')) return digits;
+    const rest = digits.slice(2);
+    const groups = [];
+    for (let i = 0; i < rest.length; i += 4) groups.push(rest.slice(i, i + 4));
+    return '+62 ' + groups.join('-');
+  }
+  function rmDateText(row) {
+    const date = dkParseDate(row && row.jatuhTempo);
+    if (date) return dkDateFmt.format(date);
+    return String((row && row.jatuhTempo) || '-');
+  }
+  function rmIsLewat(row) {
+    if (row && typeof row.lewat === 'boolean') return row.lewat;
+    const date = dkParseDate(row && row.jatuhTempo);
+    if (!date) return false;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return date < today;
+  }
+  function rmPeriodeText(row) {
+    const raw = row && row.periode;
+    if (raw === undefined || raw === null || raw === '') return '-';
+    const text = String(raw).trim();
+    if (/^\d+$/.test(text)) return text + ' tahun' + (text === '3' ? ' (JFT)' : '');
+    return text;
+  }
+  function rmWaMessage(section, unit, rows) {
+    const lines = rows.map((row, index) => (index + 1) + '. ' + (row.nama || '-') + ' — jatuh tempo ' + rmDateText(row) + (rmIsLewat(row) ? ' (sudah lewat)' : ''));
+    const closing = section.key === 'pensiun'
+      ? 'Mohon segera disiapkan proses pensiunnya. Terima kasih.'
+      : 'Mohon segera ditindaklanjuti melalui menu Buat Pengajuan di TERAS DINKES. Terima kasih.';
+    return 'Assalamu\u2019alaikum, pengingat kepegawaian TERAS DINKES untuk ' + unit + '.\n\n' + section.waTitle + ':\n' + lines.join('\n') + '\n\n' + closing;
+  }
+  function rmUpdateBadge() {
+    const badge = dashToolbarRoot.querySelector('[data-section="pengingat"] .dash-count');
+    if (!badge) return;
+    badge.hidden = !(rmCount > 0);
+    badge.textContent = rmCount > 0 ? kepNum(rmCount) : '';
+  }
+  function rmSetData(result) {
+    rmData = result && result.reminders ? result.reminders : {};
+    const counts = (result && result.counts) || {};
+    const fromCounts = ['berkala', 'pangkat', 'pensiun'].reduce((sum, key) => sum + (Number(counts[key]) || 0), 0);
+    const fromRows = ['berkala', 'pangkat', 'pensiun'].reduce((sum, key) => sum + (Array.isArray(rmData[key]) ? rmData[key].length : 0), 0);
+    rmCount = Math.max(fromCounts, fromRows);
+    rmUpdateBadge();
+  }
+  async function rmLoadCounts() {
+    if (!dkToken) return;
+    try {
+      const result = await dkRequest({ action: 'reminders', token: dkToken });
+      rmSetData(result);
+    } catch { /* lencana menu saja; kegagalan tidak mengganggu dashboard */ }
+  }
+  function rmRenderState(children) {
+    const state = element('div', '', 'kep-state');
+    state.append(...children);
+    rmRoot.replaceChildren(state);
+  }
+  async function rmLoad() {
+    rmRenderState([element('div', '', 'kep-spinner'), element('p', 'Memuat pengingat…')]);
+    try {
+      const result = await dkRequest({ action: 'reminders', token: dkToken });
+      rmSetData(result);
+      rmRender();
+    } catch (error) {
+      if (error && error.dkCode === 'session') { dashSessionExpired(); return; }
+      rmRenderState([
+        element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'),
+        kepButton('Coba lagi', () => void rmLoad()),
+        kepButton('Keluar', dashLogout)
+      ]);
+    }
+  }
+  async function rmOpenProfil(nip) {
+    dashShowSection('pegawai');
+    if (!dkSchema) await dkEnterModule();
+    await dkOpenProfil(nip);
+  }
+  function rmGoPengajuan(section, row) {
+    let target = section.pg;
+    if (target && !PG_CATEGORIES[target]) target = PG_CATEGORIES.berkala ? 'berkala' : '';
+    if (!target) return;
+    pgCategory = target;
+    if (dkRole === 'admin') pgUnit = row.unit || '';
+    pgPrefill = { nama: row.nama || '', nip: row.nip || '', skPengajuan: section.sk || '' };
+    dashShowSection('pengajuan');
+  }
+  function rmWaBar(section, rows) {
+    const bar = element('div', '', 'rm-wa-bar');
+    const byUnit = new Map();
+    for (const row of rows) {
+      const unit = row.unit || dkUnit || '-';
+      if (!byUnit.has(unit)) byUnit.set(unit, { unit, noWa: row.noWa || '', rows: [] });
+      const group = byUnit.get(unit);
+      if (!group.noWa && row.noWa) group.noWa = row.noWa;
+      group.rows.push(row);
+    }
+    for (const group of byUnit.values()) {
+      if (rmValidWa(group.noWa)) {
+        const link = element('a', dkRole === 'admin' ? 'Kirim WhatsApp ke Operator — ' + group.unit : 'Kirim WhatsApp ke Operator', 'button profile-button');
+        link.href = 'https://wa.me/' + rmNormalizeWa(group.noWa) + '?text=' + encodeURIComponent(rmWaMessage(section, group.unit, group.rows));
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        bar.append(link);
+      } else {
+        bar.append(element('span', (dkRole === 'admin' ? group.unit + ': ' : '') + 'Nomor WA operator belum diisi (Akun Operator)', 'rm-wa-note'));
+      }
+    }
+    return bar;
+  }
+  function rmRender() {
+    const parts = [];
+    parts.push(element('h4', 'Pengingat Kepegawaian', 'kep-detail-title'));
+    parts.push(element('p', dkRole === 'admin'
+      ? 'Pegawai semua instansi yang berkala, kenaikan pangkat, atau pensiunnya segera jatuh tempo. Kirim pengingat ke operator instansi melalui WhatsApp.'
+      : 'Pegawai instansi ini yang berkala, kenaikan pangkat, atau pensiunnya segera jatuh tempo.', 'kep-count'));
+    parts.push(kepToolbar(kepButton('Muat ulang', () => void rmLoad())));
+    for (const section of RM_SECTIONS) {
+      const rows = rmData && Array.isArray(rmData[section.key]) ? rmData[section.key] : [];
+      const box = element('section', '', 'rm-section');
+      const head = element('div', '', 'rm-section-head');
+      head.append(element('h5', section.title, 'kep-detail-title'), element('span', kepNum(rows.length) + ' pegawai', 'kep-count'));
+      box.append(head);
+      if (!rows.length) {
+        box.append(element('p', 'Tidak ada pengingat saat ini.', 'kep-count'));
+        parts.push(box);
+        continue;
+      }
+      box.append(rmWaBar(section, rows));
+      const tableWrap = element('div', '', 'kep-table-wrap');
+      const table = element('table', '', 'kep-table');
+      const thead = element('thead'); const headRow = element('tr');
+      const heads = ['Nama'];
+      if (dkRole === 'admin') heads.push('Instansi');
+      heads.push('Jatuh Tempo');
+      if (section.key === 'pangkat') heads.push('Periode');
+      heads.push('Aksi');
+      for (const headText of heads) headRow.append(element('th', headText));
+      thead.append(headRow);
+      const tbody = element('tbody');
+      for (const row of rows) {
+        const tr = element('tr');
+        const nameBtn = element('button', row.nama || '-', 'rm-name-btn');
+        nameBtn.type = 'button';
+        nameBtn.addEventListener('click', () => void rmOpenProfil(row.nip));
+        const nameTd = element('td'); nameTd.append(nameBtn);
+        tr.append(nameTd);
+        if (dkRole === 'admin') tr.append(element('td', row.unit || '-'));
+        const dateTd = element('td', rmDateText(row));
+        if (rmIsLewat(row)) dateTd.append(element('span', 'Lewat', 'dk-badge dk-badge-overdue'));
+        tr.append(dateTd);
+        if (section.key === 'pangkat') tr.append(element('td', rmPeriodeText(row)));
+        const actions = element('td', '', 'dk-table-actions');
+        if (section.key === 'pensiun') {
+          actions.append(kepButton('Lihat Profil', () => void rmOpenProfil(row.nip)));
+        } else {
+          actions.append(kepButton('Buat Pengajuan', () => rmGoPengajuan(section, row)));
+        }
+        tr.append(actions);
+        tbody.append(tr);
+      }
+      table.append(thead, tbody);
+      tableWrap.append(table);
+      box.append(tableWrap);
+      parts.push(box);
+    }
+    rmRoot.replaceChildren(...parts);
+  }
 
   /* ===== Buat Pengajuan (isian langsung pengganti Google Form Bidang) =====
      Berkas diunggah satu per satu (pengajuanUpload), lalu pengajuan
@@ -4059,6 +4271,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     }
   };
   let pgCategory = 'berkala';
+  let pgPrefill = null;
   let pgUnit = '';
   let pgBusy = false;
   let pgFileLabelEls = {};
@@ -4144,6 +4357,13 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     form.append(status, actions);
     form.addEventListener('submit', (event) => { event.preventDefault(); void pgSubmit(form, status, submit); });
     parts.push(form);
+    if (pgPrefill) {
+      const setField = (name, value) => { const input = form.elements[name]; if (input && value) input.value = value; };
+      setField('nama', pgPrefill.nama);
+      setField('nip', pgPrefill.nip);
+      setField('skPengajuan', pgPrefill.skPengajuan);
+      pgPrefill = null;
+    }
     pgRoot.replaceChildren(...parts);
     if (pgCategory === 'gelar') {
       const tingkat = form.elements.tingkatPendidikan;
@@ -4438,12 +4658,14 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
     dkClearSession();
     kepSummary = null; kepDetail = null; kepDetailCategory = '';
     dashStats = null; dashUnitFilter = ''; dashSection = 'ringkasan';
+    rmData = null; rmCount = null;
     dashShowLogin('');
   }
   function dashSessionExpired() {
     dkClearSession();
     kepSummary = null; kepDetail = null; kepDetailCategory = '';
     dashStats = null; dashUnitFilter = ''; dashSection = 'ringkasan';
+    rmData = null; rmCount = null;
     dashShowLogin('Sesi berakhir. Silakan masuk kembali.');
   }
   function dkLogout() { dashLogout(); }
@@ -5635,11 +5857,11 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
   }
   function dkRenderAkun(akunList) {
     const title = element('h4', 'Akun Operator Unit', 'kep-detail-title');
-    const sub = element('p', 'PIN dibuatkan admin dan dibagikan ke operator unit. PIN tidak pernah ditampilkan kembali; atur ulang bila operator lupa.', 'kep-detail-sub');
+    const sub = element('p', 'PIN dibuatkan admin dan dibagikan ke operator unit. PIN tidak pernah ditampilkan kembali; atur ulang bila operator lupa. Nomor WhatsApp operator dipakai untuk tautan pengingat berkala, kenaikan pangkat, dan pensiun.', 'kep-detail-sub');
     const tableWrap = element('div', '', 'kep-table-wrap');
     const table = element('table', '', 'kep-table');
     const thead = element('thead'); const headRow = element('tr');
-    for (const head of ['Unit', 'PIN', 'Status', 'Terakhir diubah', 'Aksi']) headRow.append(element('th', head));
+    for (const head of ['Unit', 'PIN', 'Status', 'No. WhatsApp', 'Terakhir diubah', 'Aksi']) headRow.append(element('th', head));
     thead.append(headRow);
     const tbody = element('tbody');
     const formBox = element('div');
@@ -5678,6 +5900,36 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
       formBox.replaceChildren(form);
       pin.focus();
     }
+    function openWaForm(unit, currentWa) {
+      const form = element('form', '', 'dk-pin-form');
+      const waLabel = element('label', 'No. WhatsApp operator ' + unit);
+      const wa = element('input'); wa.type = 'tel'; wa.autocomplete = 'off'; wa.placeholder = 'Mis. 081234567890'; wa.value = currentWa || '';
+      waLabel.append(wa, element('small', 'Awali 08 atau 62. Kosongkan lalu simpan untuk menghapus nomor.', 'pg-help'));
+      const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+      const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
+      const save = element('button', 'Simpan No. WhatsApp', 'button profile-button'); save.type = 'submit';
+      const actions = element('div', '', 'dk-form-actions');
+      actions.append(save, kepButton('Batal', () => formBox.replaceChildren()));
+      form.append(waLabel, error, success, actions);
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const raw = wa.value.trim();
+        const digits = raw ? rmNormalizeWa(raw) : '';
+        if (raw && !rmValidWa(raw)) { error.textContent = 'Nomor WhatsApp tidak valid. Gunakan nomor Indonesia diawali 08 atau 62.'; return; }
+        save.disabled = true; error.textContent = '';
+        try {
+          await dkRequest({ action: 'setWa', token: dkToken, unit, noWa: digits });
+          success.textContent = digits ? 'No. WhatsApp operator ' + unit + ' tersimpan: ' + rmFormatWa(digits) + '.' : 'No. WhatsApp operator ' + unit + ' dikosongkan.';
+          rmData = null;
+          setTimeout(() => void dkLoadAkun(), 1200);
+        } catch (err) {
+          if (err.dkCode === 'session') { dkHandleError(err); return; }
+          error.textContent = err.message; save.disabled = false;
+        }
+      });
+      formBox.replaceChildren(form);
+      wa.focus();
+    }
     const byUnit = {};
     for (const akun of akunList) byUnit[akun.unit] = akun;
     for (const unit of dkUnits) {
@@ -5687,10 +5939,14 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
         element('td', unit),
         element('td', akun.punyaPin ? 'Sudah dibuat' : 'Belum dibuat'),
         element('td', akun.punyaPin ? (akun.aktif === false ? 'Nonaktif' : 'Aktif') : '-'),
+        element('td', akun.noWa ? rmFormatWa(akun.noWa) : 'Belum diisi'),
         element('td', akun.diubah ? dkFormatDateTime(akun.diubah) : '-')
       );
       const actions = element('td', '', 'dk-table-actions');
-      actions.append(kepButton(akun.punyaPin ? 'Atur ulang PIN' : 'Buat PIN', () => openPinForm(unit, akun.aktif)));
+      actions.append(
+        kepButton(akun.punyaPin ? 'Atur ulang PIN' : 'Buat PIN', () => openPinForm(unit, akun.aktif)),
+        kepButton(akun.noWa ? 'Ubah WA' : 'Atur WA', () => openWaForm(unit, akun.noWa))
+      );
       tr.append(actions);
       tbody.append(tr);
     }
