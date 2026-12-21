@@ -3929,7 +3929,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function kepRenderError(error, retry) {
     const state = element('div', '', 'kep-state');
     state.append(element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'), kepButton('Coba lagi', retry));
-    if (error && error.kepCode !== 'unconfigured') state.append(kepButton('Keluar', dashLogout));
+    
     kepRoot.replaceChildren(state);
   }
   function kepIsSessionError(error) { return error instanceof Error && /sesi berakhir/i.test(error.message); }
@@ -4022,7 +4022,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       const n = kepCatNumbers(cat);
       return { pengajuan: acc.pengajuan + n.pengajuan, antrean: acc.antrean + n.antrean, selesai: acc.selesai + n.selesai, tindak: acc.tindak + n.tindak };
     }, { pengajuan: 0, antrean: 0, selesai: 0, tindak: 0 });
-    const toolbar = kepToolbar(kepButton('Muat ulang data', () => void kepLoadSummary()), kepSpacer(), kepButton('Keluar', dashLogout));
+    const toolbar = kepToolbar(kepButton('Muat ulang data', () => void kepLoadSummary()));
     const scopeText = dkRole === 'admin'
       ? (dashUnitFilter ? 'Menampilkan instansi ' + dashUnitFilter + '.' : 'Menampilkan keseluruhan instansi.')
       : 'Menampilkan instansi ' + dkUnit + '.';
@@ -4203,7 +4203,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function kepRenderDetail() {
     const summary = kepDetail?.summary || {};
     const rows = Array.isArray(kepDetail?.rows) ? kepDetail.rows : [];
-    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory)), kepButton('Keluar', dashLogout));
+    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory)));
     const title = element('h4', kepDetail?.label || summary.label || 'Detail kategori', 'kep-detail-title');
     const sub = element('p', '', 'kep-detail-sub');
     const statusGrid = element('div', '', 'kep-status-grid');
@@ -4331,8 +4331,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     btnPengingat.addEventListener('click', () => dashShowSection('pengingat'));
     nav.append(btnRingkasan, btnPegawai, btnPengajuan, btnPengingat);
     if (dkRole === 'admin') {
-      const btnAkun = element('button', 'Akun Operator'); btnAkun.type = 'button';
-      btnAkun.addEventListener('click', () => { dashShowSection('pegawai'); void dkLoadAkun(); });
+      const btnAkun = element('button', 'Akun Operator'); btnAkun.type = 'button'; btnAkun.dataset.section = 'akun';
+      btnAkun.addEventListener('click', () => dashShowSection('akun'));
       nav.append(btnAkun);
     }
     dashToolbarRoot.replaceChildren(
@@ -4352,10 +4352,11 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function dashShowSection(name) {
     dashSection = name;
     kepRoot.hidden = name !== 'ringkasan';
-    dkRoot.hidden = name !== 'pegawai';
+    dkRoot.hidden = name !== 'pegawai' && name !== 'akun';
     pgRoot.hidden = name !== 'pengajuan';
     rmRoot.hidden = name !== 'pengingat';
     dashMarkSection();
+    if (name === 'akun') { void dkLoadAkun(); return; }
     if (name === 'pengajuan') { pgRender(); return; }
     if (name === 'pengingat') { void rmLoad(); return; }
     if (name === 'ringkasan') {
@@ -4484,8 +4485,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       if (error && error.dkCode === 'session') { dashSessionExpired(); return; }
       rmRenderState([
         element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'),
-        kepButton('Coba lagi', () => void rmLoad()),
-        kepButton('Keluar', dashLogout)
+        kepButton('Coba lagi', () => void rmLoad())
       ]);
     }
   }
@@ -5076,7 +5076,6 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const state = element('div', '', 'kep-state');
     state.append(element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'));
     if (retry) state.append(kepButton('Coba lagi', retry));
-    if (dkToken) state.append(kepButton('Keluar', dkLogout));
     dkRoot.replaceChildren(state);
   }
   function dashLogout() {
@@ -5096,7 +5095,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function dkLogout() { dashLogout(); }
   function dkToolbar() {
     const roleText = dkRole === 'admin' ? 'Admin Dinas — semua unit' : 'Operator ' + dkUnit;
-    return kepToolbar(element('strong', roleText), kepSpacer(), kepButton('Keluar', dkLogout));
+    return kepToolbar(element('strong', roleText));
   }
   async function dkLoadUnits() {
     const result = await dkRequest({ action: 'units' });
@@ -5281,8 +5280,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       kepButton('Ekspor Excel', () => void dkExport()),
       kepButton('Unduh Templat', () => void dkTemplate())
     );
-    if (dkRole === 'admin') toolbar.append(kepButton('Akun Operator', () => void dkLoadAkun()));
-    toolbar.append(kepSpacer(), kepButton('Muat ulang', () => void dkLoadList()), kepButton('Keluar', dkLogout));
+    toolbar.append(kepSpacer(), kepButton('Muat ulang', () => void dkLoadList()));
     const roleLine = element('p', dkRole === 'admin' ? 'Masuk sebagai Admin Dinas — semua unit.' : 'Masuk sebagai Operator ' + dkUnit + ' — hanya data unit ini.', 'kep-count');
     const filters = element('div', '', 'dk-filters' + (dkRole === 'admin' ? '' : ' dk-filters-single'));
     const search = element('input'); search.type = 'search'; search.placeholder = 'Cari nama atau NIP…'; search.setAttribute('aria-label', 'Cari pegawai'); search.value = dkListQ;
@@ -6656,7 +6654,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     }
     table.append(thead, tbody);
     tableWrap.append(table);
-    const toolbar = kepToolbar(kepButton('← Daftar pegawai', () => dkRenderList()), kepSpacer(), kepButton('Muat ulang', () => void dkLoadAkun()), kepButton('Keluar', dkLogout));
+    const toolbar = kepToolbar(kepButton('← Daftar pegawai', () => dashShowSection('pegawai')), kepSpacer(), kepButton('Muat ulang', () => void dkLoadAkun()));
     dkRoot.replaceChildren(toolbar, title, sub, dkGatewayBox(), tableWrap, formBox);
   }
   /* Dashboard Kepegawaian kini halaman tersendiri di panel samping (#dashboard-kepegawaian).
