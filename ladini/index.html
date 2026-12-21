@@ -2348,6 +2348,17 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-login-tabs button { flex: 1; padding: 10px 8px; border-radius: 9px; border: 0; background: transparent; color: var(--forest); font: inherit; font-weight: 650; cursor: pointer; }
 .dk-login-tabs button[aria-pressed="true"] { background: var(--forest); color: #f4f1d8; box-shadow: inset 0 -3px 0 var(--champagne); }
 .dk-login-panel[hidden] { display: none; }
+.dk-pass-wrap { display: block; position: relative; margin-top: 6px; }
+.dk-pass-wrap input { margin: 0; padding-right: 48px; }
+.dk-pass-toggle { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #073b3a; cursor: pointer; transition: color var(--motion-fast,160ms) var(--ease-out,ease), transform var(--motion-fast,160ms) var(--ease-out,ease); }
+.dk-pass-toggle svg { width: 22px; height: 22px; display: block; }
+.dk-pass-toggle:hover { color: #0f5257; }
+.dk-pass-toggle:active { transform: translateY(-50%) scale(.94); }
+.dk-pass-toggle:focus-visible { outline: 3px solid #0f5257; outline-offset: 2px; }
+.dk-pass-toggle .dk-eye-off { display: none; }
+.dk-pass-toggle[aria-pressed="true"] .dk-eye { display: none; }
+.dk-pass-toggle[aria-pressed="true"] .dk-eye-off { display: block; }
+@media (prefers-reduced-motion: reduce) { .dk-pass-toggle { transition: none; } .dk-pass-toggle:active { transform: translateY(-50%); } }
 .dk-login-submit { width: 100%; margin-top: 2px; justify-content: center; text-align: center; }
 .dk-login-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--sage); }
 @media (max-width: 1000px) { html:root[data-theme] .dashboard-layout.dash-login-mode .dashboard-topbar { display: flex; position: fixed; top: 10px; left: 10px; z-index: 60; width: auto; min-height: 0; margin: 0; padding: 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; } body.dash-login-mode .dashboard-heading, body.dash-login-mode .dashboard-search, body.dash-login-mode .welcome-replay { display: none; } }
@@ -5092,6 +5103,56 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     dkUnits = Array.isArray(result.units) ? result.units : [];
     return dkUnits;
   }
+  function dkEyeSvg(off) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.9');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', off ? 'dk-eye-off' : 'dk-eye');
+    const paths = off
+      ? ['M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24', 'M1 1l22 22']
+      : ['M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z'];
+    for (const d of paths) {
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    if (!off) {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('cx', '12'); c.setAttribute('cy', '12'); c.setAttribute('r', '3');
+      svg.append(c);
+    }
+    return svg;
+  }
+  function dkPasswordWrap(input, showLabel, hideLabel) {
+    const wrap = element('span', '', 'dk-pass-wrap');
+    const toggle = element('button', '', 'dk-pass-toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.setAttribute('aria-label', showLabel);
+    toggle.title = showLabel;
+    toggle.append(dkEyeSvg(false), dkEyeSvg(true));
+    toggle.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      toggle.setAttribute('aria-pressed', String(show));
+      toggle.setAttribute('aria-label', show ? hideLabel : showLabel);
+      toggle.title = show ? hideLabel : showLabel;
+      input.focus();
+    });
+    wrap.append(input, toggle);
+    wrap._reset = () => {
+      input.type = 'password';
+      toggle.setAttribute('aria-pressed', 'false');
+      toggle.setAttribute('aria-label', showLabel);
+      toggle.title = showLabel;
+    };
+    return wrap;
+  }
   function dashShowLogin(messageText) {
     dashShell.hidden = true;
     dashLoginRoot.hidden = false;
@@ -5120,7 +5181,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     adminInput.autocomplete = 'current-password';
     adminInput.placeholder = 'Masukkan kata sandi dashboard';
     adminInput.setAttribute('aria-label', 'Kata sandi dashboard');
-    adminLabel.append(adminInput);
+    const adminWrap = dkPasswordWrap(adminInput, 'Tampilkan kata sandi', 'Sembunyikan kata sandi');
+    adminLabel.append(adminWrap);
     adminPanel.append(adminLabel);
     const unitPanel = element('div', '', 'dk-login-panel');
     const unitLabel = element('label', 'Instansi');
@@ -5132,7 +5194,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     pinInput.autocomplete = 'current-password';
     pinInput.placeholder = 'Masukkan PIN unit';
     pinInput.setAttribute('aria-label', 'PIN Operator');
-    pinLabel.append(pinInput);
+    const pinWrap = dkPasswordWrap(pinInput, 'Tampilkan PIN', 'Sembunyikan PIN');
+    pinLabel.append(pinWrap);
     unitPanel.append(unitLabel, pinLabel);
     const fillUnits = (units) => {
       const chosen = unitSelect.value;
@@ -5157,6 +5220,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       btnUnit.setAttribute('aria-selected', String(!adminActive));
       adminPanel.hidden = !adminActive;
       unitPanel.hidden = adminActive;
+      adminWrap._reset(); pinWrap._reset();
       adminInput.required = adminActive;
       unitSelect.required = !adminActive;
       pinInput.required = !adminActive;
