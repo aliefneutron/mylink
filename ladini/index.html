@@ -2353,6 +2353,24 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-table td.dk-cell-nowrap { white-space: nowrap; }
 .kep-table td.dk-cell-nip { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .kep-table td.dk-cell-ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Tabel Ringkasan per instansi: gaya sama dengan tabel pegawai — header teal gelap teks ivory,
+   garis pemisah vertikal tipis di setiap kolom, garis baris jelas, zebra/hover dari aturan umum,
+   angka tabular rata kanan, nama instansi rata kiri. Lebar kolom angka tetap, kolom Instansi
+   menyerap sisa lebar; min-width 980px = 280 (Instansi) + 150 + 130 + 120 + 180 + 120 agar
+   browser tidak menyusutkan kolom. Di layar sempit tabel digulir horizontal di dalam wadahnya. */
+.kep-table.dash-unit-summary-table { min-width: 980px; table-layout: fixed; }
+.kep-table.dash-unit-summary-table th:nth-child(2) { width: 150px; }
+.kep-table.dash-unit-summary-table th:nth-child(3) { width: 130px; }
+.kep-table.dash-unit-summary-table th:nth-child(4) { width: 120px; }
+.kep-table.dash-unit-summary-table th:nth-child(5) { width: 180px; }
+.kep-table.dash-unit-summary-table th:nth-child(6) { width: 120px; }
+.kep-table.dash-unit-summary-table th { padding: 7px 14px; }
+.kep-table.dash-unit-summary-table td { padding: 5px 14px; line-height: 1.3; }
+.kep-table.dash-unit-summary-table th:not(:first-child), .kep-table.dash-unit-summary-table td:not(:first-child) { border-left: 1px solid var(--stroke); }
+.kep-table.dash-unit-summary-table td:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kep-table.dash-unit-summary-table td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+.kep-table.dash-unit-summary-table td.dash-unit-tindak { color: #a11f16; font-weight: 800; }
+.dash-unit-row:focus-visible { outline: 3px solid #0f5257; outline-offset: -3px; }
 .kep-table.kep-detail-table { min-width: 1020px; }
 .kep-table .button { min-height: 28px; padding: 3px 9px; }
 .kep-table th { position: sticky; top: 0; z-index: 1; padding: 7px 10px; text-align: left; background: #073b3a; color: #e6e2c2; font-weight: 650; white-space: nowrap; }
@@ -4221,7 +4239,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     }
     const rows = [...perUnit.values()].sort((a, b) => (b.pengajuan - a.pengajuan) || a.unit.localeCompare(b.unit, 'id'));
     const tableWrap = element('div', '', 'kep-table-wrap');
-    const table = element('table', '', 'kep-table');
+    const table = element('table', '', 'kep-table dash-unit-summary-table');
     const thead = element('thead'); const headRow = element('tr');
     for (const head of ['Instansi', 'Jumlah pegawai', 'Pengajuan', 'Antrean', 'Perlu tindak lanjut', 'Selesai']) headRow.append(element('th', head));
     thead.append(headRow);
@@ -4232,7 +4250,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       tr.setAttribute('role', 'button');
       tr.setAttribute('aria-label', 'Saring dashboard ke instansi ' + rec.unit);
       if (kepSameUnit(dashUnitFilter, rec.unit)) tr.setAttribute('aria-current', 'true');
-      tr.append(element('td', rec.unit), element('td', kepNum(rec.pegawai)), element('td', kepNum(rec.pengajuan)), element('td', kepNum(rec.antrean)), element('td', kepNum(rec.tindak)), element('td', kepNum(rec.selesai)));
+      const unitCell = element('td', rec.unit); unitCell.title = rec.unit;
+      tr.append(unitCell, element('td', kepNum(rec.pegawai)), element('td', kepNum(rec.pengajuan)), element('td', kepNum(rec.antrean)), element('td', kepNum(rec.tindak), rec.tindak > 0 ? 'dash-unit-tindak' : ''), element('td', kepNum(rec.selesai)));
       const select = () => { dashUnitFilter = kepSameUnit(dashUnitFilter, rec.unit) ? '' : rec.unit; dkListUnit = dashUnitFilter; kepRenderSummary(); };
       tr.addEventListener('click', select);
       tr.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(); } });
