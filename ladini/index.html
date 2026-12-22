@@ -2566,13 +2566,14 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-profile-id h4 { margin: 0 0 4px; font: 650 20px var(--heading); letter-spacing: -.02em; }
 .dk-profile-id p { margin: 2px 0; color: #2f4f47; font-size: 13px; }
 .dk-profile-id .dk-profile-jabatan { color: #073b3a; font-size: 14px; font-weight: 700; }
-.dk-profile-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.dk-profile-chip { padding: 5px 11px; border: 1px solid rgba(7,59,58,.35); border-radius: 999px; background: #a8d0c1; color: #073b3a; font-size: 12px; font-weight: 600; }
+.dk-profile-chips { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 10px; }
+.dk-profile-chip, .dk-profile-chips .button { display: inline-flex; align-items: center; box-sizing: border-box; min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; line-height: 1.25; }
+.dk-profile-chip { gap: 4px; max-width: 100%; border: 1px solid rgba(7,59,58,.35); background: #a8d0c1; color: #073b3a; font-weight: 600; }
 .dk-profile-chip strong { font-weight: 800; }
+.dk-profile-chips .button { flex: 0 0 auto; justify-content: center; white-space: nowrap; }
 .dk-photo-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.dk-photo-wrap .button { min-height: 36px; padding: 6px 12px; font-size: 12px; }
-.dk-photo-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-.dk-photo-msg { margin: 0; color: #2f4f47; font-size: 12px; text-align: center; max-width: 180px; }
+.dk-photo-actions { display: inline-flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.dk-photo-msg { margin: 8px 0 0; color: #2f4f47; font-size: 12px; }
 .dk-photo-msg.kep-error { color: #a11f16; }
 .dk-panel-loading { display: flex; align-items: center; gap: 12px; padding: 18px 4px; color: #073b3a; font-weight: 600; }
 .dk-menu button:disabled, .dk-menu-select:disabled { opacity: .55; cursor: wait; }
@@ -6382,6 +6383,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const pegawai = dkProfil.pegawai || {};
     const head = element('div', '', 'dk-profile-head');
     const fotoWrap = element('div', '', 'dk-photo-wrap');
+    let fotoControl = null;
     const pendingFoto = dkFotoPending && String(dkFotoPending.nip) === String(pegawai.NIP_Baru) ? dkFotoPending : null;
     if (pendingFoto) {
       const img = element('img', '', 'dk-photo'); img.alt = 'Pratinjau foto profil'; img.src = pendingFoto.objectUrl;
@@ -6391,7 +6393,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
         Object.assign(kepButton(dkFotoSaving ? 'Mengunggah…' : 'Simpan Foto', () => void dkFotoSave(pegawai)), { disabled: dkFotoSaving }),
         kepButton('Batal', () => { URL.revokeObjectURL(pendingFoto.objectUrl); dkFotoPending = null; dkFotoMsg = ''; dkRenderProfil(); })
       );
-      fotoWrap.append(fotoActions);
+      fotoControl = fotoActions;
     } else {
       fotoWrap.append(dkFotoNode(pegawai));
       const fotoPicker = element('input'); fotoPicker.type = 'file'; fotoPicker.accept = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp'; fotoPicker.hidden = true;
@@ -6409,9 +6411,11 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       });
       const fotoBtn = kepButton(pegawai.Foto_URL ? 'Ubah Foto' : 'Tambah Foto', () => fotoPicker.click());
       if (dkProfilLoading || dkProfil._partial) { fotoBtn.disabled = true; fotoBtn.title = 'Tunggu data profil selesai dimuat'; }
-      fotoWrap.append(fotoBtn, fotoPicker);
+      fotoControl = fotoBtn;
+      fotoWrap.append(fotoPicker);
     }
-    if (dkFotoMsg) { const fotoMsg = element('p', dkFotoMsg, 'dk-photo-msg'); fotoMsg.setAttribute('aria-live', 'polite'); fotoWrap.append(fotoMsg); }
+    let fotoMsg = null;
+    if (dkFotoMsg) { fotoMsg = element('p', dkFotoMsg, 'dk-photo-msg'); fotoMsg.setAttribute('aria-live', 'polite'); }
     head.append(fotoWrap);
     const idBox = element('div', '', 'dk-profile-id');
     idBox.append(element('h4', dkFullName(pegawai)));
@@ -6419,12 +6423,14 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     idBox.append(element('p', pegawai.Jabatan || pegawai.Jenis_Jabatan || '-', 'dk-profile-jabatan'));
     idBox.append(element('p', pegawai.Unit_Kerja || pegawai.Unit_Organisasi || '-'));
     const chips = element('div', '', 'dk-profile-chips');
+    if (fotoControl) chips.append(fotoControl);
     for (const [labelText, value] of [['Status', pegawai.Status_Pegawai], ['Golongan', pegawai.Gol_R_Akhir || pegawai.Golongan], ['Pendidikan', pegawai.Pendidikan_Terakhir]]) {
       const chip = element('span', '', 'dk-profile-chip');
       chip.append(document.createTextNode(labelText + ': '), element('strong', value ? String(value) : '-'));
       chips.append(chip);
     }
     idBox.append(chips);
+    if (fotoMsg) idBox.append(fotoMsg);
     if (pegawai.Diubah_Pada) idBox.append(element('p', 'Terakhir diubah ' + dkFormatDateTime(pegawai.Diubah_Pada) + (pegawai.Diubah_Oleh ? ' oleh ' + pegawai.Diubah_Oleh : '')));
     head.append(idBox);
     const cetakBtn = kepButton('Cetak Profil', dkPrintProfil);
