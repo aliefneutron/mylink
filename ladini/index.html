@@ -2545,8 +2545,20 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-import-progress { color: #0f5257; font-size: 13px; font-weight: 650; min-height: 1.4em; }
 .dk-pin-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 14px 0; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
 .dk-pin-form label { display: block; font-weight: 650; font-size: 13px; }
-.dk-pin-form input[type="password"] { display: block; width: 100%; margin-top: 5px; }
+.dk-pin-form input[type="password"], .dk-pin-form input[type="text"] { display: block; width: 100%; margin-top: 5px; }
+.dk-passkey-input { text-transform: uppercase; letter-spacing: .04em; }
+.dk-passkey-value { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dk-passkey-chip { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .05em; color: #073b3a; background: #e6c87a; border: 1px solid #073b3a; border-radius: 8px; padding: 2px 9px; word-break: break-all; }
+.dk-passkey-empty { color: #7a2d12; font-weight: 650; }
+.dk-passkey-note { color: #2f4f47; font-size: 12px; }
+.dk-passkey-copy { min-height: 30px; padding: 3px 10px; font-size: 12px; }
 .dk-check { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.dk-pin-form label.dk-check { display: flex; align-items: center; gap: 8px; margin: 0; }
+.dk-pin-form label.dk-check input[type="checkbox"] { width: 18px; height: 18px; margin: 0; flex: none; }
+.dk-pin-form .kep-error, .dk-pin-form .dk-success { grid-column: 1 / -1; margin: 0; min-height: 0; }
+.dk-pin-form .dk-form-actions { grid-column: 1 / -1; justify-content: flex-end; margin-top: 2px; }
+.dk-pin-form .dk-pass-wrap { margin-top: 5px; }
+.dk-pin-form .dk-pass-wrap input { margin-top: 0; }
 .dk-file-input { display: block; margin: 8px 0 14px; }
 .dk-doc-list { display: grid; gap: 10px; margin: 0 0 14px; }
 .dk-doc-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--stroke); border-radius: 12px; background: rgba(168,208,193,.08); }
@@ -4452,7 +4464,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     kepRoot.replaceChildren(toolbar, title, sub, statusGrid, bars, filters, countText, tableWrap);
   }
   function dashTabIcon(name) {
-    const spec = { ringkasan: ["M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2", "M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2", "M9 17v-5", "M12 17v-1", "M15 17v-3"], pegawai: ["M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2", "M16 3.13a4 4 0 0 1 0 7.75", "M21 21v-2a4 4 0 0 0 -3 -3.85"], pengajuan: ["M14 3v4a1 1 0 0 0 1 1h4", "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2", "M12 11l0 6", "M9 14l6 0"], pengingat: ["M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6", "M9 17v1a3 3 0 0 0 6 0v-1"], akun: ["M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0", "M6 21v-2a4 4 0 0 1 4 -4h2.5", "M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M19.001 15.5v1.5", "M19.001 21v1.5", "M22.032 17.25l-1.299 .75", "M17.27 20l-1.3 .75", "M15.97 17.25l1.3 .75", "M20.733 20l1.3 .75"] }[name] || [];
+    const spec = { ringkasan: ["M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2", "M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2", "M9 17v-5", "M12 17v-1", "M15 17v-3"], pegawai: ["M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2", "M16 3.13a4 4 0 0 1 0 7.75", "M21 21v-2a4 4 0 0 0 -3 -3.85"], pengajuan: ["M14 3v4a1 1 0 0 0 1 1h4", "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2", "M12 11l0 6", "M9 14l6 0"], pengingat: ["M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6", "M9 17v1a3 3 0 0 0 6 0v-1"], passkey: ["M7 15a4 4 0 1 0 4 -4", "M10.85 12.15l7.65 -7.65", "M18 5l2 2", "M15 8l2 2"], akun: ["M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0", "M6 21v-2a4 4 0 0 1 4 -4h2.5", "M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M19.001 15.5v1.5", "M19.001 21v1.5", "M22.032 17.25l-1.299 .75", "M17.27 20l-1.3 .75", "M15.97 17.25l1.3 .75", "M20.733 20l1.3 .75"] }[name] || [];
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none');
     svg.setAttribute('stroke', 'currentColor'); svg.setAttribute('stroke-width', '2');
@@ -4479,6 +4491,11 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     btnPengajuan.addEventListener('click', () => dashShowSection('pengajuan'));
     btnPengingat.addEventListener('click', () => dashShowSection('pengingat'));
     nav.append(btnRingkasan, btnPegawai, btnPengajuan, btnPengingat);
+    if (dkRole === 'unit') {
+      const btnPasskey = element('button'); btnPasskey.append(dashTabIcon('passkey'), document.createTextNode('Ganti Passkey')); btnPasskey.type = 'button'; btnPasskey.dataset.section = 'passkey';
+      btnPasskey.addEventListener('click', () => dashShowSection('passkey'));
+      nav.append(btnPasskey);
+    }
     if (dkRole === 'admin') {
       const btnAkun = element('button'); btnAkun.append(dashTabIcon('akun'), document.createTextNode('Akun Operator')); btnAkun.type = 'button'; btnAkun.dataset.section = 'akun';
       btnAkun.addEventListener('click', () => dashShowSection('akun'));
@@ -4501,11 +4518,12 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function dashShowSection(name) {
     dashSection = name;
     kepRoot.hidden = name !== 'ringkasan';
-    dkRoot.hidden = name !== 'pegawai' && name !== 'akun';
+    dkRoot.hidden = name !== 'pegawai' && name !== 'akun' && name !== 'passkey';
     pgRoot.hidden = name !== 'pengajuan';
     rmRoot.hidden = name !== 'pengingat';
     dashMarkSection();
     if (name === 'akun') { void dkLoadAkun(); return; }
+    if (name === 'passkey') { dkRenderGantiPasskey(); return; }
     if (name === 'pengajuan') { pgRender(); return; }
     if (name === 'pengingat') { void rmLoad(); return; }
     if (name === 'ringkasan') {
@@ -5597,6 +5615,23 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     }
     return svg;
   }
+  /* Passkey operator: apa pun yang diketik otomatis menjadi huruf besar
+     (mis. masbro2026 -> MASBRO2026), di login maupun buat/ganti passkey. */
+  function dkUpperInput(input) {
+    input.classList.add('dk-passkey-input');
+    input.setAttribute('autocapitalize', 'characters');
+    input.setAttribute('autocorrect', 'off');
+    input.setAttribute('spellcheck', 'false');
+    input.addEventListener('input', () => {
+      const upper = input.value.toUpperCase();
+      if (upper !== input.value) {
+        const start = input.selectionStart, end = input.selectionEnd;
+        input.value = upper;
+        try { input.setSelectionRange(start, end); } catch (err) {}
+      }
+    });
+    return input;
+  }
   function dkPasswordWrap(input, showLabel, hideLabel) {
     const wrap = element('span', '', 'dk-pass-wrap');
     const toggle = element('button', '', 'dk-pass-toggle');
@@ -5658,14 +5693,16 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const unitSelect = element('select'); unitSelect.required = true; unitSelect.setAttribute('aria-label', 'Instansi');
     unitSelect.append(new Option('Memuat daftar unit…', ''));
     unitLabel.append(unitSelect);
-    const pinLabel = element('label', 'PIN Operator');
+    const pinLabel = element('label', 'Passkey Operator');
     const pinInput = element('input'); pinInput.type = 'password'; pinInput.required = true;
     pinInput.autocomplete = 'current-password';
-    pinInput.placeholder = 'Masukkan PIN unit';
-    pinInput.setAttribute('aria-label', 'PIN Operator');
-    const pinWrap = dkPasswordWrap(pinInput, 'Tampilkan PIN', 'Sembunyikan PIN');
+    pinInput.placeholder = 'Masukkan passkey unit';
+    pinInput.setAttribute('aria-label', 'Passkey Operator');
+    dkUpperInput(pinInput);
+    const pinWrap = dkPasswordWrap(pinInput, 'Tampilkan passkey', 'Sembunyikan passkey');
+    const pinHint = element('small', 'Huruf otomatis menjadi huruf besar.', 'pg-help');
     pinLabel.append(pinWrap);
-    unitPanel.append(unitLabel, pinLabel);
+    unitPanel.append(unitLabel, pinLabel, pinHint);
     const fillUnits = (units) => {
       const chosen = unitSelect.value;
       unitSelect.replaceChildren(new Option('Pilih instansi', ''));
@@ -5708,7 +5745,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
           dkRole = 'admin'; dkUnit = '';
         } else {
           if (!unitSelect.value) throw new Error('Pilih unit kerja terlebih dahulu.');
-          result = await dkRequest({ action: 'loginUnit', unit: unitSelect.value, pin: pinInput.value });
+          result = await dkRequest({ action: 'loginUnit', unit: unitSelect.value, pin: pinInput.value.toUpperCase(), passkey: pinInput.value.toUpperCase() });
           dkRole = 'unit'; dkUnit = result.unit || unitSelect.value;
         }
         dkToken = result.token || '';
@@ -7256,41 +7293,87 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     void load();
     return box;
   }
+  function dkRenderGantiPasskey() {
+    const title = element('h4', 'Ganti Passkey Operator ' + dkUnit, 'kep-detail-title');
+    const sub = element('p', 'Passkey boleh kombinasi huruf, angka, dan karakter, minimal 6 karakter. Apa pun yang diketik otomatis menjadi huruf besar (mis. masbro2026 menjadi MASBRO2026). Masukkan passkey saat ini untuk menggantinya; bila lupa, hubungi Admin Dinas untuk mereset.', 'kep-detail-sub');
+    const form = element('form', '', 'dk-pin-form');
+    function passField(labelText, autocomplete) {
+      const label = element('label', labelText);
+      const input = element('input'); input.type = 'password'; input.required = true; input.minLength = 6;
+      input.autocomplete = autocomplete; input.placeholder = 'Minimal 6 karakter';
+      input.setAttribute('aria-label', labelText);
+      dkUpperInput(input);
+      label.append(dkPasswordWrap(input, 'Tampilkan passkey', 'Sembunyikan passkey'));
+      return { label, input };
+    }
+    const lama = passField('Passkey saat ini', 'current-password');
+    const baru = passField('Passkey baru', 'new-password');
+    const ulangi = passField('Ulangi passkey baru', 'new-password');
+    const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
+    const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
+    const save = element('button', 'Simpan Passkey Baru', 'button profile-button'); save.type = 'submit';
+    const actions = element('div', '', 'dk-form-actions');
+    actions.append(save);
+    form.append(lama.label, baru.label, ulangi.label, error, success, actions);
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const lamaVal = lama.input.value.toUpperCase();
+      const baruVal = baru.input.value.toUpperCase();
+      const ulangiVal = ulangi.input.value.toUpperCase();
+      if (baruVal.length < 6) { error.textContent = 'Passkey baru minimal 6 karakter.'; return; }
+      if (baruVal !== ulangiVal) { error.textContent = 'Passkey baru dan ulangannya tidak sama.'; return; }
+      if (baruVal === lamaVal) { error.textContent = 'Passkey baru sama dengan passkey saat ini.'; return; }
+      save.disabled = true; error.textContent = ''; success.textContent = '';
+      try {
+        await dkRequest({ action: 'gantiPasskey', token: dkToken, passkeyLama: lamaVal, passkeyBaru: baruVal, pinLama: lamaVal, pinBaru: baruVal });
+        success.textContent = 'Passkey operator ' + dkUnit + ' berhasil diganti. Gunakan passkey baru pada masuk berikutnya.';
+        lama.input.value = ''; baru.input.value = ''; ulangi.input.value = '';
+      } catch (err) {
+        if (err.dkCode === 'session') { dkHandleError(err); return; }
+        error.textContent = err.message;
+      }
+      save.disabled = false;
+    });
+    dkRoot.replaceChildren(title, sub, form);
+    lama.input.focus();
+  }
   function dkRenderAkun(akunList) {
     const title = element('h4', 'Akun Operator Unit', 'kep-detail-title');
-    const sub = element('p', 'PIN dibuatkan admin dan dibagikan ke operator unit. PIN tidak pernah ditampilkan kembali; atur ulang bila operator lupa. Nomor WhatsApp operator dipakai untuk tautan pengingat berkala, kenaikan pangkat, dan pensiun.', 'kep-detail-sub');
+    const sub = element('p', 'Passkey operator boleh kombinasi huruf, angka, dan karakter (minimal 6) dan otomatis menjadi huruf besar. Admin dapat melihat passkey semua unit di kolom Passkey, membuatkan yang baru, atau mereset bila operator lupa; operator juga bisa mengganti passkey-nya sendiri dari menu Ganti Passkey. Nomor WhatsApp operator dipakai untuk tautan pengingat berkala, kenaikan pangkat, dan pensiun.', 'kep-detail-sub');
     const tableWrap = element('div', '', 'kep-table-wrap');
     const table = element('table', '', 'kep-table');
     const thead = element('thead'); const headRow = element('tr');
-    for (const head of ['Unit', 'PIN', 'Status', 'No. WhatsApp', 'Terakhir diubah', 'Aksi']) headRow.append(element('th', head));
+    for (const head of ['Unit', 'Passkey', 'Status', 'No. WhatsApp', 'Terakhir diubah', 'Aksi']) headRow.append(element('th', head));
     thead.append(headRow);
     const tbody = element('tbody');
     const formBox = element('div');
     function openPinForm(unit, aktifNow) {
       const form = element('form', '', 'dk-pin-form');
-      const pinLabel = element('label', 'PIN baru untuk ' + unit);
+      const pinLabel = element('label', 'Passkey baru untuk ' + unit);
       const pin = element('input'); pin.type = 'password'; pin.required = true; pin.minLength = 6; pin.autocomplete = 'new-password'; pin.placeholder = 'Minimal 6 karakter';
-      pinLabel.append(pin);
-      const confirmLabel = element('label', 'Ulangi PIN baru');
+      dkUpperInput(pin);
+      pinLabel.append(dkPasswordWrap(pin, 'Tampilkan passkey', 'Sembunyikan passkey'), element('small', 'Huruf otomatis menjadi huruf besar. Boleh kombinasi huruf, angka, dan karakter.', 'pg-help'));
+      const confirmLabel = element('label', 'Ulangi passkey baru');
       const confirm = element('input'); confirm.type = 'password'; confirm.required = true; confirm.minLength = 6; confirm.autocomplete = 'new-password';
-      confirmLabel.append(confirm);
+      dkUpperInput(confirm);
+      confirmLabel.append(dkPasswordWrap(confirm, 'Tampilkan passkey', 'Sembunyikan passkey'));
       const aktifLabel = element('label', '', 'dk-check');
       const aktif = element('input'); aktif.type = 'checkbox'; aktif.checked = aktifNow !== false;
       aktifLabel.append(aktif, element('span', 'Akun aktif'));
       const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
       const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
-      const save = element('button', 'Simpan PIN', 'button profile-button'); save.type = 'submit';
+      const save = element('button', 'Simpan Passkey', 'button profile-button'); save.type = 'submit';
       const actions = element('div', '', 'dk-form-actions');
       actions.append(save, kepButton('Batal', () => formBox.replaceChildren()));
       form.append(pinLabel, confirmLabel, aktifLabel, error, success, actions);
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        if (pin.value.length < 6) { error.textContent = 'PIN minimal 6 karakter.'; return; }
-        if (pin.value !== confirm.value) { error.textContent = 'PIN dan ulangannya tidak sama.'; return; }
+        if (pin.value.length < 6) { error.textContent = 'Passkey minimal 6 karakter.'; return; }
+        if (pin.value.toUpperCase() !== confirm.value.toUpperCase()) { error.textContent = 'Passkey dan ulangannya tidak sama.'; return; }
         save.disabled = true; error.textContent = '';
         try {
-          await dkRequest({ action: 'setPin', token: dkToken, unit, pin: pin.value, aktif: aktif.checked });
-          success.textContent = 'PIN untuk ' + unit + ' tersimpan. Bagikan PIN ini ke operator unit tersebut.';
+          await dkRequest({ action: 'setPin', token: dkToken, unit, pin: pin.value.toUpperCase(), passkey: pin.value.toUpperCase(), aktif: aktif.checked });
+          success.textContent = 'Passkey untuk ' + unit + ' tersimpan: ' + pin.value.toUpperCase() + '. Bagikan passkey ini ke operator unit tersebut.';
           pin.value = ''; confirm.value = '';
           setTimeout(() => void dkLoadAkun(), 1200);
         } catch (err) {
@@ -7336,16 +7419,34 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     for (const unit of dkUnits) {
       const akun = byUnit[unit] || {};
       const tr = element('tr');
+      const passkeyCell = element('td');
+      if (akun.passkey) {
+        const wrap = element('span', '', 'dk-passkey-value');
+        wrap.append(element('span', String(akun.passkey).toUpperCase(), 'dk-passkey-chip'));
+        const copyBtn = kepButton('Salin', async () => {
+          try { await navigator.clipboard.writeText(String(akun.passkey).toUpperCase()); copyBtn.textContent = 'Tersalin'; }
+          catch (err) { copyBtn.textContent = 'Gagal menyalin'; }
+          setTimeout(() => { copyBtn.textContent = 'Salin'; }, 1600);
+        });
+        copyBtn.classList.add('dk-passkey-copy');
+        copyBtn.setAttribute('aria-label', 'Salin passkey ' + unit);
+        wrap.append(copyBtn);
+        passkeyCell.append(wrap);
+      } else if (akun.punyaPin) {
+        passkeyCell.append(element('span', 'Sudah dibuat (belum tercatat)', 'dk-passkey-note'));
+      } else {
+        passkeyCell.append(element('span', 'Belum dibuat', 'dk-passkey-empty'));
+      }
       tr.append(
         element('td', unit),
-        element('td', akun.punyaPin ? 'Sudah dibuat' : 'Belum dibuat'),
+        passkeyCell,
         element('td', akun.punyaPin ? (akun.aktif === false ? 'Nonaktif' : 'Aktif') : '-'),
         element('td', akun.noWa ? rmFormatWa(akun.noWa) : 'Belum diisi'),
         dkDiubahCell(akun.diubah)
       );
       const actions = element('td', '', 'dk-table-actions');
       actions.append(
-        kepButton(akun.punyaPin ? 'Atur ulang PIN' : 'Buat PIN', () => openPinForm(unit, akun.aktif)),
+        kepButton(akun.punyaPin ? 'Reset Passkey' : 'Buat Passkey', () => openPinForm(unit, akun.aktif)),
         kepButton(akun.noWa ? 'Ubah WA' : 'Atur WA', () => openWaForm(unit, akun.noWa))
       );
       tr.append(actions);
