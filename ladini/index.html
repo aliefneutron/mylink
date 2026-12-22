@@ -2328,12 +2328,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-table-wrap::-webkit-scrollbar-track { background: rgba(168,208,193,.25); border-radius: 999px; }
 .kep-table-wrap { overflow-x: auto; overflow-y: auto; max-width: 100%; min-width: 0; max-height: 55dvh; border: 1px solid var(--stroke); border-radius: 14px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #0f5257 rgba(168,208,193,.25); }
 .kep-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; line-height: 1.35; }
-.kep-table.dk-pegawai-table { min-width: 1672px; table-layout: fixed; }
+.kep-table.dk-pegawai-table { min-width: 1636px; table-layout: fixed; }
 .kep-table.dk-pegawai-table th:nth-child(1) { width: 220px; }
 .kep-table.dk-pegawai-table th:nth-child(2) { width: 182px; }
 .kep-table.dk-pegawai-table th:nth-child(3) { width: 128px; }
 .kep-table.dk-pegawai-table th:nth-child(4) { width: 186px; }
-.kep-table.dk-pegawai-table th:nth-child(5) { width: 128px; }
+.kep-table.dk-pegawai-table th:nth-child(5) { width: 92px; }
 .kep-table.dk-pegawai-table th:nth-child(6) { width: 88px; }
 .kep-table.dk-pegawai-table th:nth-child(7) { width: 176px; }
 .kep-table.dk-pegawai-table th:nth-child(8) { width: 160px; }
@@ -5658,7 +5658,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     tableWrap.tabIndex = 0; tableWrap.setAttribute('role', 'region'); tableWrap.setAttribute('aria-label', 'Tabel data pegawai, dapat digulir ke kanan');
     const table = element('table', '', 'kep-table dk-pegawai-table');
     const thead = element('thead'); const headRow = element('tr');
-    for (const head of ['Nama', 'NIP', 'Unit Kerja', 'Jabatan', 'Golongan/Ruang Terakhir', 'Status', 'Pendidikan Terakhir', 'Berkala Berikutnya', 'Pensiun', 'Diubah', 'Aksi']) headRow.append(element('th', head));
+    for (const head of ['Nama', 'NIP', 'Unit Kerja', 'Jabatan', 'Gol/Ruang', 'Status', 'Pendidikan Terakhir', 'Berkala Berikutnya', 'Pensiun', 'Diubah', 'Aksi']) headRow.append(element('th', head));
     thead.append(headRow);
     const tbody = element('tbody');
     if (!dkList.length) {
