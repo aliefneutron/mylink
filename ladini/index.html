@@ -4734,7 +4734,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     dashLoginRoot.hidden = true;
     dashShell.hidden = false;
     dashRenderToolbar();
-    dashShowSection('ringkasan');
+    if (pgPendingCategory) { pgCategory = pgPendingCategory; pgPendingCategory = ''; dashShowSection('pengajuan'); }
+    else dashShowSection('ringkasan');
     void dkEnterModule();
     void rmLoadCounts();
     void pgLoadPegawai().catch(() => {});
@@ -5114,7 +5115,115 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
         { key: 'tugasBelajar', label: 'Upload Surat Tugas Belajar/Ijin Belajar (wajib untuk lulusan setelah 07 Maret 2025)', maxMb: 1 },
         { key: 'pddikti', label: 'Upload Screenshot data mahasiswa di PDDIKTI', maxMb: 1, required: true }
       ]
+    },
+    penelitian: {
+      label: 'Penelitian / Pengambilan Data', group: 'umum', noNameSearch: true,
+      note: 'Formulir penelitian dan pengambilan data. Kolom inti mengikuti nama layanan; sesuaikan bila ada kolom tambahan pada formulir lama.',
+      fields: [
+        { key: 'nama', label: 'Nama Peneliti / Pemohon', required: true },
+        { key: 'institusi', label: 'Institusi / Perguruan Tinggi', required: true },
+        { key: 'judul', label: 'Judul Penelitian / Data yang Diminta', required: true, wide: true },
+        { key: 'tujuan', label: 'Tujuan / Keperluan', type: 'textarea', required: true, wide: true },
+        { key: 'tanggalMulai', label: 'Tanggal Mulai', type: 'date' },
+        { key: 'tanggalSelesai', label: 'Tanggal Selesai', type: 'date' },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true },
+        { key: 'email', label: 'Email' }
+      ],
+      files: [ { key: 'berkas', label: 'Surat pengantar / proposal dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    praktik: {
+      label: 'Praktik Kerja', group: 'umum', noNameSearch: true,
+      note: 'Formulir praktik kerja. Kolom inti mengikuti nama layanan; sesuaikan bila ada kolom tambahan pada formulir lama.',
+      fields: [
+        { key: 'nama', label: 'Nama Peserta / Pemohon', required: true },
+        { key: 'institusi', label: 'Institusi / Sekolah / Perguruan Tinggi', required: true },
+        { key: 'jurusan', label: 'Jurusan / Program Studi' },
+        { key: 'tempatPraktik', label: 'Tempat Praktik yang Dituju', required: true },
+        { key: 'tanggalMulai', label: 'Tanggal Mulai', type: 'date', required: true },
+        { key: 'tanggalSelesai', label: 'Tanggal Selesai', type: 'date', required: true },
+        { key: 'jumlahPeserta', label: 'Jumlah Peserta', type: 'number' },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Surat pengantar institusi dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    mekanismeSk: {
+      label: 'Mekanisme SK / Perbup', group: 'umum',
+      note: 'Pengusulan penyusunan Surat Keputusan Bupati dan Peraturan Bupati.',
+      fields: [
+        { key: 'nama', label: 'Nama Pengusul', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'jenisUsulan', label: 'Jenis Usulan', type: 'select', required: true, options: ['Surat Keputusan Bupati','Peraturan Bupati','Surat Keputusan Kepala Dinas'] },
+        { key: 'judul', label: 'Judul / Perihal SK atau Perbup', required: true, wide: true },
+        { key: 'keterangan', label: 'Keterangan / Dasar Usulan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Draf / berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    rekapAbsen: {
+      label: 'Rekap Absen', group: 'umum',
+      note: 'Penyampaian rekap absensi instansi.',
+      fields: [
+        { key: 'nama', label: 'Nama Pengirim', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'periode', label: 'Periode Rekap (bulan dan tahun)', required: true },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Rekap absen dijadikan 1 file PDF', maxMb: 10, required: true } ]
+    },
+    inventarisir: {
+      label: 'Inventarisir Permasalahan Kepegawaian', group: 'umum',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'permasalahan', label: 'Permasalahan Kepegawaian', type: 'textarea', required: true, wide: true },
+        { key: 'keterangan', label: 'Keterangan Tambahan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    mutasi: {
+      label: 'Usulan Mutasi ASN', group: 'umum',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan Saat Ini' },
+        { key: 'unitTujuan', label: 'Instansi / Unit Tujuan Mutasi', required: true },
+        { key: 'alasan', label: 'Alasan Mutasi', type: 'textarea', required: true, wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Surat permohonan dan berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    suratTugas: {
+      label: 'Rekap Surat Tugas', group: 'umum',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'nomorSurat', label: 'Nomor Surat Tugas' },
+        { key: 'tujuan', label: 'Tujuan / Kegiatan', required: true, wide: true },
+        { key: 'tanggalMulai', label: 'Tanggal Mulai', type: 'date' },
+        { key: 'tanggalSelesai', label: 'Tanggal Selesai', type: 'date' },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Surat tugas dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    lamaran: {
+      label: 'Lamaran Kerja', group: 'umum', noNameSearch: true,
+      fields: [
+        { key: 'nama', label: 'Nama Pelamar', required: true },
+        { key: 'posisi', label: 'Posisi / Jabatan yang Dilamar', required: true },
+        { key: 'pendidikan', label: 'Pendidikan Terakhir', required: true },
+        { key: 'alamat', label: 'Alamat', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true },
+        { key: 'email', label: 'Email' }
+      ],
+      files: [ { key: 'berkas', label: 'Surat lamaran dan CV dijadikan 1 file PDF', maxMb: 5, required: true } ]
     }
+
   };
   let pgCategory = 'berkala';
   let pgPrefill = null;
@@ -5379,6 +5488,45 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     if (spec.required) input.required = true;
     return input;
   }
+
+  /* Kartu Layanan/Informasi yang dulu membuka Google Form kini membuka
+     form input di aplikasi (tab Buat Pengajuan, wajib login). */
+  const PG_CARD_FORMS = [
+    ['PENELITIAN', 'penelitian'], ['PRAKTIK KERJA', 'praktik'],
+    ['MEKANISME PENYUSUNAN SURAT KEPUTUSAN', 'mekanismeSk'],
+    ['REKAP ABSEN', 'rekapAbsen'], ['INVERTARISIR', 'inventarisir'], ['INVENTARISIR', 'inventarisir'],
+    ['USULAN MUTASI', 'mutasi'], ['REKAP SURAT TUGAS', 'suratTugas'], ['LAMARAN KERJA', 'lamaran']
+  ];
+  function pgOpenCategory(key) {
+    if (!PG_CATEGORIES[key]) return;
+    pgCategory = key;
+    location.hash = '#dashboard-kepegawaian';
+    if (typeof dashShowSection === 'function' && dkToken) { dashShowSection('pengajuan'); }
+    else { pgPendingCategory = key; }
+  }
+  let pgPendingCategory = '';
+  document.addEventListener('DOMContentLoaded', () => { pgWireCardForms(); setTimeout(pgWireCardForms, 1600); });
+  function pgWireCardForms() {
+    document.querySelectorAll('details.source-card').forEach((card) => {
+      const title = (card.querySelector('summary strong')?.textContent || '').trim().toUpperCase();
+      const hit = PG_CARD_FORMS.find(([kw]) => title.includes(kw));
+      if (!hit) return;
+      card.querySelectorAll('a[href]').forEach((a) => {
+        if (/forms\.gle|docs\.google\.com\/forms|bit\.ly/.test(a.href)) {
+          a.href = '#dashboard-kepegawaian';
+          a.removeAttribute('target');
+          a.dataset.pgCategory = hit[1];
+          const span = a.querySelector('span');
+          if (span && /Buka formulir|Buka tautan/.test(span.textContent)) span.textContent = 'Isi formulir di aplikasi';
+        }
+      });
+    });
+    document.querySelectorAll('a[data-pg-category]').forEach((a) => {
+      if (a.dataset.pgWired) return;
+      a.dataset.pgWired = '1';
+      a.addEventListener('click', (event) => { event.preventDefault(); pgOpenCategory(a.dataset.pgCategory); });
+    });
+  }
   function pgRender() {
     const cat = PG_CATEGORIES[pgCategory];
     const parts = [];
@@ -5449,7 +5597,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       pgPrefill = null;
     }
     pgRoot.replaceChildren(...parts);
-    if (form.elements.nama) pgAttachNameSearch(form, form.elements.nama);
+    if (form.elements.nama && !cat.noNameSearch) pgAttachNameSearch(form, form.elements.nama);
     if (pgCategory === 'gelar') {
       const tingkat = form.elements.tingkatPendidikan;
       const syncLabels = () => {
