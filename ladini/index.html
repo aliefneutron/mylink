@@ -2328,7 +2328,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-table-wrap::-webkit-scrollbar-track { background: rgba(168,208,193,.25); border-radius: 999px; }
 .kep-table-wrap { overflow-x: auto; overflow-y: auto; max-width: 100%; min-width: 0; max-height: 55dvh; border: 1px solid var(--stroke); border-radius: 14px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #0f5257 rgba(168,208,193,.25); }
 .kep-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; line-height: 1.35; }
-.kep-table.dk-pegawai-table { min-width: 1716px; table-layout: fixed; }
+.kep-table.dk-pegawai-table { min-width: 1672px; table-layout: fixed; }
 .kep-table.dk-pegawai-table th:nth-child(1) { width: 220px; }
 .kep-table.dk-pegawai-table th:nth-child(2) { width: 182px; }
 .kep-table.dk-pegawai-table th:nth-child(3) { width: 128px; }
@@ -2339,7 +2339,7 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-table.dk-pegawai-table th:nth-child(8) { width: 160px; }
 .kep-table.dk-pegawai-table th:nth-child(9) { width: 160px; }
 .kep-table.dk-pegawai-table th:nth-child(10) { width: 152px; }
-.kep-table.dk-pegawai-table th:nth-child(11) { width: 156px; }
+.kep-table.dk-pegawai-table th:nth-child(11) { width: 112px; }
 /* Sel tabel pegawai: jarak napas antar kolom jelas (padding horizontal 12px) dan baris ringkas.
    Selektor dua kelas ini menang atas .kep-table td/th umum di bawah. */
 .kep-table.dk-pegawai-table th { padding: 7px 12px; }
@@ -2426,6 +2426,10 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-pager button[disabled] { background: #a8d0c1; color: #073b3a; opacity: 1; cursor: default; }
 .dk-table-actions { white-space: nowrap; }
 .dk-table-actions button { margin-right: 6px; }
+.dk-table-actions .dk-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; min-height: 36px; padding: 0; border-radius: 9px; vertical-align: middle; }
+.dk-table-actions .dk-icon-btn svg { width: 18px; height: 18px; flex: none; }
+.dk-table-actions .dk-icon-btn:last-child { margin-right: 0; }
+.dk-table-actions .dk-icon-btn:focus-visible { outline: 3px solid #0f5257; outline-offset: 2px; }
 .dk-form-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .dk-form-tabs button { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--stroke); background: rgba(168,208,193,.1); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
 .dk-form-tabs button[aria-pressed="true"] { background: #a8d0c1; color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
@@ -3995,6 +3999,12 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     return result;
   }
   function kepButton(label, onClick) { const btn = element('button', label, 'button profile-button'); btn.type = 'button'; btn.addEventListener('click', onClick); return btn; }
+  function kepIconButton(label, svgInner, onClick, extraClass) {
+    const btn = element('button', '', 'button profile-button dk-icon-btn' + (extraClass ? ' ' + extraClass : ''));
+    btn.type = 'button'; btn.setAttribute('aria-label', label); btn.title = label;
+    btn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + svgInner + '</svg>';
+    btn.addEventListener('click', onClick); return btn;
+  }
   function kepToolbar(...children) { const bar = element('div', '', 'kep-toolbar'); bar.append(...children); return bar; }
   function kepSpacer() { return element('span', '', 'kep-spacer'); }
   function kepRenderLoading(text) {
@@ -5686,8 +5696,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       tr.append(dkPeriodCell(berkalaList, dkPeriodStatus(berkalaList, 3)), dkPeriodCell(pensiunList, dkPeriodStatus(pensiunList, 12)), dkDiubahCell(row.Diubah_Pada));
       const actions = element('td', '', 'dk-table-actions');
       actions.append(
-        kepButton('Profil', () => void dkOpenProfil(row.NIP_Baru)),
-        kepButton('Hapus', () => void dkDeletePegawai(row))
+        kepIconButton('Edit pegawai', '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>', () => void dkOpenProfil(row.NIP_Baru)),
+        kepIconButton('Hapus pegawai', '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/>', () => void dkDeletePegawai(row), 'dk-btn-danger')
       );
       tr.append(actions);
       tbody.append(tr);
