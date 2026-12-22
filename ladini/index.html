@@ -2204,6 +2204,18 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
 body.dash-wide-mode main.shell { width: calc(100% - 32px); max-width: none; }
 body.dash-wide-mode .dash-page { margin-top: 14px; }
 body.dash-wide-mode .kep-table-wrap { max-height: calc(100dvh - 450px); min-height: 224px; }
+/* Tabel Data Pegawai: tinggi kotak dinamis mengikuti jumlah pegawai per halaman
+   (10/25/50/100/Semua tampil penuh, halaman yang menggulir). */
+body.dash-wide-mode .kep-table-wrap.dk-pegawai-wrap { max-height: none; min-height: 0; }
+.kep-table-wrap.dk-pegawai-wrap { max-height: none; min-height: 0; overflow-y: hidden; scrollbar-width: none; }
+.kep-table-wrap.dk-pegawai-wrap::-webkit-scrollbar { display: none; }
+/* Bilah gulir horizontal melekat di dasar layar selama tabel terlihat,
+   tersinkron dengan wadah tabel pegawai. */
+.dk-hscroll { position: sticky; bottom: 8px; z-index: 3; overflow-x: auto; overflow-y: hidden; height: 16px; margin-top: 6px; border-radius: 999px; background: rgba(168,208,193,.25); scrollbar-width: thin; scrollbar-color: #0f5257 rgba(168,208,193,.25); }
+.dk-hscroll::-webkit-scrollbar { height: 12px; }
+.dk-hscroll::-webkit-scrollbar-thumb { background: #0f5257; border-radius: 999px; border: 2px solid rgba(168,208,193,.35); }
+.dk-hscroll::-webkit-scrollbar-track { background: rgba(168,208,193,.25); border-radius: 999px; }
+.dk-hscroll-inner { height: 1px; }
 body.dash-wide-mode .kep-toolbar { margin-bottom: 8px; }
 body.dash-wide-mode .dash-sections { margin-bottom: 10px; }
 body.dash-wide-mode .dk-filters { margin-bottom: 6px; }
@@ -5361,7 +5373,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const pageRows = dkPageSize > 0 ? dkList.slice(pageStart, pageStart + dkPageSize) : dkList;
     const rangeText = dkList.length ? kepNum(pageStart + 1) + '–' + kepNum(pageStart + pageRows.length) + ' dari ' + kepNum(dkListTotal) : '0 dari ' + kepNum(dkListTotal);
     const countText = element('p', 'Menampilkan ' + rangeText + ' pegawai. Klik baris pegawai untuk membuka profil lengkapnya. Geser tabel ke kanan untuk melihat kolom berikutnya.', 'kep-count');
-    const tableWrap = element('div', '', 'kep-table-wrap');
+    const tableWrap = element('div', '', 'kep-table-wrap dk-pegawai-wrap');
     tableWrap.tabIndex = 0; tableWrap.setAttribute('role', 'region'); tableWrap.setAttribute('aria-label', 'Tabel data pegawai, dapat digulir ke kanan');
     const table = element('table', '', 'kep-table dk-pegawai-table');
     const thead = element('thead'); const headRow = element('tr');
@@ -5429,7 +5441,17 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const nextButton = kepButton('Berikutnya ›', () => { if (dkPage < pageCount) { dkPage += 1; dkRenderList(); } });
     nextButton.disabled = dkPage >= pageCount;
     pager.append(sizeLabel, prevButton, element('span', 'Halaman ' + kepNum(dkPage) + ' dari ' + kepNum(pageCount) + ' · ' + rangeText + ' pegawai', 'dk-pager-info'), nextButton);
-    dkRoot.replaceChildren(toolbar, roleLine, filters, countText, tableWrap, pager);
+    const hscroll = element('div', '', 'dk-hscroll');
+    hscroll.setAttribute('aria-hidden', 'true');
+    const hscrollInner = element('div', '', 'dk-hscroll-inner');
+    hscroll.append(hscrollInner);
+    let hscrollSync = false;
+    const syncHscrollWidth = () => { hscrollInner.style.width = table.scrollWidth + 'px'; hscroll.style.display = table.scrollWidth > tableWrap.clientWidth ? '' : 'none'; };
+    hscroll.addEventListener('scroll', () => { if (hscrollSync) return; hscrollSync = true; tableWrap.scrollLeft = hscroll.scrollLeft; hscrollSync = false; });
+    tableWrap.addEventListener('scroll', () => { if (hscrollSync) return; hscrollSync = true; hscroll.scrollLeft = tableWrap.scrollLeft; hscrollSync = false; });
+    dkRoot.replaceChildren(toolbar, roleLine, filters, countText, tableWrap, hscroll, pager);
+    requestAnimationFrame(syncHscrollWidth);
+    if (window.ResizeObserver) new ResizeObserver(syncHscrollWidth).observe(tableWrap);
   }
   function dkToast(text, isError) {
     const old = document.querySelector('.dk-toast');
