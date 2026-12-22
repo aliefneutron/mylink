@@ -4087,7 +4087,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     }catch(error){activate('admin-sapa-items').replaceChildren(row('SAPA belum siap',error.message));}
   }
   document.querySelector('[data-admin-tab="sapa"]').addEventListener('click',()=>{void loadSapaAdmin();});
-  /* ===== Dashboard Kepegawaian terpadu (admin Dinas & operator unit) =====
+  /* ===== Dashboard Kepegawaian terpadu (admin Dinkes & operator unit) =====
      Satu tab berisi Ringkasan Pengajuan dan Data Pegawai.
      Login terpadu memakai token modul kepegawaian (loginAdmin/loginUnit).
      Data live dari Apps Script di akun ladinihumpeg@gmail.com. */
@@ -4664,7 +4664,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     return svg;
   }
   function dashRenderToolbar() {
-    const roleText = dkRole === 'admin' ? 'Admin Dinas — keseluruhan instansi' : 'Operator ' + dkUnit + ' — instansi ini saja';
+    const roleText = dkRole === 'admin' ? 'Admin Dinkes — keseluruhan instansi' : 'Operator ' + dkUnit + ' — instansi ini saja';
     const nav = element('nav', '', 'dash-sections');
     nav.setAttribute('aria-label', 'Bagian dashboard kepegawaian');
     const btnRingkasan = element('button'); btnRingkasan.append(dashTabIcon('ringkasan'), document.createTextNode('Ringkasan Pengajuan')); btnRingkasan.type = 'button'; btnRingkasan.dataset.section = 'ringkasan';
@@ -5127,7 +5127,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   }
   /* Pencarian nama pegawai pada Buat Pengajuan. Daftar nama diambil dari
      listPegawai ber-token; backend menegakkan lingkupnya (operator hanya
-     unitnya, Admin Dinas semua unit). Memilih nama mengisi kolom terkait
+     unitnya, Admin Dinkes semua unit). Memilih nama mengisi kolom terkait
      dari baris daftar, lalu dilengkapi data profil penuh (getProfil). */
   let pgPegawaiCache = null;
   let pgPegawaiKey = '';
@@ -5777,7 +5777,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   }
   function dkLogout() { dashLogout(); }
   function dkToolbar() {
-    const roleText = dkRole === 'admin' ? 'Admin Dinas — semua unit' : 'Operator ' + dkUnit;
+    const roleText = dkRole === 'admin' ? 'Admin Dinkes — semua unit' : 'Operator ' + dkUnit;
     return kepToolbar(element('strong', roleText));
   }
   async function dkLoadUnits() {
@@ -5864,7 +5864,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     card.append(element('p', 'Dinas Kesehatan Kabupaten Sumenep', 'dk-login-subtitle'));
     const toggle = element('div', '', 'dk-role-toggle dk-login-tabs');
     toggle.setAttribute('role', 'tablist');
-    const btnAdmin = element('button', 'Admin Dinas'); btnAdmin.type = 'button'; btnAdmin.setAttribute('role', 'tab');
+    const btnAdmin = element('button', 'Admin Dinkes'); btnAdmin.type = 'button'; btnAdmin.setAttribute('role', 'tab');
     const btnUnit = element('button', 'Operator Unit'); btnUnit.type = 'button'; btnUnit.setAttribute('role', 'tab');
     toggle.append(btnAdmin, btnUnit);
     const form = element('form');
@@ -6010,7 +6010,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       kepButton('Unduh Templat', () => void dkTemplate())
     );
     toolbar.append(kepSpacer(), kepButton('Muat ulang', () => void dkLoadList()));
-    const roleLine = element('p', dkRole === 'admin' ? 'Masuk sebagai Admin Dinas — semua unit.' : 'Masuk sebagai Operator ' + dkUnit + ' — hanya data unit ini.', 'kep-count');
+    const roleLine = element('p', dkRole === 'admin' ? 'Masuk sebagai Admin Dinkes — semua unit.' : 'Masuk sebagai Operator ' + dkUnit + ' — hanya data unit ini.', 'kep-count');
     const filters = element('div', '', 'dk-filters' + (dkRole === 'admin' ? '' : ' dk-filters-single'));
     const search = element('input'); search.type = 'search'; search.placeholder = 'Cari nama atau NIP…'; search.setAttribute('aria-label', 'Cari pegawai'); search.value = dkListQ;
     filters.append(search);
@@ -7495,7 +7495,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   }
   function dkRenderGantiPasskey() {
     const title = element('h4', 'Ganti Passkey Operator ' + dkUnit, 'kep-detail-title');
-    const sub = element('p', 'Passkey boleh kombinasi huruf, angka, dan karakter, minimal 6 karakter. Masukkan passkey saat ini untuk menggantinya; bila lupa, hubungi Admin Dinas untuk mereset.', 'kep-detail-sub');
+    const sub = element('p', 'Passkey boleh kombinasi huruf, angka, dan karakter, minimal 6 karakter. Masukkan passkey saat ini untuk menggantinya; bila lupa, hubungi Admin Dinkes untuk mereset.', 'kep-detail-sub');
     const form = element('form', '', 'dk-pin-form');
     function passField(labelText, autocomplete) {
       const label = element('label', labelText);
