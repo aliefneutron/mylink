@@ -2396,6 +2396,17 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-profile-id { flex: 1 1 220px; }
 .dk-profile-id h4 { margin: 0 0 4px; font: 650 20px var(--heading); letter-spacing: -.02em; }
 .dk-profile-id p { margin: 2px 0; color: #2f4f47; font-size: 13px; }
+.dk-profile-id .dk-profile-jabatan { color: #073b3a; font-size: 14px; font-weight: 700; }
+.dk-profile-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dk-profile-chip { padding: 5px 11px; border: 1px solid rgba(7,59,58,.35); border-radius: 999px; background: #a8d0c1; color: #073b3a; font-size: 12px; font-weight: 600; }
+.dk-profile-chip strong { font-weight: 800; }
+.kep-table tbody tr.dk-row-clickable { cursor: pointer; }
+.kep-table tbody tr.dk-row-clickable td { transition: background-color 160ms ease-out; }
+.kep-table tbody tr.dk-row-clickable:hover td { background: rgba(230,200,122,.28); }
+.kep-table tbody tr.dk-row-clickable:focus-visible { outline: 3px solid #0f5257; outline-offset: -3px; }
+.dk-row-name { font-weight: 700; color: #073b3a; }
+.dk-row-open { display: block; margin-top: 2px; color: #0f5257; font-size: 11px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .kep-table tbody tr.dk-row-clickable td { transition: none; } }
 .dk-profile-layout { display: grid; grid-template-columns: 240px minmax(0,1fr); gap: 16px; align-items: start; }
 .dk-menu { display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
 .dk-menu button { padding: 9px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
@@ -5297,7 +5308,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       clearTimeout(dkSearchTimer);
       dkSearchTimer = setTimeout(() => { dkListQ = search.value.trim(); void dkLoadList(); }, 350);
     });
-    const countText = element('p', 'Menampilkan ' + kepNum(dkList.length) + ' dari ' + kepNum(dkListTotal) + ' pegawai.', 'kep-count');
+    const countText = element('p', 'Menampilkan ' + kepNum(dkList.length) + ' dari ' + kepNum(dkListTotal) + ' pegawai. Klik baris pegawai untuk membuka profil lengkapnya.', 'kep-count');
     const tableWrap = element('div', '', 'kep-table-wrap');
     const table = element('table', '', 'kep-table');
     const thead = element('thead'); const headRow = element('tr');
@@ -5309,9 +5320,22 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       td.colSpan = 11; tr.append(td); tbody.append(tr);
     }
     for (const row of dkList) {
-      const tr = element('tr');
+      const tr = element('tr', '', 'dk-row-clickable');
+      tr.tabIndex = 0;
+      tr.title = 'Klik untuk membuka profil pegawai';
+      tr.setAttribute('aria-label', 'Buka profil ' + dkFullName(row));
+      tr.addEventListener('click', (event) => {
+        if (event.target.closest('button, a, input, select, textarea, label')) return;
+        void dkOpenProfil(row.NIP_Baru);
+      });
+      tr.addEventListener('keydown', (event) => {
+        if (event.target !== tr) return;
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); void dkOpenProfil(row.NIP_Baru); }
+      });
+      const nameCell = element('td');
+      nameCell.append(element('span', dkFullName(row), 'dk-row-name'), element('span', 'Lihat profil ›', 'dk-row-open'));
       tr.append(
-        element('td', dkFullName(row)),
+        nameCell,
         element('td', row.NIP_Baru || '-'),
         element('td', row.Unit_Kerja || '-'),
         element('td', row.Jabatan || '-'),
@@ -5556,7 +5580,15 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const idBox = element('div', '', 'dk-profile-id');
     idBox.append(element('h4', dkFullName(pegawai)));
     idBox.append(element('p', 'NIP ' + (pegawai.NIP_Baru || '-')));
-    idBox.append(element('p', (pegawai.Unit_Kerja || '-') + (pegawai.Jabatan ? ' · ' + pegawai.Jabatan : '')));
+    idBox.append(element('p', pegawai.Jabatan || pegawai.Jenis_Jabatan || '-', 'dk-profile-jabatan'));
+    idBox.append(element('p', pegawai.Unit_Kerja || pegawai.Unit_Organisasi || '-'));
+    const chips = element('div', '', 'dk-profile-chips');
+    for (const [labelText, value] of [['Status', pegawai.Status_Pegawai], ['Golongan', pegawai.Gol_R_Akhir || pegawai.Golongan], ['Pendidikan', pegawai.Pendidikan_Terakhir]]) {
+      const chip = element('span', '', 'dk-profile-chip');
+      chip.append(document.createTextNode(labelText + ': '), element('strong', value ? String(value) : '-'));
+      chips.append(chip);
+    }
+    idBox.append(chips);
     if (pegawai.Diubah_Pada) idBox.append(element('p', 'Terakhir diubah ' + dkFormatDateTime(pegawai.Diubah_Pada) + (pegawai.Diubah_Oleh ? ' oleh ' + pegawai.Diubah_Oleh : '')));
     head.append(idBox);
     head.append(kepButton('Cetak Profil', dkPrintProfil), kepButton('← Daftar pegawai', () => void dkLoadList()));
