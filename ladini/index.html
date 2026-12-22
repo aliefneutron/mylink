@@ -2412,6 +2412,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-table.dash-unit-summary-table td.dash-unit-tindak { color: #a11f16; font-weight: 800; }
 .dash-unit-row:focus-visible { outline: 3px solid #0f5257; outline-offset: -3px; }
 .kep-table.kep-detail-table { min-width: 1020px; }
+.kep-table.kep-detail-table th:not(:first-child), .kep-table.kep-detail-table td:not(:first-child) { border-left: 1px solid var(--stroke); }
+.kep-skeleton { display: grid; gap: 10px; margin: 4px 0 18px; }
+.kep-skeleton-row { height: 34px; border-radius: 10px; border: 1px solid var(--stroke); background: linear-gradient(100deg, rgba(168,208,193,.14) 40%, rgba(230,226,194,.4) 50%, rgba(168,208,193,.14) 60%); background-size: 200% 100%; animation: kep-skeleton-slide 1.2s ease-in-out infinite; }
+@keyframes kep-skeleton-slide { from { background-position: 120% 0; } to { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .kep-skeleton-row { animation: none; } }
+.kep-show-more { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 4px; }
 .kep-table .button { min-height: 28px; padding: 3px 9px; }
 .kep-table th { position: sticky; top: 0; z-index: 1; padding: 7px 10px; text-align: left; background: #073b3a; color: #e6e2c2; font-weight: 650; white-space: nowrap; }
 .kep-table td { padding: 3px 10px; border-top: 1px solid var(--stroke); vertical-align: middle; }
@@ -4005,6 +4011,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   let kepSummary = null;
   let kepDetail = null;
   let kepDetailCategory = '';
+  let kepDetailCache = {};
+  let kepDetailInflight = {};
   let kepFilters = { search: '', unit: '', status: '' };
   let dashStats = null;
   let dashUnitFilter = '';
@@ -4104,7 +4112,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       ]);
       kepSummary = summary;
       dashStats = stats;
-      kepDetail = null; kepDetailCategory = '';
+      kepDetail = null; kepDetailCategory = ''; kepDetailCache = {};
       kepRenderSummary();
     } catch (error) {
       if (kepIsSessionError(error)) { dashSessionExpired(); return; }
@@ -4323,16 +4331,41 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     wrap.append(tableWrap);
     return wrap;
   }
-  async function kepLoadDetail(category) {
+  function kepRenderDetailSkeleton(category) {
+    const cat = (Array.isArray(kepSummary?.categories) ? kepSummary.categories : []).find((c) => c.key === category);
+    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()));
+    const title = element('h4', cat?.label || 'Detail kategori', 'kep-detail-title');
+    const sub = element('p', 'Memuat daftar lengkap… layanan data kadang perlu beberapa detik.', 'kep-detail-sub');
+    const skeleton = element('div', '', 'kep-skeleton');
+    skeleton.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 6; i++) skeleton.append(element('div', '', 'kep-skeleton-row'));
+    const state = element('div', '', 'kep-state');
+    state.append(element('div', '', 'kep-spinner'), element('p', 'Mengambil data pengajuan dari spreadsheet…'));
+    kepRoot.replaceChildren(toolbar, title, sub, skeleton, state);
+  }
+  async function kepLoadDetail(category, force) {
     kepDetailCategory = category;
     kepFilters = { search: '', unit: dashUnitFilter, status: '' };
-    kepRenderLoading('Memuat daftar lengkap…');
+    if (!force && kepDetailCache[category]) {
+      kepDetail = kepDetailCache[category];
+      kepRenderDetail();
+      return;
+    }
+    kepRenderDetailSkeleton(category);
     try {
-      kepDetail = await kepRequest({ action: 'detail', token: dkToken, category });
+      if (!kepDetailInflight[category]) {
+        kepDetailInflight[category] = kepRequest({ action: 'detail', token: dkToken, category, refresh: force === true })
+          .finally(() => { delete kepDetailInflight[category]; });
+      }
+      const detail = await kepDetailInflight[category];
+      kepDetailCache[category] = detail;
+      if (kepDetailCategory !== category) return;
+      kepDetail = detail;
       kepRenderDetail();
     } catch (error) {
+      if (kepDetailCategory !== category) return;
       if (kepIsSessionError(error)) { dashSessionExpired(); return; }
-      kepRenderError(error, () => void kepLoadDetail(category));
+      kepRenderError(error, () => void kepLoadDetail(category, true));
     }
   }
   function kepStatusList(title, counts) {
@@ -4374,7 +4407,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function kepRenderDetail() {
     const summary = kepDetail?.summary || {};
     const rows = Array.isArray(kepDetail?.rows) ? kepDetail.rows : [];
-    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory)));
+    const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory, true)));
     const title = element('h4', kepDetail?.label || summary.label || 'Detail kategori', 'kep-detail-title');
     const sub = element('p', '', 'kep-detail-sub');
     const statusGrid = element('div', '', 'kep-status-grid');
@@ -4439,6 +4472,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     if (dkRole === 'admin') filters.append(unitSelect);
     filters.append(statusSelect);
     const countText = element('p', '', 'kep-count');
+    const showMore = element('div', '', 'kep-show-more');
+    let kepShowAllRows = false;
     const tableWrap = element('div', '', 'kep-table-wrap');
     tableWrap.tabIndex = 0; tableWrap.setAttribute('role', 'region'); tableWrap.setAttribute('aria-label', 'Tabel detail pengajuan, dapat digulir ke kanan');
     const table = element('table', '', 'kep-table kep-detail-table');
@@ -4456,8 +4491,16 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
         if (!term) return true;
         return [row.nama, row.unit, kepCanonicalUnit(row.unit), row.statusPuskesmas, row.statusHumpeg, row.sumber, ...extraKeys.map((k) => row[k])].join(' ').toLocaleLowerCase('id').includes(term);
       });
-      countText.textContent = 'Menampilkan ' + kepNum(visible.length) + ' dari ' + kepNum(rows.length) + ' baris.';
-      tbody.replaceChildren(...visible.map((row) => {
+      const shown = kepShowAllRows ? visible : visible.slice(0, 100);
+      countText.textContent = 'Menampilkan ' + kepNum(shown.length) + ' dari ' + kepNum(visible.length) + ' baris yang cocok' + (visible.length !== rows.length ? ' (total ' + kepNum(rows.length) + ' baris)' : '') + '.';
+      showMore.replaceChildren();
+      if (visible.length > shown.length) {
+        showMore.append(
+          element('span', 'Baris ditampilkan bertahap agar ringan.', 'kep-count'),
+          kepButton('Tampilkan semua ' + kepNum(visible.length) + ' baris', () => { kepShowAllRows = true; renderRows(); })
+        );
+      }
+      tbody.replaceChildren(...shown.map((row) => {
         const flags = kepRowFlags(row);
         const tr = element('tr', '', flags.tindak ? 'kep-row-tindak' : flags.selesai ? 'kep-row-selesai' : '');
         const nameCell = element('td', row.nama || '-');
@@ -4478,11 +4521,11 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       }));
       if (!visible.length) { const tr = element('tr'); const td = element('td', 'Tidak ada baris yang cocok dengan filter.'); td.colSpan = 5 + extraKeys.length; tr.append(td); tbody.append(tr); }
     }
-    search.addEventListener('input', () => { kepFilters.search = search.value; renderRows(); });
-    unitSelect.addEventListener('change', () => { kepFilters.unit = unitSelect.value; renderDetailStats(); renderRows(); });
-    statusSelect.addEventListener('change', () => { kepFilters.status = statusSelect.value; renderRows(); });
+    search.addEventListener('input', () => { kepFilters.search = search.value; kepShowAllRows = false; renderRows(); });
+    unitSelect.addEventListener('change', () => { kepFilters.unit = unitSelect.value; kepShowAllRows = false; renderDetailStats(); renderRows(); });
+    statusSelect.addEventListener('change', () => { kepFilters.status = statusSelect.value; kepShowAllRows = false; renderRows(); });
     renderRows();
-    kepRoot.replaceChildren(toolbar, title, sub, statusGrid, bars, filters, countText, tableWrap);
+    kepRoot.replaceChildren(toolbar, title, sub, statusGrid, bars, filters, countText, tableWrap, showMore);
   }
   function dashTabIcon(name) {
     const spec = { ringkasan: ["M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2", "M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2", "M9 17v-5", "M12 17v-1", "M15 17v-3"], pegawai: ["M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0", "M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2", "M16 3.13a4 4 0 0 1 0 7.75", "M21 21v-2a4 4 0 0 0 -3 -3.85"], pengajuan: ["M14 3v4a1 1 0 0 0 1 1h4", "M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2", "M12 11l0 6", "M9 14l6 0"], pengingat: ["M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6", "M9 17v1a3 3 0 0 0 6 0v-1"], passkey: ["M7 15a4 4 0 1 0 4 -4", "M10.85 12.15l7.65 -7.65", "M18 5l2 2", "M15 8l2 2"], akun: ["M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0", "M6 21v-2a4 4 0 0 1 4 -4h2.5", "M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M19.001 15.5v1.5", "M19.001 21v1.5", "M22.032 17.25l-1.299 .75", "M17.27 20l-1.3 .75", "M15.97 17.25l1.3 .75", "M20.733 20l1.3 .75"] }[name] || [];
@@ -5348,7 +5391,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       }
       status.textContent = 'Mengirim pengajuan…';
       const result = await kepRequest({ action: 'pengajuanSubmit', token: dkToken, category: pgCategory, unit, fields, files });
-      kepSummary = null; kepDetail = null; kepDetailCategory = '';
+      kepSummary = null; kepDetail = null; kepDetailCategory = ''; kepDetailCache = {}; kepDetailInflight = {};
       const doneBox = element('div', '', 'kep-state');
       doneBox.append(element('p', 'Pengajuan terkirim dan tercatat di sheet ' + (result.sheet || '-') + ' baris ' + (result.row || '-') + '. Status: Pengajuan (Berkas Dikirim ke DINKES).'));
       doneBox.append(kepButton('Buat pengajuan lain', () => pgRender()), kepButton('Lihat ringkasan', () => dashShowSection('ringkasan')));
@@ -5594,14 +5637,14 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   }
   function dashLogout() {
     dkClearSession();
-    kepSummary = null; kepDetail = null; kepDetailCategory = '';
+    kepSummary = null; kepDetail = null; kepDetailCategory = ''; kepDetailCache = {}; kepDetailInflight = {};
     dashStats = null; dashUnitFilter = ''; dashSection = 'ringkasan';
     rmData = null; rmCount = null;
     dashShowLogin('');
   }
   function dashSessionExpired() {
     dkClearSession();
-    kepSummary = null; kepDetail = null; kepDetailCategory = '';
+    kepSummary = null; kepDetail = null; kepDetailCategory = ''; kepDetailCache = {}; kepDetailInflight = {};
     dashStats = null; dashUnitFilter = ''; dashSection = 'ringkasan';
     rmData = null; rmCount = null;
     dashShowLogin('Sesi berakhir. Silakan masuk kembali.');
