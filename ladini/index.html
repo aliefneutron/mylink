@@ -2071,6 +2071,52 @@ const legacyRoutes = {
   'layanan/portal-web-hukum-kepegawaian-dan-umum': 'layanan/portal-web-umum-dan-kepegawaian',
   'layanan/hukum-kepegawaian-dan-umum': 'layanan/umum-dan-kepegawaian'
 };
+/* Judul tab browser berjalan (marquee) agar seluruh tulisan terbaca
+   bergantian di tab yang sempit: judul utuh ditahan sejenak di awal tiap
+   putaran, lalu bergeser satu huruf tiap 300 ms dengan pemisah " • ".
+   Berhenti dan kembali ke judul utuh saat tab tidak aktif, dan diam
+   (judul utuh statis) bila pengguna memilih reduced-motion. */
+const titleMarquee = (() => {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let fullTitle = '';
+  let timer = 0;
+  let offset = 0;
+  let pauseTicks = 0;
+  function stop() {
+    if (timer) { clearInterval(timer); timer = 0; }
+  }
+  function tick() {
+    if (document.hidden) return;
+    if (pauseTicks > 0) { pauseTicks -= 1; return; }
+    const text = fullTitle + '   \u2022   ';
+    offset = (offset + 1) % text.length;
+    document.title = text.slice(offset) + text.slice(0, offset);
+    if (offset === 0) pauseTicks = 7;
+  }
+  function start() {
+    stop();
+    offset = 0;
+    pauseTicks = 7;
+    document.title = fullTitle;
+    if (!fullTitle || reduceMotion.matches || document.hidden) return;
+    timer = setInterval(tick, 300);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { stop(); if (fullTitle) document.title = fullTitle; }
+    else start();
+  });
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', start);
+  return {
+    set(title) {
+      const next = String(title || '').trim();
+      if (!next) return;
+      if (next === fullTitle) { if (!timer) document.title = fullTitle; return; }
+      fullTitle = next;
+      start();
+    }
+  };
+})();
+function setPageTitle(title) { titleMarquee.set(title); }
 function renderPage(focusHeading = false) {
   const [rawRoute, params] = location.hash.slice(1).split('?', 2);
   const route = legacyRoutes[rawRoute] || rawRoute;
@@ -2089,7 +2135,7 @@ function renderPage(focusHeading = false) {
     if (active) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
   }
   const title = view === profile ? 'Profil' : view.dataset.pageTitle;
-  document.title = title ? title + ' | TERAS DINKES' : 'TERAS DINKES | Tata Kelola Regulasi, Administrasi, dan SDM';
+  setPageTitle(title ? title + ' | TERAS DINKES' : 'TERAS DINKES | Tata Kelola Regulasi, Administrasi, dan SDM');
   const section = new URLSearchParams(params).get('bagian');
   const sectionTarget = section && document.getElementById(activeRoute + '--' + section);
   if (sectionTarget) sectionTarget.scrollIntoView();
@@ -3649,7 +3695,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const config={...defaultSettings,...siteSettings.value};
     const route=location.hash.slice(1).split('?',1)[0];
     const pageTitle=route==='profil'?'Profil':directoryPages.get(route)?.dataset.pageTitle;
-    document.title=pageTitle?pageTitle+' | '+config.title:config.title+' | '+config.subtitle;
+    setPageTitle(pageTitle?pageTitle+' | '+config.title:config.title+' | '+config.subtitle);
     customNav.querySelectorAll('a').forEach(anchor=>{
       if(anchor.hash&&anchor.hash===location.hash)anchor.setAttribute('aria-current','page');
       else anchor.removeAttribute('aria-current');
