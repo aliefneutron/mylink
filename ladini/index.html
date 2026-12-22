@@ -4468,8 +4468,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       else void kepLoadSummary();
     } else {
       if (dkRole === 'admin' && dkListUnit !== dashUnitFilter) {
-        dkListUnit = dashUnitFilter;
-        if (dkSchema && !dkProfil) { void dkLoadList(); return; }
+        dkListUnit = dashUnitFilter; dkPage = 1;
       }
       if (dkProfil) dkRenderProfil();
       else if (dkSchema) dkRenderList();
@@ -5250,6 +5249,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   let dkToken = ''; let dkRole = ''; let dkUnit = '';
   let dkSchema = null; let dkUnits = [];
   let dkList = []; let dkListTotal = 0; let dkListUnit = ''; let dkListQ = '';
+  let dkAllList = null; let dkListUi = null;
   let dkPage = 1; let dkPageSize = 10;
   try { const savedRaw = sessionStorage.getItem(DK_PAGESIZE_KEY); const savedSize = Number(savedRaw); if (savedRaw !== null && [10, 25, 50, 100, 0].includes(savedSize)) dkPageSize = savedSize; } catch {}
   let dkProfil = null; let dkSection = 'utama'; let dkUtamaTab = 'identitas';
@@ -5269,7 +5269,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       else { sessionStorage.removeItem(DK_TOKEN_KEY); sessionStorage.removeItem(DK_ROLE_KEY); sessionStorage.removeItem(DK_UNIT_KEY); }
     } catch {}
   }
-  function dkClearSession() { dkToken = ''; dkRole = ''; dkUnit = ''; dkSchema = null; dkProfil = null; dkImport = null; dkProfilCache.clear(); dkFotoCache.clear(); dkFotoPending = null; dkStoreSession(); }
+  function dkClearSession() { dkToken = ''; dkRole = ''; dkUnit = ''; dkSchema = null; dkProfil = null; dkImport = null; dkAllList = null; dkList = []; dkListUi = null; dkProfilCache.clear(); dkFotoCache.clear(); dkFotoPending = null; dkStoreSession(); }
   function dkLabel(field) { return DK_LABELS[field] || String(field).replace(/_/g, ' '); }
   function dkPegawaiFields() {
     const fromSchema = dkSchema && Array.isArray(dkSchema.pegawaiFields) && dkSchema.pegawaiFields.length ? dkSchema.pegawaiFields : DK_PEGAWAI_FIELDS;
@@ -5618,23 +5618,57 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       dkSchema = await dkRequest({ action: 'schema', token: dkToken });
       dkUnits = Array.isArray(dkSchema.units) ? dkSchema.units : dkUnits;
       dkListUnit = dkRole === 'unit' ? dkUnit : '';
-      dkListQ = ''; dkPage = 1;
+      dkListQ = ''; dkPage = 1; dkAllList = null;
       await dkLoadList();
     } catch (error) { dkHandleError(error, () => void dkEnterModule()); }
   }
+  function dkApplyListFilter() {
+    const all = Array.isArray(dkAllList) ? dkAllList : [];
+    const q = dkListQ.trim().toLowerCase();
+    dkList = all.filter((row) => {
+      if (dkRole === 'admin' && dkListUnit && !kepSameUnit(row.Unit_Kerja, dkListUnit)) return false;
+      if (!q) return true;
+      return dkFullName(row).toLowerCase().includes(q) || String(row.NIP_Baru || '').toLowerCase().includes(q);
+    });
+    dkListTotal = dkList.length;
+  }
+  function dkListShellAlive() {
+    return !!(dkListUi && dkListUi.results && dkListUi.results.isConnected && dkRoot.contains(dkListUi.results));
+  }
   async function dkLoadList() {
-    dkRenderLoading('Memuat daftar pegawai…');
+    /* Toolbar + pencarian + filter tetap tampil; penanda muat hanya di area tabel. */
+    if (dkListShellAlive()) {
+      const state = element('div', '', 'kep-state');
+      state.append(element('div', '', 'kep-spinner'), element('p', 'Memuat daftar pegawai…'));
+      dkListUi.results.replaceChildren(state);
+    } else {
+      dkRenderLoading('Memuat daftar pegawai…');
+    }
     try {
-      const payload = { action: 'listPegawai', token: dkToken };
-      if (dkRole === 'admin' && dkListUnit) payload.unit = dkListUnit;
-      if (dkListQ) payload.q = dkListQ;
-      const result = await dkRequest(payload);
-      dkList = Array.isArray(result.rows) ? result.rows : [];
-      dkListTotal = Number(result.total) || dkList.length;
+      const result = await dkRequest({ action: 'listPegawai', token: dkToken });
+      dkAllList = Array.isArray(result.rows) ? result.rows : [];
+      dkApplyListFilter();
       dkRenderList();
-    } catch (error) { dkHandleError(error, () => void dkLoadList()); }
+    } catch (error) {
+      if (error && error.dkCode === 'session') { dkHandleError(error); return; }
+      if (dkListShellAlive()) {
+        const state = element('div', '', 'kep-state');
+        state.append(element('p', error instanceof Error ? error.message : 'Terjadi kesalahan.'));
+        state.append(kepButton('Coba lagi', () => void dkLoadList()));
+        dkListUi.results.replaceChildren(state);
+      } else dkHandleError(error, () => void dkLoadList());
+    }
   }
   function dkRenderList() {
+    dkApplyListFilter();
+    if (dkListShellAlive()) {
+      /* Shell (toolbar, pencarian, filter) tidak dibangun ulang: fokus dan
+         ketikan di kolom pencarian tidak terputus. Hanya area hasil diperbarui. */
+      if (dkListUi.search && document.activeElement !== dkListUi.search) dkListUi.search.value = dkListQ;
+      if (dkListUi.unitSelect) dkListUi.unitSelect.value = dkListUnit;
+      dkRenderListResults();
+      return;
+    }
     const toolbar = kepToolbar(
       kepButton('Tambah Pegawai', () => dkRenderPegawaiForm(null)),
       kepButton('Impor Excel', () => dkRenderImport()),
@@ -5646,25 +5680,33 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const filters = element('div', '', 'dk-filters' + (dkRole === 'admin' ? '' : ' dk-filters-single'));
     const search = element('input'); search.type = 'search'; search.placeholder = 'Cari nama atau NIP…'; search.setAttribute('aria-label', 'Cari pegawai'); search.value = dkListQ;
     filters.append(search);
+    let unitSelect = null;
     if (dkRole === 'admin') {
-      const unitSelect = element('select'); unitSelect.setAttribute('aria-label', 'Filter unit kerja');
+      unitSelect = element('select'); unitSelect.setAttribute('aria-label', 'Filter unit kerja');
       unitSelect.append(new Option('Semua unit', ''));
       for (const unit of dkUnits) unitSelect.append(new Option(unit, unit));
       unitSelect.value = dkListUnit;
-      unitSelect.addEventListener('change', () => { dkListUnit = unitSelect.value; dashUnitFilter = unitSelect.value; dkPage = 1; void dkLoadList(); });
+      unitSelect.addEventListener('change', () => { dkListUnit = unitSelect.value; dashUnitFilter = unitSelect.value; dkPage = 1; dkRenderList(); });
       filters.append(unitSelect);
     }
     search.addEventListener('input', () => {
       clearTimeout(dkSearchTimer);
-      dkSearchTimer = setTimeout(() => { dkListQ = search.value.trim(); dkPage = 1; void dkLoadList(); }, 350);
+      dkSearchTimer = setTimeout(() => { dkListQ = search.value.trim(); dkPage = 1; dkRenderList(); }, 180);
     });
+    const results = element('div', '', 'dk-list-results');
+    dkListUi = { results, search, unitSelect };
+    dkRoot.replaceChildren(toolbar, roleLine, filters, results);
+    dkRenderListResults();
+  }
+  function dkRenderListResults() {
     const pageCount = dkPageSize > 0 ? Math.max(1, Math.ceil(dkList.length / dkPageSize)) : 1;
     if (dkPage > pageCount) dkPage = pageCount;
     if (dkPage < 1) dkPage = 1;
     const pageStart = dkPageSize > 0 ? (dkPage - 1) * dkPageSize : 0;
     const pageRows = dkPageSize > 0 ? dkList.slice(pageStart, pageStart + dkPageSize) : dkList;
     const rangeText = dkList.length ? kepNum(pageStart + 1) + '–' + kepNum(pageStart + pageRows.length) + ' dari ' + kepNum(dkListTotal) : '0 dari ' + kepNum(dkListTotal);
-    const countText = element('p', 'Menampilkan ' + rangeText + ' pegawai. Klik baris pegawai untuk membuka profil lengkapnya. Geser tabel ke kanan untuk melihat kolom berikutnya.', 'kep-count');
+    const filteredNote = (dkListQ || (dkRole === 'admin' && dkListUnit)) && Array.isArray(dkAllList) ? ' (tersaring dari ' + kepNum(dkAllList.length) + ' pegawai)' : '';
+    const countText = element('p', 'Menampilkan ' + rangeText + ' pegawai' + filteredNote + '. Klik baris pegawai untuk membuka profil lengkapnya. Geser tabel ke kanan untuk melihat kolom berikutnya.', 'kep-count');
     const tableWrap = element('div', '', 'kep-table-wrap dk-pegawai-wrap');
     tableWrap.tabIndex = 0; tableWrap.setAttribute('role', 'region'); tableWrap.setAttribute('aria-label', 'Tabel data pegawai, dapat digulir ke kanan');
     const table = element('table', '', 'kep-table dk-pegawai-table');
@@ -5673,7 +5715,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     thead.append(headRow);
     const tbody = element('tbody');
     if (!dkList.length) {
-      const tr = element('tr'); const td = element('td', 'Belum ada data pegawai. Gunakan Tambah Pegawai atau Impor Excel untuk mulai mengisi.');
+      const tr = element('tr'); const td = element('td', (dkListQ || (dkRole === 'admin' && dkListUnit)) ? 'Tidak ada pegawai yang cocok dengan pencarian/filter ini.' : 'Belum ada data pegawai. Gunakan Tambah Pegawai atau Impor Excel untuk mulai mengisi.');
       td.colSpan = 11; tr.append(td); tbody.append(tr);
     }
     for (const row of pageRows) {
@@ -5741,7 +5783,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const syncHscrollWidth = () => { hscrollInner.style.width = table.scrollWidth + 'px'; hscroll.style.display = table.scrollWidth > tableWrap.clientWidth ? '' : 'none'; };
     hscroll.addEventListener('scroll', () => { if (hscrollSync) return; hscrollSync = true; tableWrap.scrollLeft = hscroll.scrollLeft; hscrollSync = false; });
     tableWrap.addEventListener('scroll', () => { if (hscrollSync) return; hscrollSync = true; hscroll.scrollLeft = tableWrap.scrollLeft; hscrollSync = false; });
-    dkRoot.replaceChildren(toolbar, roleLine, filters, countText, tableWrap, hscroll, pager);
+    dkListUi.results.replaceChildren(countText, tableWrap, hscroll, pager);
     requestAnimationFrame(syncHscrollWidth);
     if (window.ResizeObserver) new ResizeObserver(syncHscrollWidth).observe(tableWrap);
   }
@@ -5942,7 +5984,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     if (!force && cached && Date.now() - cached.at < 5 * 60 * 1000) {
       dkProfil = cached.data; dkProfilLoading = false; dkRenderProfil(); return;
     }
-    const row = dkList.find((r) => String(r.NIP_Baru) === String(nip));
+    const row = (dkAllList || dkList).find((r) => String(r.NIP_Baru) === String(nip));
     if (cached) {
       dkProfil = cached.data; dkProfilLoading = true; dkRenderProfil();
     } else if (row) {
@@ -6022,7 +6064,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       dkFotoCache.set(uploaded.url, pending.objectUrl);
       dkProfil.pegawai.Foto_URL = uploaded.url;
       dkProfilCache.set(String(pegawai.NIP_Baru), { data: dkProfil, at: Date.now() });
-      const row = dkList.find((r) => String(r.NIP_Baru) === String(pegawai.NIP_Baru));
+      const row = (dkAllList || dkList).find((r) => String(r.NIP_Baru) === String(pegawai.NIP_Baru));
       if (row) row.Foto_URL = uploaded.url;
       dkFotoPending = null; dkFotoSaving = false;
       dkFotoMsg = 'Foto profil berhasil disimpan.';
