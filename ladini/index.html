@@ -2455,6 +2455,13 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-profile-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .dk-profile-chip { padding: 5px 11px; border: 1px solid rgba(7,59,58,.35); border-radius: 999px; background: #a8d0c1; color: #073b3a; font-size: 12px; font-weight: 600; }
 .dk-profile-chip strong { font-weight: 800; }
+.dk-photo-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.dk-photo-wrap .button { min-height: 36px; padding: 6px 12px; font-size: 12px; }
+.dk-photo-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.dk-photo-msg { margin: 0; color: #2f4f47; font-size: 12px; text-align: center; max-width: 180px; }
+.dk-photo-msg.kep-error { color: #a11f16; }
+.dk-panel-loading { display: flex; align-items: center; gap: 12px; padding: 18px 4px; color: #073b3a; font-weight: 600; }
+.dk-menu button:disabled, .dk-menu-select:disabled { opacity: .55; cursor: wait; }
 .kep-table tbody tr.dk-row-clickable { cursor: pointer; }
 .kep-table tbody tr.dk-row-clickable td { transition: background-color 160ms ease-out; }
 .kep-table tbody tr.dk-row-clickable:hover td { background: rgba(230,200,122,.28); }
@@ -5168,6 +5175,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   let dkPage = 1; let dkPageSize = 10;
   try { const savedRaw = sessionStorage.getItem(DK_PAGESIZE_KEY); const savedSize = Number(savedRaw); if (savedRaw !== null && [10, 25, 50, 100, 0].includes(savedSize)) dkPageSize = savedSize; } catch {}
   let dkProfil = null; let dkSection = 'utama'; let dkUtamaTab = 'identitas';
+  let dkProfilLoading = false; let dkProfilError = ''; let dkProfilReq = 0;
+  const dkProfilCache = new Map(); const dkFotoCache = new Map(); let dkFotoPending = null; let dkFotoMsg = ''; let dkFotoSaving = false;
   let dkEditRiwayatId = '';
   let dkImport = null;
   let dkSearchTimer = null;
@@ -5182,7 +5191,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       else { sessionStorage.removeItem(DK_TOKEN_KEY); sessionStorage.removeItem(DK_ROLE_KEY); sessionStorage.removeItem(DK_UNIT_KEY); }
     } catch {}
   }
-  function dkClearSession() { dkToken = ''; dkRole = ''; dkUnit = ''; dkSchema = null; dkProfil = null; dkImport = null; dkStoreSession(); }
+  function dkClearSession() { dkToken = ''; dkRole = ''; dkUnit = ''; dkSchema = null; dkProfil = null; dkImport = null; dkProfilCache.clear(); dkFotoCache.clear(); dkFotoPending = null; dkStoreSession(); }
   function dkLabel(field) { return DK_LABELS[field] || String(field).replace(/_/g, ' '); }
   function dkPegawaiFields() {
     const fromSchema = dkSchema && Array.isArray(dkSchema.pegawaiFields) && dkSchema.pegawaiFields.length ? dkSchema.pegawaiFields : DK_PEGAWAI_FIELDS;
@@ -5845,7 +5854,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       save.disabled = true; error.textContent = '';
       try {
         const result = await dkRequest({ action: 'savePegawai', token: dkToken, pegawai });
-        await dkOpenProfil(result.nip || pegawai.NIP_Baru);
+        await dkOpenProfil(result.nip || pegawai.NIP_Baru, true);
       } catch (err) {
         if (err.dkCode === 'session') { dkHandleError(err); return; }
         error.textContent = err.message; save.disabled = false;
@@ -5853,13 +5862,106 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     });
     dkRoot.replaceChildren(dkToolbar(), title, sub, tabs, form);
   }
-  async function dkOpenProfil(nip) {
-    dkRenderLoading('Memuat profil pegawai…');
+  async function dkOpenProfil(nip, force) {
+    const req = ++dkProfilReq;
+    dkSection = 'utama'; dkUtamaTab = 'identitas'; dkEditRiwayatId = ''; dkFotoPending = null; dkFotoMsg = ''; dkProfilError = '';
+    const cached = dkProfilCache.get(String(nip));
+    if (!force && cached && Date.now() - cached.at < 5 * 60 * 1000) {
+      dkProfil = cached.data; dkProfilLoading = false; dkRenderProfil(); return;
+    }
+    const row = dkList.find((r) => String(r.NIP_Baru) === String(nip));
+    if (cached) {
+      dkProfil = cached.data; dkProfilLoading = true; dkRenderProfil();
+    } else if (row) {
+      /* Kepala profil tampil seketika dari baris daftar yang sudah dimuat;
+         data lengkap + 22 riwayat menyusul dari getProfil. */
+      dkProfil = { pegawai: Object.assign({}, row), riwayat: {}, _partial: true };
+      dkProfilLoading = true; dkRenderProfil();
+    } else {
+      dkProfilLoading = true; dkRenderLoading('Memuat profil pegawai…');
+    }
     try {
-      dkProfil = await dkRequest({ action: 'getProfil', token: dkToken, nip });
-      dkSection = 'utama'; dkUtamaTab = 'identitas'; dkEditRiwayatId = '';
+      const result = await dkRequest({ action: 'getProfil', token: dkToken, nip });
+      if (req !== dkProfilReq) return;
+      dkProfil = result; dkProfilLoading = false; dkProfilError = '';
+      dkProfilCache.set(String(nip), { data: result, at: Date.now() });
       dkRenderProfil();
-    } catch (error) { dkHandleError(error, () => void dkOpenProfil(nip)); }
+    } catch (error) {
+      if (req !== dkProfilReq) return;
+      dkProfilLoading = false;
+      if (error && error.dkCode === 'session') { dkHandleError(error); return; }
+      if (dkProfil && dkProfil.pegawai) {
+        dkProfilError = error instanceof Error ? error.message : 'Profil gagal dimuat. Coba lagi.';
+        dkRenderProfil();
+      } else dkHandleError(error, () => void dkOpenProfil(nip, true));
+    }
+  }
+  function dkFotoNode(pegawai) {
+    const fotoUrl = String(pegawai.Foto_URL || '').trim();
+    const initials = () => element('div', dkInitials(pegawai.Nama), 'dk-initials');
+    if (!/^https?:\/\//i.test(fotoUrl)) return initials();
+    if (/(drive|docs)\.google\.com/i.test(fotoUrl)) {
+      /* Foto di Drive dinas tidak dibagikan publik: ambil lewat kepegFile
+         ber-token (lingkup instansi diperiksa backend), lalu tampilkan. */
+      const cachedUrl = dkFotoCache.get(fotoUrl);
+      if (cachedUrl) { const img = element('img', '', 'dk-photo'); img.alt = 'Foto pegawai'; img.src = cachedUrl; return img; }
+      const holder = initials();
+      dkFetchBerkas(fotoUrl).then((berkas) => {
+        const objectUrl = URL.createObjectURL(berkas.blob);
+        dkFotoCache.set(fotoUrl, objectUrl);
+        if (holder.isConnected) { const img = element('img', '', 'dk-photo'); img.alt = 'Foto pegawai'; img.src = objectUrl; holder.replaceWith(img); }
+      }).catch(() => {});
+      return holder;
+    }
+    const img = element('img', '', 'dk-photo'); img.alt = 'Foto pegawai'; img.src = fotoUrl;
+    img.addEventListener('error', () => { img.replaceWith(initials()); });
+    return img;
+  }
+  async function dkFotoCompress(file) {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+      if (blob) return blob;
+    } catch {}
+    return file;
+  }
+  async function dkFotoSave(pegawai) {
+    const pending = dkFotoPending;
+    if (!pending || String(pending.nip) !== String(pegawai.NIP_Baru) || dkFotoSaving) return;
+    dkFotoSaving = true;
+    dkFotoMsg = 'Mengunggah foto…'; dkRenderProfil();
+    try {
+      const uploaded = await dkRequest({ action: 'kepegUpload', token: dkToken, nip: pegawai.NIP_Baru || '', unit: pegawai.Unit_Kerja || dkUnit || '', label: 'Foto Profil', maxMb: 5, file: pending.payload });
+      if (!uploaded.url) throw new Error('Unggahan foto tidak mengembalikan tautan.');
+      const data = {};
+      for (const f of dkPegawaiFields()) {
+        const raw = pegawai[f] === undefined || pegawai[f] === null ? '' : String(pegawai[f]);
+        data[f] = dkInputType(f) === 'date' ? dkDateValue(raw) : raw;
+      }
+      data.Foto_URL = uploaded.url;
+      if (dkRole === 'unit') data.Unit_Kerja = dkUnit;
+      await dkRequest({ action: 'savePegawai', token: dkToken, pegawai: data });
+      dkFotoCache.set(uploaded.url, pending.objectUrl);
+      dkProfil.pegawai.Foto_URL = uploaded.url;
+      dkProfilCache.set(String(pegawai.NIP_Baru), { data: dkProfil, at: Date.now() });
+      const row = dkList.find((r) => String(r.NIP_Baru) === String(pegawai.NIP_Baru));
+      if (row) row.Foto_URL = uploaded.url;
+      dkFotoPending = null; dkFotoSaving = false;
+      dkFotoMsg = 'Foto profil berhasil disimpan.';
+      dkRenderProfil();
+    } catch (err) {
+      if (err && err.dkCode === 'session') { dkHandleError(err); return; }
+      dkFotoSaving = false;
+      dkFotoMsg = err instanceof Error ? err.message : 'Foto gagal diunggah. Coba lagi.';
+      dkRenderProfil();
+      const msg = dkRoot.querySelector('.dk-photo-msg');
+      if (msg) msg.classList.add('kep-error');
+    }
   }
   function dkRiwayatFields(type) {
     const entry = dkSchema && dkSchema.riwayat ? dkSchema.riwayat[type] : null;
@@ -5874,14 +5976,38 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function dkRenderProfil() {
     const pegawai = dkProfil.pegawai || {};
     const head = element('div', '', 'dk-profile-head');
-    const fotoUrl = String(pegawai.Foto_URL || '').trim();
-    if (/^https?:\/\//i.test(fotoUrl)) {
-      const img = element('img', '', 'dk-photo'); img.alt = 'Foto pegawai'; img.src = fotoUrl;
-      img.addEventListener('error', () => { img.replaceWith(element('div', dkInitials(pegawai.Nama), 'dk-initials')); });
-      head.append(img);
+    const fotoWrap = element('div', '', 'dk-photo-wrap');
+    const pendingFoto = dkFotoPending && String(dkFotoPending.nip) === String(pegawai.NIP_Baru) ? dkFotoPending : null;
+    if (pendingFoto) {
+      const img = element('img', '', 'dk-photo'); img.alt = 'Pratinjau foto profil'; img.src = pendingFoto.objectUrl;
+      fotoWrap.append(img);
+      const fotoActions = element('div', '', 'dk-photo-actions');
+      fotoActions.append(
+        Object.assign(kepButton(dkFotoSaving ? 'Mengunggah…' : 'Simpan Foto', () => void dkFotoSave(pegawai)), { disabled: dkFotoSaving }),
+        kepButton('Batal', () => { URL.revokeObjectURL(pendingFoto.objectUrl); dkFotoPending = null; dkFotoMsg = ''; dkRenderProfil(); })
+      );
+      fotoWrap.append(fotoActions);
     } else {
-      head.append(element('div', dkInitials(pegawai.Nama), 'dk-initials'));
+      fotoWrap.append(dkFotoNode(pegawai));
+      const fotoPicker = element('input'); fotoPicker.type = 'file'; fotoPicker.accept = 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp'; fotoPicker.hidden = true;
+      fotoPicker.addEventListener('change', async () => {
+        const file = fotoPicker.files && fotoPicker.files[0]; fotoPicker.value = '';
+        if (!file) return;
+        if (!/^image\/(jpeg|png|webp)$/i.test(file.type)) { dkFotoMsg = 'Foto harus JPG, PNG, atau WebP.'; dkRenderProfil(); return; }
+        if (file.size > 5 * 1024 * 1024) { dkFotoMsg = 'Foto melebihi 5 MB.'; dkRenderProfil(); return; }
+        dkFotoMsg = 'Menyiapkan pratinjau foto…'; dkRenderProfil();
+        const blob = await dkFotoCompress(file);
+        const payload = await pgReadFile(new File([blob], 'foto-profil.jpg', { type: blob.type || 'image/jpeg' }));
+        dkFotoPending = { nip: pegawai.NIP_Baru, payload, objectUrl: URL.createObjectURL(blob) };
+        dkFotoMsg = 'Pratinjau foto. Tekan Simpan Foto untuk menyimpan.';
+        dkRenderProfil();
+      });
+      const fotoBtn = kepButton(pegawai.Foto_URL ? 'Ubah Foto' : 'Tambah Foto', () => fotoPicker.click());
+      if (dkProfilLoading || dkProfil._partial) { fotoBtn.disabled = true; fotoBtn.title = 'Tunggu data profil selesai dimuat'; }
+      fotoWrap.append(fotoBtn, fotoPicker);
     }
+    if (dkFotoMsg) { const fotoMsg = element('p', dkFotoMsg, 'dk-photo-msg'); fotoMsg.setAttribute('aria-live', 'polite'); fotoWrap.append(fotoMsg); }
+    head.append(fotoWrap);
     const idBox = element('div', '', 'dk-profile-id');
     idBox.append(element('h4', dkFullName(pegawai)));
     idBox.append(element('p', 'NIP ' + (pegawai.NIP_Baru || '-')));
@@ -5896,21 +6022,33 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     idBox.append(chips);
     if (pegawai.Diubah_Pada) idBox.append(element('p', 'Terakhir diubah ' + dkFormatDateTime(pegawai.Diubah_Pada) + (pegawai.Diubah_Oleh ? ' oleh ' + pegawai.Diubah_Oleh : '')));
     head.append(idBox);
-    head.append(kepButton('Cetak Profil', dkPrintProfil), kepButton('← Daftar pegawai', () => void dkLoadList()));
+    const cetakBtn = kepButton('Cetak Profil', dkPrintProfil);
+    if (dkProfilLoading || dkProfil._partial) { cetakBtn.disabled = true; cetakBtn.title = 'Tunggu data profil selesai dimuat'; }
+    head.append(cetakBtn, kepButton('← Daftar pegawai', () => void dkLoadList()));
     const layout = element('div', '', 'dk-profile-layout');
     const menu = element('nav', '', 'dk-menu'); menu.setAttribute('aria-label', 'Menu profil');
     const menuSelect = element('select', '', 'dk-menu-select'); menuSelect.setAttribute('aria-label', 'Pilih bagian profil');
     for (const [key, labelText] of DK_RIWAYAT_MENU) {
       const btn = element('button', key === 'utama' ? labelText : dkRiwayatLabel(key)); btn.type = 'button';
+      if (dkProfilLoading) btn.disabled = true;
       if (dkSection === key) btn.setAttribute('aria-current', 'page');
       btn.addEventListener('click', () => { dkSection = key; dkEditRiwayatId = ''; dkRenderProfil(); });
       menu.append(btn);
       menuSelect.append(new Option(key === 'utama' ? labelText : dkRiwayatLabel(key), key));
     }
     menuSelect.value = dkSection;
+    if (dkProfilLoading) menuSelect.disabled = true;
     menuSelect.addEventListener('change', () => { dkSection = menuSelect.value; dkEditRiwayatId = ''; dkRenderProfil(); });
     const panel = element('div', '', 'dk-panel');
-    if (dkSection === 'utama') dkRenderUtamaPanel(panel, pegawai);
+    if (dkProfilLoading) {
+      const loading = element('div', '', 'dk-panel-loading');
+      loading.append(element('div', '', 'kep-spinner'), element('p', 'Memuat data lengkap dan riwayat pegawai…'));
+      panel.append(loading);
+    } else if (dkProfilError) {
+      const errBox = element('div', '', 'dk-panel-loading');
+      errBox.append(element('p', dkProfilError, 'kep-error'), kepButton('Coba lagi', () => void dkOpenProfil(pegawai.NIP_Baru, true)));
+      panel.append(errBox);
+    } else if (dkSection === 'utama') dkRenderUtamaPanel(panel, pegawai);
     else dkRenderRiwayatPanel(panel, dkSection);
     layout.append(menu, panel);
     dkRoot.replaceChildren(dkToolbar(), head, menuSelect, layout);
