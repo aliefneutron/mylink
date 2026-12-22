@@ -2507,7 +2507,6 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-pass-toggle[aria-pressed="true"] .dk-eye-off { display: block; }
 @media (prefers-reduced-motion: reduce) { .dk-pass-toggle { transition: none; } .dk-pass-toggle:active { transform: translateY(-50%); } }
 .dk-login-submit { width: 100%; margin-top: 2px; justify-content: center; text-align: center; }
-.dk-login-back { display: block; margin-top: 14px; text-align: center; font-size: 13px; color: var(--sage); }
 @media (max-width: 1000px) { html:root[data-theme] .dashboard-layout.dash-login-mode .dashboard-topbar { display: flex; position: fixed; top: 10px; left: 10px; z-index: 60; width: auto; min-height: 0; margin: 0; padding: 4px; background: transparent; border: 0; box-shadow: none; backdrop-filter: none; } body.dash-login-mode .dashboard-heading, body.dash-login-mode .dashboard-search, body.dash-login-mode .welcome-replay { display: none; } }
 @media (max-width: 640px) { .dk-login-screen { padding: 20px 0 8px; } .dk-login-card { padding: 24px 18px 18px; border-radius: 16px; } }
 .dk-success { color: #0f766e; font-size: 13px; min-height: 1.4em; }
@@ -5851,8 +5850,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     else dkLoadUnits().then(fillUnits).catch((err) => { error.textContent = err.message; });
     const submit = element('button', 'Masuk', 'button profile-button dk-login-submit'); submit.type = 'submit';
     form.append(adminPanel, unitPanel, error, submit);
-    const back = element('a', 'Kembali ke Beranda', 'dk-login-back'); back.href = '#beranda';
-    card.append(toggle, form, back);
+    card.append(toggle, form);
     screen.append(card);
     dashLoginRoot.replaceChildren(screen);
     let mode = 'admin';
