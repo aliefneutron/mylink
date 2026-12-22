@@ -2308,7 +2308,23 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-count { color: #2f4f47; font-size: 12px; margin: 0 0 8px; }
 .kep-table-wrap { overflow-x: auto; overflow-y: auto; max-width: 100%; min-width: 0; max-height: 55dvh; border: 1px solid var(--stroke); border-radius: 14px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #0f5257 rgba(168,208,193,.25); }
 .kep-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; line-height: 1.35; }
-.kep-table.dk-pegawai-table { min-width: 1180px; }
+.kep-table.dk-pegawai-table { min-width: 1540px; table-layout: fixed; }
+.kep-table.dk-pegawai-table th:nth-child(1) { width: 194px; }
+.kep-table.dk-pegawai-table th:nth-child(2) { width: 152px; }
+.kep-table.dk-pegawai-table th:nth-child(3) { width: 104px; }
+.kep-table.dk-pegawai-table th:nth-child(4) { width: 200px; }
+.kep-table.dk-pegawai-table th:nth-child(5) { width: 76px; }
+.kep-table.dk-pegawai-table th:nth-child(6) { width: 78px; }
+.kep-table.dk-pegawai-table th:nth-child(7) { width: 200px; }
+.kep-table.dk-pegawai-table th:nth-child(8) { width: 136px; }
+.kep-table.dk-pegawai-table th:nth-child(9) { width: 136px; }
+.kep-table.dk-pegawai-table th:nth-child(10) { width: 118px; }
+.kep-table.dk-pegawai-table th:nth-child(11) { width: 146px; }
+.kep-table.dk-pegawai-table td { overflow-wrap: break-word; }
+.kep-table td.dk-cell-nowrap { white-space: nowrap; }
+.kep-table td.dk-cell-nip { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.dk-cell-sub { display: block; font-size: 11px; line-height: 1.3; color: #2f4f47; }
+.kep-table.dk-pegawai-table .dk-badge { display: block; width: fit-content; margin: 2px 0 0; }
 .kep-table.kep-detail-table { min-width: 1020px; }
 .kep-table .button { min-height: 32px; padding: 4px 10px; }
 .kep-table th { position: sticky; top: 0; z-index: 1; padding: 8px 10px; text-align: left; background: #073b3a; color: #e6e2c2; font-weight: 650; white-space: nowrap; }
@@ -4975,6 +4991,17 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     if (Number.isNaN(d.getTime())) return String(value || '');
     return kepDateTime.format(d) + ' WIB';
   }
+  const dkDateShortFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' });
+  const dkTimeFmt = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+  const dkPeriodFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+  function dkDiubahCell(value) {
+    const d = new Date(value);
+    if (!value || Number.isNaN(d.getTime())) return element('td', value ? String(value) : '-', 'dk-cell-nowrap');
+    const td = element('td', '', 'dk-cell-nowrap');
+    td.title = dkFormatDateTime(value);
+    td.append(element('span', dkDateShortFmt.format(d)), element('span', dkTimeFmt.format(d) + ' WIB', 'dk-cell-sub'));
+    return td;
+  }
   const dkDateFmt = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   function dkParseDate(value) {
     const text = dkDateValue(value);
@@ -5050,7 +5077,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     return null;
   }
   function dkPeriodCell(date, status) {
-    const td = element('td', date ? dkDateFmt.format(date) : '—');
+    const td = element('td', date ? dkPeriodFmt.format(date) : '—', 'dk-cell-nowrap');
+    if (date) td.title = dkDateFmt.format(date);
     const badge = dkPeriodBadge(status);
     if (badge) td.append(badge);
     return td;
@@ -5341,16 +5369,16 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       nameCell.append(element('span', dkFullName(row), 'dk-row-name'), element('span', 'Lihat profil ›', 'dk-row-open'));
       tr.append(
         nameCell,
-        element('td', row.NIP_Baru || '-'),
+        element('td', row.NIP_Baru || '-', 'dk-cell-nip'),
         element('td', row.Unit_Kerja || '-'),
         element('td', row.Jabatan || '-'),
-        element('td', row.Gol_R_Akhir || '-'),
-        element('td', row.Status_Pegawai || '-'),
+        element('td', row.Gol_R_Akhir || '-', 'dk-cell-nowrap'),
+        element('td', row.Status_Pegawai || '-', 'dk-cell-nowrap'),
         element('td', row.Pendidikan_Terakhir || '-')
       );
       const berkalaList = dkBerkalaBerikutnya(row);
       const pensiunList = dkTanggalPensiun(row);
-      tr.append(dkPeriodCell(berkalaList, dkPeriodStatus(berkalaList, 3)), dkPeriodCell(pensiunList, dkPeriodStatus(pensiunList, 12)), element('td', row.Diubah_Pada ? dkFormatDateTime(row.Diubah_Pada) : '-'));
+      tr.append(dkPeriodCell(berkalaList, dkPeriodStatus(berkalaList, 3)), dkPeriodCell(pensiunList, dkPeriodStatus(pensiunList, 12)), dkDiubahCell(row.Diubah_Pada));
       const actions = element('td', '', 'dk-table-actions');
       actions.append(
         kepButton('Profil', () => void dkOpenProfil(row.NIP_Baru)),
@@ -6679,7 +6707,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
         element('td', akun.punyaPin ? 'Sudah dibuat' : 'Belum dibuat'),
         element('td', akun.punyaPin ? (akun.aktif === false ? 'Nonaktif' : 'Aktif') : '-'),
         element('td', akun.noWa ? rmFormatWa(akun.noWa) : 'Belum diisi'),
-        element('td', akun.diubah ? dkFormatDateTime(akun.diubah) : '-')
+        dkDiubahCell(akun.diubah)
       );
       const actions = element('td', '', 'dk-table-actions');
       actions.append(
