@@ -2505,6 +2505,7 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 0 0 16px; }
 .dk-field-grid label { display: block; font-weight: 650; font-size: 13px; }
 .dk-field-grid input, .dk-field-grid select, .dk-field-grid textarea { display: block; width: 100%; margin-top: 5px; font-weight: 400; }
+.dk-field-grid input.dk-locked-unit { background: rgba(168,208,193,.28); color: #073b3a; font-weight: 700; cursor: default; }
 .pg-wide { grid-column: 1 / -1; }
 .pg-help { display: block; margin-top: 4px; color: #2f4f47; font-weight: 400; }
 .pg-error { color: #b3261e; font-weight: 650; }
@@ -5306,7 +5307,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       unitLabel.append(select);
     } else {
       pgUnit = dkUnit;
-      const locked = element('input'); locked.type = 'text'; locked.value = dkUnit; locked.readOnly = true;
+      const locked = element('input', '', 'dk-locked-unit'); locked.type = 'text'; locked.value = dkUnit; locked.readOnly = true; locked.title = 'Instansi mengikuti akun operator Anda.';
       unitLabel.append(locked);
     }
     unitRow.append(unitLabel);
@@ -6130,12 +6131,19 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const label = element('label', dkLabel(field));
     if (field === 'NIP_Baru' || field === 'Nama') label.append(element('span', ' *', 'dk-required'));
     let input;
-    if (field === 'Unit_Kerja') {
+    if (field === 'Unit_Kerja' && dkRole === 'unit') {
+      /* Operator: kolom terkunci berisi unitnya sendiri saja, tanpa daftar unit lain. */
+      input = element('input', '', 'dk-locked-unit');
+      input.type = 'text';
+      input.value = dkUnit;
+      input.readOnly = true;
+      input.title = 'Unit kerja mengikuti akun operator Anda.';
+    } else if (field === 'Unit_Kerja') {
       input = element('select');
       input.append(new Option('Pilih unit', ''));
       for (const unit of dkUnits) input.append(new Option(unit, unit));
+      if (value && !dkUnits.includes(String(value))) input.append(new Option(String(value), String(value)));
       input.value = value || '';
-      if (dkRole === 'unit') { input.value = dkUnit; input.disabled = true; }
     } else if (field === 'Jenis_Kelamin') {
       input = element('select');
       input.append(new Option('Pilih jenis kelamin', ''), new Option('Laki-laki', 'Laki-laki'), new Option('Perempuan', 'Perempuan'));
@@ -7208,8 +7216,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
         ['5. Urutan impor otomatis: Data Pegawai diimpor lebih dulu, lalu sheet riwayat satu per satu — cukup impor satu berkas ini sekali.'],
         ['6. Tanggal memakai format YYYY-MM-DD (contoh 1990-01-01).'],
         ['7. Kolom dokumen berakhiran _URL (mis. SK_Terakhir_URL, Dokumen_URL) diisi tautan berkas Drive bila ada; berkas juga dapat diunggah langsung dari profil pegawai di aplikasi.'],
-        ['8. Unit_Kerja harus persis salah satu dari daftar unit berikut:'],
-        ...dkUnits.map((u) => [u]),
+        [dkRole === 'unit' ? '8. Unit_Kerja diisi persis unit Anda berikut:' : '8. Unit_Kerja harus persis salah satu dari daftar unit berikut:'],
+        ...(dkRole === 'unit' ? [[dkUnit]] : dkUnits.map((u) => [u])),
         ['9. Jenis_Kelamin diisi Laki-laki atau Perempuan.'],
         ['10. Jenis_Jabatan diisi salah satu: Fungsional Tertentu (JFT), Fungsional Umum, Struktural, atau Pelaksana. Periode kenaikan pangkat: Fungsional Tertentu (JFT) paling cepat 3 tahun; jenis jabatan lain 4 tahun.'],
         ['11. Maksimal 500 baris per sheet per impor. Operator hanya dapat mengimpor data unitnya sendiri.'],
