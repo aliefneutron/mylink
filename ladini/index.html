@@ -2396,6 +2396,11 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 @media (max-width: 640px) { .dk-gateway .dk-gw-grid { grid-template-columns: 1fr; } .dk-gateway .dk-gw-key { max-width: none; } }
 .dk-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 0 0 10px; }
 .dk-filters-single { grid-template-columns: 1fr; }
+.dk-pager { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0 0; font-size: 13px; color: #073b3a; }
+.dk-pager label { display: inline-flex; gap: 8px; align-items: center; font-weight: 650; }
+.dk-pager select { padding: 7px 10px; border: 1px solid rgba(7,59,58,.38); border-radius: 9px; background: #f7f6e9; color: #073b3a; font: inherit; font-weight: 650; }
+.dk-pager .dk-pager-info { font-variant-numeric: tabular-nums; font-weight: 650; }
+.dk-pager button[disabled] { background: #a8d0c1; color: #073b3a; opacity: 1; cursor: default; }
 .dk-table-actions { white-space: nowrap; }
 .dk-table-actions button { margin-right: 6px; }
 .dk-form-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
@@ -4901,6 +4906,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
      Modul input data pegawai semua unit dengan format profil SIMPEG.
      Memakai Apps Script yang sama dengan Dashboard Kepegawaian pengajuan. */
   const DK_TOKEN_KEY = 'teras-kep-token';
+  const DK_PAGESIZE_KEY = 'teras-kep-pagesize';
   const DK_ROLE_KEY = 'teras-kep-role';
   const DK_UNIT_KEY = 'teras-kep-unit';
   const dkRoot = activate('dash-pegawai');
@@ -4931,6 +4937,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   let dkToken = ''; let dkRole = ''; let dkUnit = '';
   let dkSchema = null; let dkUnits = [];
   let dkList = []; let dkListTotal = 0; let dkListUnit = ''; let dkListQ = '';
+  let dkPage = 1; let dkPageSize = 25;
+  try { const savedSize = Number(sessionStorage.getItem(DK_PAGESIZE_KEY)); if ([10, 25, 50, 100, 0].includes(savedSize)) dkPageSize = savedSize; } catch {}
   let dkProfil = null; let dkSection = 'utama'; let dkUtamaTab = 'identitas';
   let dkEditRiwayatId = '';
   let dkImport = null;
@@ -5300,7 +5308,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       dkSchema = await dkRequest({ action: 'schema', token: dkToken });
       dkUnits = Array.isArray(dkSchema.units) ? dkSchema.units : dkUnits;
       dkListUnit = dkRole === 'unit' ? dkUnit : '';
-      dkListQ = '';
+      dkListQ = ''; dkPage = 1;
       await dkLoadList();
     } catch (error) { dkHandleError(error, () => void dkEnterModule()); }
   }
@@ -5333,14 +5341,20 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       unitSelect.append(new Option('Semua unit', ''));
       for (const unit of dkUnits) unitSelect.append(new Option(unit, unit));
       unitSelect.value = dkListUnit;
-      unitSelect.addEventListener('change', () => { dkListUnit = unitSelect.value; dashUnitFilter = unitSelect.value; void dkLoadList(); });
+      unitSelect.addEventListener('change', () => { dkListUnit = unitSelect.value; dashUnitFilter = unitSelect.value; dkPage = 1; void dkLoadList(); });
       filters.append(unitSelect);
     }
     search.addEventListener('input', () => {
       clearTimeout(dkSearchTimer);
-      dkSearchTimer = setTimeout(() => { dkListQ = search.value.trim(); void dkLoadList(); }, 350);
+      dkSearchTimer = setTimeout(() => { dkListQ = search.value.trim(); dkPage = 1; void dkLoadList(); }, 350);
     });
-    const countText = element('p', 'Menampilkan ' + kepNum(dkList.length) + ' dari ' + kepNum(dkListTotal) + ' pegawai. Klik baris pegawai untuk membuka profil lengkapnya. Geser tabel ke kanan untuk melihat kolom berikutnya.', 'kep-count');
+    const pageCount = dkPageSize > 0 ? Math.max(1, Math.ceil(dkList.length / dkPageSize)) : 1;
+    if (dkPage > pageCount) dkPage = pageCount;
+    if (dkPage < 1) dkPage = 1;
+    const pageStart = dkPageSize > 0 ? (dkPage - 1) * dkPageSize : 0;
+    const pageRows = dkPageSize > 0 ? dkList.slice(pageStart, pageStart + dkPageSize) : dkList;
+    const rangeText = dkList.length ? kepNum(pageStart + 1) + '–' + kepNum(pageStart + pageRows.length) + ' dari ' + kepNum(dkListTotal) : '0 dari ' + kepNum(dkListTotal);
+    const countText = element('p', 'Menampilkan ' + rangeText + ' pegawai. Klik baris pegawai untuk membuka profil lengkapnya. Geser tabel ke kanan untuk melihat kolom berikutnya.', 'kep-count');
     const tableWrap = element('div', '', 'kep-table-wrap');
     tableWrap.tabIndex = 0; tableWrap.setAttribute('role', 'region'); tableWrap.setAttribute('aria-label', 'Tabel data pegawai, dapat digulir ke kanan');
     const table = element('table', '', 'kep-table dk-pegawai-table');
@@ -5352,7 +5366,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       const tr = element('tr'); const td = element('td', 'Belum ada data pegawai. Gunakan Tambah Pegawai atau Impor Excel untuk mulai mengisi.');
       td.colSpan = 11; tr.append(td); tbody.append(tr);
     }
-    for (const row of dkList) {
+    for (const row of pageRows) {
       const tr = element('tr', '', 'dk-row-clickable');
       tr.tabIndex = 0;
       tr.title = 'Klik untuk membuka profil pegawai';
@@ -5389,7 +5403,25 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     }
     table.append(thead, tbody);
     tableWrap.append(table);
-    dkRoot.replaceChildren(toolbar, roleLine, filters, countText, tableWrap);
+    const pager = element('div', '', 'dk-pager');
+    const sizeLabel = element('label', 'Pegawai per halaman:');
+    const sizeSelect = element('select'); sizeSelect.setAttribute('aria-label', 'Jumlah pegawai per halaman');
+    for (const size of [10, 25, 50, 100]) sizeSelect.append(new Option(String(size), String(size)));
+    sizeSelect.append(new Option('Semua', '0'));
+    sizeSelect.value = String(dkPageSize);
+    sizeSelect.addEventListener('change', () => {
+      dkPageSize = Number(sizeSelect.value);
+      dkPage = 1;
+      try { sessionStorage.setItem(DK_PAGESIZE_KEY, String(dkPageSize)); } catch {}
+      dkRenderList();
+    });
+    sizeLabel.append(sizeSelect);
+    const prevButton = kepButton('‹ Sebelumnya', () => { if (dkPage > 1) { dkPage -= 1; dkRenderList(); } });
+    prevButton.disabled = dkPage <= 1;
+    const nextButton = kepButton('Berikutnya ›', () => { if (dkPage < pageCount) { dkPage += 1; dkRenderList(); } });
+    nextButton.disabled = dkPage >= pageCount;
+    pager.append(sizeLabel, prevButton, element('span', 'Halaman ' + kepNum(dkPage) + ' dari ' + kepNum(pageCount) + ' · ' + rangeText + ' pegawai', 'dk-pager-info'), nextButton);
+    dkRoot.replaceChildren(toolbar, roleLine, filters, countText, tableWrap, pager);
   }
   function dkToast(text, isError) {
     const old = document.querySelector('.dk-toast');
