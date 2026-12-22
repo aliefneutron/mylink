@@ -5838,9 +5838,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     pinInput.setAttribute('aria-label', 'Passkey Operator');
     dkUpperInput(pinInput);
     const pinWrap = dkPasswordWrap(pinInput, 'Tampilkan passkey', 'Sembunyikan passkey');
-    const pinHint = element('small', 'Huruf otomatis menjadi huruf besar.', 'pg-help');
     pinLabel.append(pinWrap);
-    unitPanel.append(unitLabel, pinLabel, pinHint);
+    unitPanel.append(unitLabel, pinLabel);
     const fillUnits = (units) => {
       const chosen = unitSelect.value;
       unitSelect.replaceChildren(new Option('Pilih instansi', ''));
@@ -7444,7 +7443,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   }
   function dkRenderGantiPasskey() {
     const title = element('h4', 'Ganti Passkey Operator ' + dkUnit, 'kep-detail-title');
-    const sub = element('p', 'Passkey boleh kombinasi huruf, angka, dan karakter, minimal 6 karakter. Apa pun yang diketik otomatis menjadi huruf besar (mis. masbro2026 menjadi MASBRO2026). Masukkan passkey saat ini untuk menggantinya; bila lupa, hubungi Admin Dinas untuk mereset.', 'kep-detail-sub');
+    const sub = element('p', 'Passkey boleh kombinasi huruf, angka, dan karakter, minimal 6 karakter. Masukkan passkey saat ini untuk menggantinya; bila lupa, hubungi Admin Dinas untuk mereset.', 'kep-detail-sub');
     const form = element('form', '', 'dk-pin-form');
     function passField(labelText, autocomplete) {
       const label = element('label', labelText);
@@ -7488,7 +7487,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   }
   function dkRenderAkun(akunList) {
     const title = element('h4', 'Akun Operator Unit', 'kep-detail-title');
-    const sub = element('p', 'Passkey operator boleh kombinasi huruf, angka, dan karakter (minimal 6) dan otomatis menjadi huruf besar. Admin dapat melihat passkey semua unit di kolom Passkey, membuatkan yang baru, atau mereset bila operator lupa; operator juga bisa mengganti passkey-nya sendiri dari menu Ganti Passkey. Nomor WhatsApp operator dipakai untuk tautan pengingat berkala, kenaikan pangkat, dan pensiun.', 'kep-detail-sub');
+    const sub = element('p', 'Passkey operator boleh kombinasi huruf, angka, dan karakter (minimal 6). Admin dapat melihat passkey semua unit di kolom Passkey, membuatkan yang baru, atau mereset bila operator lupa; operator juga bisa mengganti passkey-nya sendiri dari menu Ganti Passkey. Nomor WhatsApp operator dipakai untuk tautan pengingat berkala, kenaikan pangkat, dan pensiun.', 'kep-detail-sub');
     const tableWrap = element('div', '', 'kep-table-wrap');
     const table = element('table', '', 'kep-table');
     const thead = element('thead'); const headRow = element('tr');
@@ -7501,7 +7500,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       const pinLabel = element('label', 'Passkey baru untuk ' + unit);
       const pin = element('input'); pin.type = 'password'; pin.required = true; pin.minLength = 6; pin.autocomplete = 'new-password'; pin.placeholder = 'Minimal 6 karakter';
       dkUpperInput(pin);
-      pinLabel.append(dkPasswordWrap(pin, 'Tampilkan passkey', 'Sembunyikan passkey'), element('small', 'Huruf otomatis menjadi huruf besar. Boleh kombinasi huruf, angka, dan karakter.', 'pg-help'));
+      pinLabel.append(dkPasswordWrap(pin, 'Tampilkan passkey', 'Sembunyikan passkey'), element('small', 'Boleh kombinasi huruf, angka, dan karakter.', 'pg-help'));
       const confirmLabel = element('label', 'Ulangi passkey baru');
       const confirm = element('input'); confirm.type = 'password'; confirm.required = true; confirm.minLength = 6; confirm.autocomplete = 'new-password';
       dkUpperInput(confirm);
