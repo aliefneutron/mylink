@@ -2317,14 +2317,17 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dash-sections button[aria-current] { background: #a8d0c1; color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
 .dash-count { display: inline-block; margin-left: 7px; padding: 0 7px; border-radius: 999px; background: #e6c87a; color: #073b3a; font-size: 11px; font-weight: 800; line-height: 18px; vertical-align: 1px; }
 .rm-section { margin: 0 0 24px; }
-.rm-section-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.rm-section-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 8px; }
+/* Judul kelompok pengingat adalah sub-judul di bawah "Pengingat Kepegawaian",
+   jadi seukuran judul kartu/panel dashboard lain (17px), bukan judul bagian utama 22px. */
+.rm-section-head .kep-detail-title { margin: 0; font: 650 17px/1.3 var(--heading); letter-spacing: -.02em; }
+.rm-section-head .kep-count { margin: 0; }
 .rm-wa-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0 12px; }
 .rm-wa-note { color: #2f4f47; font-size: 13px; }
 .rm-name-btn { padding: 0; border: 0; background: none; font: inherit; font-weight: 650; color: inherit; text-align: left; cursor: pointer; }
 .rm-name-btn:hover { text-decoration: underline; text-decoration-color: #e6c87a; text-underline-offset: 3px; }
-.rm-section-head { align-items: center; }
-.rm-section-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(7,59,58,.28); flex: 0 0 auto; }
-.rm-section-icon svg { width: 20px; height: 20px; display: block; }
+.rm-section-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(7,59,58,.28); flex: 0 0 auto; }
+.rm-section-icon svg { width: 17px; height: 17px; display: block; }
 .rm-type-badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px 4px 8px; border-radius: 999px; border: 1px solid rgba(7,59,58,.3); font-size: 12px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
 .rm-type-badge svg { width: 16px; height: 16px; flex: 0 0 auto; display: block; }
 .rm-type-berkala { background: #a8d0c1; color: #073b3a; }
@@ -2512,6 +2515,8 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-status-cell .kep-flag { margin-top: 0; white-space: normal; }
 .kep-status-note { display: block; margin-top: 4px; font-size: 11px; font-weight: 650; color: #2f4f47; }
 .kep-detail-title { margin: 0 0 4px; font: 650 22px var(--heading); letter-spacing: -.03em; }
+/* Sub-judul di dalam satu bagian dashboard: seukuran judul kartu/panel (17px). */
+.kep-detail-title.kep-sub-title { margin: 18px 0 10px; font: 650 17px/1.3 var(--heading); letter-spacing: -.02em; }
 .kep-detail-sub { margin: 0 0 16px; color: #2f4f47; font-size: 13px; }
 @media (max-width: 980px) { .kep-cards { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 640px) {
@@ -2642,6 +2647,7 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-dl dt { color: #2f4f47; font-size: 12px; }
 .dk-dl dd { margin: 2px 0 0; font-weight: 600; word-break: break-word; }
 .dk-import-preview { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--stroke); border-radius: 14px; background: rgba(168,208,193,.08); }
+.dk-import-preview > h4 { margin: 0 0 10px; font: 650 15px var(--heading); }
 .dk-import-preview ul { margin: 8px 0; padding-left: 18px; font-size: 13px; }
 .dk-error-list { color: #b3261e; font-size: 13px; margin: 8px 0; padding-left: 18px; max-height: 240px; overflow: auto; }
 .dk-import-sheet { margin: 12px 0; }
@@ -5415,7 +5421,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       grid.append(label);
     }
     form.append(grid);
-    form.append(element('h4', 'Unggah Berkas (PDF)', 'kep-detail-title'));
+    form.append(element('h4', 'Unggah Berkas (PDF)', 'kep-detail-title kep-sub-title'));
     const fileGrid = element('div', '', 'dk-field-grid');
     pgFileLabelEls = {};
     for (const spec of cat.files) {
