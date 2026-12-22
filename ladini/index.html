@@ -2132,18 +2132,54 @@ function addSearchEntry(text, href) {
   seenEntries.add(key);
   entries.push({ text: cleanText, href: cleanHref });
 }
-document.querySelectorAll('nav a').forEach((link) => addSearchEntry(link.textContent, link.getAttribute('href')));
-document.querySelectorAll('.service, .topics a, .announcement').forEach((entry) => addSearchEntry(entry.textContent, entry.getAttribute('href') || entry.href));
-document.querySelectorAll('main h1, main h2, main h3, main summary, main .intro').forEach((entry) => addSearchEntry(entry.textContent, pageHashFor(entry)));
+/* Pencarian header hanya mengindeks layanan dan informasi publik
+   (Beranda, Profil, Layanan, Informasi). Nama/data pegawai, isi
+   Dashboard Kepegawaian, dan Setting tidak pernah masuk indeks:
+   kartu pegawai Profil (.person-card/.staff-panel) dan halaman
+   dashboard dikecualikan, begitu pula tautan ke dashboard. */
+function isPublicSearchNode(node) {
+  return !node.closest('[data-directory-page="dashboard-kepegawaian"], .person-card, .staff-panel, #search-dialog');
+}
+function isPublicSearchHref(href) {
+  return !String(href || '').startsWith('#dashboard-kepegawaian');
+}
+document.querySelectorAll('nav a').forEach((link) => {
+  if (isPublicSearchHref(link.getAttribute('href'))) addSearchEntry(link.textContent, link.getAttribute('href'));
+});
+document.querySelectorAll('.service, .topics a, .announcement').forEach((entry) => {
+  const href = entry.getAttribute('href') || entry.href;
+  if (isPublicSearchNode(entry) && isPublicSearchHref(href)) addSearchEntry(entry.textContent, href);
+});
+document.querySelectorAll('main h1, main h2, main h3, main summary, main .intro').forEach((entry) => {
+  if (isPublicSearchNode(entry)) addSearchEntry(entry.textContent, pageHashFor(entry));
+});
 function filterResults() {
   const term = query.value.trim().toLocaleLowerCase('id');
-  const matches = entries.filter((entry) => entry.text.toLocaleLowerCase('id').includes(term)).slice(0, 50);
-  status.textContent = matches.length ? matches.length + ' hasil' : 'Tidak ada hasil untuk kata kunci ini.';
-  results.replaceChildren(...matches.map((entry) => {
+  if (!term) {
+    status.textContent = 'Ketik kata kunci untuk mencari layanan dan informasi.';
+    results.replaceChildren();
+    return;
+  }
+  const ranked = entries
+    .map((entry) => {
+      const text = entry.text.toLocaleLowerCase('id');
+      const at = text.indexOf(term);
+      if (at < 0) return null;
+      const rank = at === 0 ? 0 : (text[at - 1] === ' ' ? 1 : 2);
+      return { entry, rank };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.rank - b.rank || a.entry.text.length - b.entry.text.length);
+  const shown = ranked.slice(0, 12);
+  status.textContent = ranked.length
+    ? ranked.length + ' hasil untuk “' + query.value.trim() + '”' + (ranked.length > shown.length ? ' — menampilkan ' + shown.length + ' teratas, ketik kata kunci lebih spesifik.' : '.')
+    : 'Tidak ada layanan atau informasi untuk “' + query.value.trim() + '”. Coba kata kunci lain, misalnya arsip atau sosialisasi.';
+  results.replaceChildren(...shown.map(({ entry }) => {
     const item = document.createElement('li');
     const anchor = document.createElement('a');
     anchor.href = entry.href;
     anchor.textContent = entry.text;
+    anchor.addEventListener('click', () => dialog.close());
     item.append(anchor);
     return item;
   }));
