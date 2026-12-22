@@ -2205,6 +2205,13 @@ document.querySelectorAll('.source-panel-content').forEach((panel) => {
 /* Dashboard Kepegawaian (khusus admin) */
 .dash-page { padding-bottom: 8px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .dash-page > *, #admin-kepegawaian, #dash-shell, #dash-ringkasan, #dash-pegawai, #dash-pengajuan, #dash-pengingat { min-width: 0; max-width: 100%; }
+/* Mode lebar Dashboard Kepegawaian: kotak pembungkus dihilangkan agar tabel pegawai
+   memakai lebar penuh area halaman dan lebih banyak baris terlihat. */
+body.dash-wide-mode main.shell { width: calc(100% - 32px); max-width: none; }
+body.dash-wide-mode [data-directory-page="dashboard-kepegawaian"] .profile-hero { display: none; }
+body.dash-wide-mode .dash-page { margin-top: 14px; }
+body.dash-wide-mode .kep-table-wrap { max-height: max(55dvh, calc(100dvh - 330px)); }
+@media (max-width: 640px) { body.dash-wide-mode main.shell { width: calc(100% - 20px); } }
 .dash-page input, .dash-page select, .dash-page textarea { width: 100%; padding: 9px 11px; margin: 5px 0 10px; border: 1px solid var(--stroke); border-radius: 8px; background: #0a2e2d; color: var(--ink); font: inherit; }
 .dash-page textarea { resize: vertical; }
 html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select, html:root[data-theme] .dash-page textarea { background: rgba(255,255,255,.72); color: #073b3a; border-color: rgba(7,59,58,.16); }
@@ -6698,7 +6705,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   /* Dashboard Kepegawaian kini halaman tersendiri di panel samping (#dashboard-kepegawaian).
      Sesi dashboard (dkToken) berdiri sendiri: keluar dari Admin tidak mengakhirinya. */
   function dashRouteActive() { return location.hash.slice(1).split('?')[0] === 'dashboard-kepegawaian'; }
-  function dashRouteEnter() { if (dashRouteActive()) dashOpen(); else document.body.classList.remove('dash-login-mode'); }
+  function dashRouteEnter() { document.body.classList.toggle('dash-wide-mode', dashRouteActive()); if (dashRouteActive()) dashOpen(); else document.body.classList.remove('dash-login-mode'); }
   window.addEventListener('hashchange', dashRouteEnter);
   dashRouteEnter();
 
