@@ -5817,11 +5817,11 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const form = element('form');
     const error = element('p', messageText || '', 'kep-error'); error.setAttribute('aria-live', 'polite');
     const adminPanel = element('div', '', 'dk-login-panel');
-    const adminLabel = element('label', 'Kata sandi dashboard');
+    const adminLabel = element('label', 'Kata sandi');
     const adminInput = element('input'); adminInput.type = 'password'; adminInput.required = true;
     adminInput.autocomplete = 'current-password';
-    adminInput.placeholder = 'Masukkan kata sandi dashboard';
-    adminInput.setAttribute('aria-label', 'Kata sandi dashboard');
+    adminInput.placeholder = 'Masukkan kata sandi';
+    adminInput.setAttribute('aria-label', 'Kata sandi');
     const adminWrap = dkPasswordWrap(adminInput, 'Tampilkan kata sandi', 'Sembunyikan kata sandi');
     adminLabel.append(adminWrap);
     adminPanel.append(adminLabel);
