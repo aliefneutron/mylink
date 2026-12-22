@@ -2328,12 +2328,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-table-wrap::-webkit-scrollbar-track { background: rgba(168,208,193,.25); border-radius: 999px; }
 .kep-table-wrap { overflow-x: auto; overflow-y: auto; max-width: 100%; min-width: 0; max-height: 55dvh; border: 1px solid var(--stroke); border-radius: 14px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #0f5257 rgba(168,208,193,.25); }
 .kep-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13px; line-height: 1.35; }
-.kep-table.dk-pegawai-table { min-width: 1680px; table-layout: fixed; }
+.kep-table.dk-pegawai-table { min-width: 1716px; table-layout: fixed; }
 .kep-table.dk-pegawai-table th:nth-child(1) { width: 220px; }
 .kep-table.dk-pegawai-table th:nth-child(2) { width: 182px; }
 .kep-table.dk-pegawai-table th:nth-child(3) { width: 128px; }
 .kep-table.dk-pegawai-table th:nth-child(4) { width: 186px; }
-.kep-table.dk-pegawai-table th:nth-child(5) { width: 92px; }
+.kep-table.dk-pegawai-table th:nth-child(5) { width: 128px; }
 .kep-table.dk-pegawai-table th:nth-child(6) { width: 88px; }
 .kep-table.dk-pegawai-table th:nth-child(7) { width: 176px; }
 .kep-table.dk-pegawai-table th:nth-child(8) { width: 160px; }
@@ -5139,7 +5139,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   const DK_UNIT_KEY = 'teras-kep-unit';
   const dkRoot = activate('dash-pegawai');
   const DK_PEGAWAI_FIELDS = ['NIP_Baru','NIP_Lama','Nama','Gelar_Depan','Gelar_Belakang','Tempat_Lahir','Tanggal_Lahir','Jenis_Kelamin','Agama','Alamat','Provinsi','Kota_Kab','Kecamatan','Kel_Desa','No_HP1','No_HP2','Email','NIK','Kedudukan_PNS','Status_Pegawai','TMT_PNS','TMT_CPNS','Diklat_Terakhir','Nomor_Diklat','Tanggal_Diklat','Pendidikan_Terakhir','Perguruan_Tinggi','Tahun_Lulus','Unit_Kerja','Unit_Organisasi_Induk','Unit_Organisasi','Eselon','Jenis_Jabatan','Jabatan','TMT_Jabatan','Gol_R_Awal','Gol_R_Akhir','TMT_Gol_R','Gaji_Pokok','Masa_Kerja_Tahun','Masa_Kerja_Bulan','No_SPMT','Tgl_SPMT','KPPN','KTUA','Status_Perkawinan','Konfirmasi_Anak','Jml_Suami_Istri','Jml_Anak','No_Surat_Sehat','Tgl_Surat_Sehat','No_Surat_Bebas_Narkoba','Tgl_Surat_Bebas_Narkoba','No_SKCK','Tgl_SKCK','No_NPWP','Tgl_NPWP','No_Taspen','Tgl_Taspen','No_Tapera','No_Rek_Bank_Jatim','No_Rek_BPRS','No_Rek_Muamalat','Foto_URL','SK_Terakhir_URL','SK_Berkala_URL','SK_Kenaikan_Pangkat_URL','SK_CPNS_URL','SK_PNS_URL','Ijazah_URL','Transkrip_URL','TMT_Pangkat_Terakhir','TMT_Berkala_Terakhir','BUP_Tahun','Sisa_Cuti_Tahunan'];
-  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Gol/R Awal', Gol_R_Akhir: 'Gol/R Akhir', TMT_Gol_R: 'TMT Gol/R', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)', Dokumen_Ijazah_URL: 'Dokumen Ijazah (tautan URL)', Dokumen_Transkrip_URL: 'Dokumen Transkrip (tautan URL)', SK_Terakhir_URL: 'SK Terakhir', SK_Berkala_URL: 'SK Berkala Terakhir', SK_Kenaikan_Pangkat_URL: 'SK Kenaikan Pangkat Terakhir', SK_CPNS_URL: 'SK CPNS', SK_PNS_URL: 'SK PNS', Ijazah_URL: 'Ijazah Terakhir', Transkrip_URL: 'Transkrip Nilai', TMT_Pangkat_Terakhir: 'TMT Pangkat Terakhir', TMT_Berkala_Terakhir: 'TMT Berkala Terakhir', BUP_Tahun: 'Usia Pensiun (BUP, tahun)', Sisa_Cuti_Tahunan: 'Sisa Cuti Tahunan (hari)', Jenis_Jabatan: 'Jenis Jabatan' };
+  const DK_LABELS = { NIP_Baru: 'NIP Baru', NIP_Lama: 'NIP Lama', Kel_Desa: 'Kel./Desa', No_HP1: 'No HP.1', No_HP2: 'No HP.2', Gol_R_Awal: 'Golongan/Ruang Awal', Gol_R_Akhir: 'Golongan/Ruang Terakhir', TMT_Gol_R: 'TMT Golongan/Ruang', Kota_Kab: 'Kota/Kab', No_Rek_BPRS: 'No. Rekening BPRS Bhakti Sumekar', No_Rek_Bank_Jatim: 'No. Rekening Bank Jatim', No_Rek_Muamalat: 'No. Rekening Bank Muamalat', Foto_URL: 'Foto (tautan URL)', Dokumen_URL: 'Dokumen (tautan URL)', Dokumen_Ijazah_URL: 'Dokumen Ijazah (tautan URL)', Dokumen_Transkrip_URL: 'Dokumen Transkrip (tautan URL)', SK_Terakhir_URL: 'SK Terakhir', SK_Berkala_URL: 'SK Berkala Terakhir', SK_Kenaikan_Pangkat_URL: 'SK Kenaikan Pangkat Terakhir', SK_CPNS_URL: 'SK CPNS', SK_PNS_URL: 'SK PNS', Ijazah_URL: 'Ijazah Terakhir', Transkrip_URL: 'Transkrip Nilai', TMT_Pangkat_Terakhir: 'TMT Pangkat Terakhir', TMT_Berkala_Terakhir: 'TMT Berkala Terakhir', BUP_Tahun: 'Usia Pensiun (BUP, tahun)', Sisa_Cuti_Tahunan: 'Sisa Cuti Tahunan (hari)', Jenis_Jabatan: 'Jenis Jabatan' };
   const DK_DOC_FIELDS = [
     ['SK_Terakhir_URL', 'SK Terakhir'],
     ['SK_Berkala_URL', 'SK Berkala Terakhir'],
@@ -5165,8 +5165,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   let dkToken = ''; let dkRole = ''; let dkUnit = '';
   let dkSchema = null; let dkUnits = [];
   let dkList = []; let dkListTotal = 0; let dkListUnit = ''; let dkListQ = '';
-  let dkPage = 1; let dkPageSize = 25;
-  try { const savedSize = Number(sessionStorage.getItem(DK_PAGESIZE_KEY)); if ([10, 25, 50, 100, 0].includes(savedSize)) dkPageSize = savedSize; } catch {}
+  let dkPage = 1; let dkPageSize = 10;
+  try { const savedRaw = sessionStorage.getItem(DK_PAGESIZE_KEY); const savedSize = Number(savedRaw); if (savedRaw !== null && [10, 25, 50, 100, 0].includes(savedSize)) dkPageSize = savedSize; } catch {}
   let dkProfil = null; let dkSection = 'utama'; let dkUtamaTab = 'identitas';
   let dkEditRiwayatId = '';
   let dkImport = null;
@@ -5587,7 +5587,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     tableWrap.tabIndex = 0; tableWrap.setAttribute('role', 'region'); tableWrap.setAttribute('aria-label', 'Tabel data pegawai, dapat digulir ke kanan');
     const table = element('table', '', 'kep-table dk-pegawai-table');
     const thead = element('thead'); const headRow = element('tr');
-    for (const head of ['Nama', 'NIP', 'Unit', 'Jabatan', 'Gol/R Akhir', 'Status', 'Pendidikan Terakhir', 'Berkala Berikutnya', 'Pensiun', 'Diubah', 'Aksi']) headRow.append(element('th', head));
+    for (const head of ['Nama', 'NIP', 'Unit Kerja', 'Jabatan', 'Golongan/Ruang Terakhir', 'Status', 'Pendidikan Terakhir', 'Berkala Berikutnya', 'Pensiun', 'Diubah', 'Aksi']) headRow.append(element('th', head));
     thead.append(headRow);
     const tbody = element('tbody');
     if (!dkList.length) {
