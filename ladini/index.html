@@ -4158,6 +4158,14 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     gelar: ['gradcap', 'soft'],
     revisisk: ['fileedit', 'teal']
   };
+  /* Judul tampilan kategori ringkasan: label backend "Pangkat/Jabatan
+     Fungsional" ditampilkan ringkas "Pangkat/Jabfung" (permintaan Zahra);
+     kunci dan data kategori tidak berubah. */
+  function kepCatLabel(label, key) {
+    const text = String(label == null ? '' : label).trim();
+    if (key === 'pangkat' || /^pangkat\s*\/\s*jabatan\s+fungsional$/i.test(text)) return 'Pangkat/Jabfung';
+    return text;
+  }
   function kepIcon(name, tone) {
     const spec = KEP_ICON_PATHS[name] || KEP_ICON_PATHS.users;
     const chip = element('span', '', 'kep-icon-chip kep-tone-' + (tone || 'teal'));
@@ -4259,7 +4267,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       card.append(element('span', 'Aktif', 'kep-active-badge'));
       const catIcon = KEP_CATEGORY_ICONS[cat.key] || ['inbox', 'teal'];
       const cardHead = element('span', '', 'kep-card-head');
-      cardHead.append(kepIcon(catIcon[0], catIcon[1]), element('h4', cat.label || cat.key || 'Kategori'));
+      cardHead.append(kepIcon(catIcon[0], catIcon[1]), element('h4', kepCatLabel(cat.label, cat.key) || cat.key || 'Kategori'));
       card.append(cardHead);
       const totalRow = element('span', '', 'kep-total-row');
       totalRow.append(element('span', kepNum(n.pengajuan), 'kep-total'), element('span', 'Total pengajuan', 'kep-total-label'));
@@ -4334,7 +4342,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   function kepRenderDetailSkeleton(category) {
     const cat = (Array.isArray(kepSummary?.categories) ? kepSummary.categories : []).find((c) => c.key === category);
     const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()));
-    const title = element('h4', cat?.label || 'Detail kategori', 'kep-detail-title');
+    const title = element('h4', kepCatLabel(cat?.label, category) || 'Detail kategori', 'kep-detail-title');
     const sub = element('p', 'Memuat daftar lengkap… layanan data kadang perlu beberapa detik.', 'kep-detail-sub');
     const skeleton = element('div', '', 'kep-skeleton');
     skeleton.setAttribute('aria-hidden', 'true');
@@ -4422,7 +4430,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const summary = kepDetail?.summary || {};
     const rows = Array.isArray(kepDetail?.rows) ? kepDetail.rows : [];
     const toolbar = kepToolbar(kepButton('← Kembali ke ringkasan', () => kepRenderSummary()), kepSpacer(), kepButton('Muat ulang data', () => void kepLoadDetail(kepDetailCategory, true)));
-    const title = element('h4', kepDetail?.label || summary.label || 'Detail kategori', 'kep-detail-title');
+    const title = element('h4', kepCatLabel(kepDetail?.label || summary.label, kepDetailCategory) || 'Detail kategori', 'kep-detail-title');
     const sub = element('p', '', 'kep-detail-sub');
     const statusGrid = element('div', '', 'kep-status-grid');
     function renderDetailStats() {
