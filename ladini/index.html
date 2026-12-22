@@ -2307,8 +2307,12 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .dash-unit-table tr.dash-unit-row[aria-current="true"] td { background: rgba(230,200,122,.3); box-shadow: inset 3px 0 0 #e6c87a; }
 @media (max-width: 640px) { .kep-card-head { gap: 10px; } .kep-total-row { flex-wrap: wrap; gap: 4px 10px; } .kep-bar-value { white-space: normal; } }
 .kep-cards { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); grid-auto-rows: 1fr; gap: 12px; }
-.kep-card { display: flex; flex-direction: column; width: 100%; height: 100%; box-sizing: border-box; padding: 16px; text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--stroke); border-radius: 16px; background: linear-gradient(140deg, rgba(168,208,193,.15), rgba(230,200,122,.06)); backdrop-filter: blur(10px); cursor: pointer; }
-.kep-card:hover { border-color: #e6c87a; box-shadow: 0 6px 22px rgba(7,59,58,.18); }
+.kep-card { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; box-sizing: border-box; padding: 16px; text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--stroke); border-radius: 16px; background: linear-gradient(140deg, rgba(168,208,193,.15), rgba(230,200,122,.06)); backdrop-filter: blur(10px); cursor: pointer; transition: transform .18s ease-out, box-shadow .18s ease-out, border-color .18s ease-out, background .18s ease-out; }
+.kep-card:hover { transform: translateY(-3px); border-color: #e6c87a; box-shadow: 0 10px 26px rgba(7,59,58,.22); }
+.kep-card:hover .kep-open { background: #073b3a; border-color: #073b3a; color: #f4f1d8; }
+.kep-card:focus-visible { outline: 3px solid #0f5257; outline-offset: 2px; }
+.kep-card:active { transform: translateY(-1px) scale(.99); }
+.kep-card .kep-open { transition: background .18s ease-out, color .18s ease-out, border-color .18s ease-out; }
 .kep-card h4 { margin: 0 0 10px; font: 650 17px var(--heading); letter-spacing: -.02em; }
 .kep-card .kep-total { display: block; font: 800 30px var(--heading); font-variant-numeric: tabular-nums; color: #073b3a; line-height: 1.05; }
 .kep-card .kep-total-label { display: block; color: #2f4f47; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
@@ -2318,6 +2322,16 @@ html:root[data-theme] .dash-page input, html:root[data-theme] .dash-page select,
 .kep-nums .kep-num-alert strong { color: #b3261e; }
 .kep-card .kep-open { display: inline-block; align-self: flex-start; margin-top: auto; padding: 5px 12px; border-radius: 999px; border: 1px solid #a5822f; background: #e6c87a; color: #073b3a; font-size: 12px; font-weight: 700; }
 .kep-card.kep-has-alert { border-color: rgba(230,200,122,.85); box-shadow: inset 0 0 0 1px rgba(230,200,122,.45); }
+/* Kartu kategori yang sedang aktif/dipilih (detailnya yang terakhir dibuka):
+   garis teal pekat + cincin champagne, latar lebih kuat, lencana "Aktif".
+   Berlaku sama untuk semua kategori, bukan hanya yang ber-tindak-lanjut. */
+.kep-card.kep-card-active { border-color: #073b3a; background: linear-gradient(140deg, rgba(168,208,193,.38), rgba(230,200,122,.22)); box-shadow: inset 0 0 0 2px #073b3a, 0 0 0 3px rgba(230,200,122,.75), 0 10px 26px rgba(7,59,58,.22); }
+.kep-card.kep-card-active:hover { border-color: #073b3a; box-shadow: inset 0 0 0 2px #073b3a, 0 0 0 3px rgba(230,200,122,.9), 0 14px 30px rgba(7,59,58,.26); }
+.kep-card.kep-card-active .kep-card-head { padding-right: 62px; }
+.kep-card .kep-active-badge { position: absolute; top: 12px; right: 12px; display: none; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: #073b3a; color: #f4f1d8; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.kep-card .kep-active-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #e6c87a; }
+.kep-card.kep-card-active .kep-active-badge { display: inline-flex; }
+@media (prefers-reduced-motion: reduce) { .kep-card, .kep-card .kep-open { transition: none; } .kep-card:hover, .kep-card:active { transform: none; } }
 .kep-state { padding: 28px 20px; text-align: center; border: 1px solid var(--stroke); border-radius: 16px; background: rgba(168,208,193,.08); }
 .kep-state p { margin: 0 0 14px; color: #2f4f47; }
 .kep-spinner { width: 34px; height: 34px; margin: 0 auto 14px; border-radius: 50%; border: 4px solid rgba(168,208,193,.45); border-top-color: #0f5257; animation: kep-spin .8s linear infinite; }
@@ -4231,7 +4245,10 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const cards = element('div', '', 'kep-cards');
     for (const cat of categories) {
       const n = kepCatNumbers(cat);
-      const card = element('button', '', 'kep-card' + (n.tindak > 0 ? ' kep-has-alert' : '')); card.type = 'button';
+      const isActiveCat = kepDetailCategory === cat.key;
+      const card = element('button', '', 'kep-card' + (n.tindak > 0 ? ' kep-has-alert' : '') + (isActiveCat ? ' kep-card-active' : '')); card.type = 'button';
+      card.setAttribute('aria-pressed', isActiveCat ? 'true' : 'false');
+      card.append(element('span', 'Aktif', 'kep-active-badge'));
       const catIcon = KEP_CATEGORY_ICONS[cat.key] || ['inbox', 'teal'];
       const cardHead = element('span', '', 'kep-card-head');
       cardHead.append(kepIcon(catIcon[0], catIcon[1]), element('h4', cat.label || cat.key || 'Kategori'));
@@ -4245,7 +4262,11 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       addNum('Selesai (SK Terbit)', n.selesai, 'selesai');
       addNum('Perlu tindak lanjut', n.tindak, n.tindak > 0 ? 'tindak' : 'antrean');
       card.append(nums, element('span', 'Lihat daftar lengkap', 'kep-open'));
-      card.addEventListener('click', () => void kepLoadDetail(cat.key));
+      card.addEventListener('click', () => {
+        cards.querySelectorAll('.kep-card').forEach((other) => { other.classList.remove('kep-card-active'); other.setAttribute('aria-pressed', 'false'); });
+        card.classList.add('kep-card-active'); card.setAttribute('aria-pressed', 'true');
+        void kepLoadDetail(cat.key);
+      });
       cards.append(card);
     }
     parts.push(cards);
