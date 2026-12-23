@@ -2568,10 +2568,16 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-gateway label { display: block; font-weight: 650; font-size: 13px; }
 .dk-gateway input, .dk-gateway select { display: block; width: 100%; margin-top: 5px; }
 .dk-gateway .dk-gw-status { margin: 10px 0 0; font-size: 13px; color: #2f4f47; }
+.dk-gateway .dk-token-state { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; vertical-align: 1px; background: rgba(230,200,122,.45); color: #5c4a12; }
+.dk-gateway .dk-token-state.is-set { background: #073B3A; color: #E6E2C2; }
 .dk-gateway [hidden] { display: none !important; }
 .dk-gateway .dk-gw-sub { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--stroke); }
 .dk-gateway .dk-gw-sub h6 { margin: 0 0 6px; font-size: 13px; }
 .dk-gateway .dk-gw-key { max-width: 420px; }
+.dk-gateway .dk-gw-template { margin-top: 14px; }
+.dk-gateway textarea { display: block; width: 100%; margin-top: 5px; min-height: 220px; resize: vertical; font: inherit; font-size: 13px; line-height: 1.55; padding: 10px 12px; border: 1px solid var(--stroke); border-radius: 10px; background: rgba(255,255,255,.72); color: inherit; box-sizing: border-box; }
+.dk-gateway .dk-gw-preview { margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--stroke); border-radius: 10px; background: rgba(230,226,194,.35); font: inherit; font-size: 13px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.dk-gateway .dk-gw-preview-title { margin: 14px 0 0; font-size: 13px; font-weight: 650; }
 @media (max-width: 640px) { .dk-gateway .dk-gw-grid { grid-template-columns: 1fr; } .dk-gateway .dk-gw-key { max-width: none; } }
 .dk-filters { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin: 0 0 10px; }
 .dk-filters-single { grid-template-columns: 1fr; }
@@ -7676,6 +7682,33 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       dkRenderAkun(Array.isArray(result.akun) ? result.akun : []);
     } catch (error) { dkHandleError(error, () => void dkLoadAkun()); }
   }
+  const DK_WA_DEFAULT_TEMPLATE = [
+    'Assalamu\u2019alaikum warahmatullahi wabarakatuh.',
+    '',
+    'Yth. Operator Kepegawaian {instansi},',
+    '',
+    'Berikut kami sampaikan pengingat kepegawaian per {tanggal}. Pegawai berikut sudah atau akan sampai masa berkala, kenaikan pangkat, atau pensiunnya:',
+    '',
+    '{daftar}',
+    '',
+    'Mohon segera ditindaklanjuti dan diajukan melalui TERAS DINKES (Dashboard Kepegawaian > Buat Pengajuan), atau lengkapi berkas pendukungnya. Untuk pensiun, mohon prosesnya disiapkan sejak dini.',
+    '',
+    'Terima kasih atas perhatian dan kerja samanya.',
+    '',
+    'Hormat kami,',
+    'Sub Bagian Umum dan Kepegawaian',
+    'Dinas Kesehatan Kabupaten Sumenep'
+  ].join('\n');
+  function dkWaRenderTemplate(template, unit, items) {
+    const daftar = items.map((it, i) => (i + 1) + '. ' + it.nama + ' \u2014 ' + it.label + ', jatuh tempo ' + it.jatuhTempo + (it.sisa ? ' (' + it.sisa + ')' : '')).join('\n');
+    const tanggal = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+    let text = String(template || DK_WA_DEFAULT_TEMPLATE)
+      .split('{instansi}').join(unit)
+      .split('{tanggal}').join(tanggal)
+      .split('{daftar}').join(daftar);
+    if (String(template || '').indexOf('{daftar}') < 0) text += '\n\n' + daftar;
+    return text;
+  }
   function dkGatewayBox() {
     const box = element('section', '', 'dk-gateway');
     box.append(element('h5', 'Gateway WhatsApp Otomatis'));
@@ -7689,9 +7722,10 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     provLabel.append(prov, wahaNote);
     const tokenLabel = element('label');
     const tokenLabelText = element('span', 'Token API');
+    const tokenState = element('span', 'Memuat status token…', 'dk-token-state');
     const token = element('input'); token.type = 'password'; token.autocomplete = 'new-password'; token.placeholder = 'Token API gateway';
-    const tokenHelp = element('small', 'Token tidak pernah ditampilkan kembali.', 'pg-help');
-    tokenLabel.append(tokenLabelText, token, tokenHelp);
+    const tokenHelp = element('small', 'Token yang sudah tersimpan tidak ditampilkan kembali demi keamanan — kolom kosong bukan berarti token hilang.', 'pg-help');
+    tokenLabel.append(tokenLabelText, tokenState, token, tokenHelp);
     const endpointLabel = element('label', 'Alamat Server WAHA');
     const endpoint = element('input'); endpoint.type = 'url'; endpoint.autocomplete = 'off'; endpoint.placeholder = 'Mis. https://waha.contoh.id';
     endpointLabel.append(endpoint, element('small', 'Alamat server WAHA tanpa garis miring di akhir.', 'pg-help'));
@@ -7705,9 +7739,10 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     deviceLabel.append(device, element('small', 'Hanya untuk Wablas; kosongkan bila tidak dipakai.', 'pg-help'));
     const testLabel = element('label', 'Nomor uji');
     const testNum = element('input'); testNum.type = 'tel'; testNum.autocomplete = 'off'; testNum.placeholder = 'Mis. 081234567890';
-    testNum.value = sessionStorage.getItem('teras-wa-test-num') || '';
-    testNum.addEventListener('input', () => sessionStorage.setItem('teras-wa-test-num', testNum.value));
-    testLabel.append(testNum, element('small', 'Urutan: isi Token API dan Nomor uji (08… atau 62…/+62…, spasi/strip boleh), lalu tekan Kirim Uji — token tersimpan otomatis sebelum pesan uji dikirim.', 'pg-help'));
+    testNum.value = localStorage.getItem('teras-wa-test-num') || sessionStorage.getItem('teras-wa-test-num') || '';
+    if (testNum.value) localStorage.setItem('teras-wa-test-num', testNum.value);
+    testNum.addEventListener('input', () => { localStorage.setItem('teras-wa-test-num', testNum.value); sessionStorage.setItem('teras-wa-test-num', testNum.value); });
+    testLabel.append(testNum, element('small', 'Nomor uji terakhir dipertahankan di peramban ini. Urutan: isi Token API dan Nomor uji (08… atau 62…/+62…, spasi/strip boleh), lalu tekan Kirim Uji — token tersimpan otomatis sebelum pesan uji dikirim.', 'pg-help'));
     grid.append(provLabel, tokenLabel, endpointLabel, sessionLabel, deviceLabel, testLabel);
     const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
     const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
@@ -7717,6 +7752,37 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const testBtn = kepButton('Kirim Uji', () => void test());
     const runBtn = kepButton('Jalankan Pengingat Sekarang', () => void runNow());
     actions.append(saveBtn, testBtn, runBtn);
+    const tplBox = element('div', '', 'dk-gw-sub dk-gw-template');
+    tplBox.append(element('h6', 'Template Pesan Pengingat'));
+    tplBox.append(element('p', 'Pesan ini dikirim bot Fonnte sebagai satu ringkasan per instansi untuk pegawai yang sudah atau akan sampai masa berkala, kenaikan pangkat, atau pensiunnya. Placeholder yang didukung: {instansi} nama instansi tujuan, {daftar} daftar pegawai beserta jenis pengingat dan jatuh temponya, {tanggal} tanggal pengiriman. Bila {daftar} dihapus, daftar pegawai ditambahkan di akhir pesan.', 'kep-detail-sub'));
+    const tplLabel = element('label', 'Isi template pesan');
+    const tpl = element('textarea');
+    tpl.value = DK_WA_DEFAULT_TEMPLATE;
+    tpl.setAttribute('aria-label', 'Template pesan pengingat WhatsApp');
+    tpl.spellcheck = false;
+    tplLabel.append(tpl);
+    const tplActions = element('div', '', 'dk-form-actions');
+    const tplResetBtn = kepButton('Kembalikan ke Bawaan', () => {
+      tpl.value = DK_WA_DEFAULT_TEMPLATE;
+      renderPreview();
+      error.textContent = '';
+      success.textContent = 'Template dikembalikan ke bawaan. Tekan "Simpan Gateway" untuk menyimpannya.';
+      tpl.focus();
+    });
+    tplActions.append(tplResetBtn);
+    const previewTitle = element('p', 'Pratinjau contoh pesan', 'dk-gw-preview-title');
+    const preview = element('pre', '', 'dk-gw-preview');
+    preview.setAttribute('aria-label', 'Pratinjau contoh pesan pengingat');
+    function renderPreview() {
+      preview.textContent = dkWaRenderTemplate(tpl.value, 'Puskesmas Contoh', [
+        { nama: 'Nama Pegawai 1', label: 'Kenaikan Gaji Berkala', jatuhTempo: '1 Januari 2027', sisa: '7 hari lagi' },
+        { nama: 'Nama Pegawai 2', label: 'Kenaikan Pangkat', jatuhTempo: '1 Februari 2027', sisa: '1 bulan (31 hari) lagi' },
+        { nama: 'Nama Pegawai 3', label: 'Pensiun', jatuhTempo: '1 Maret 2027', sisa: '2 bulan (59 hari) lagi' }
+      ]);
+    }
+    tpl.addEventListener('input', renderPreview);
+    renderPreview();
+    tplBox.append(tplLabel, tplActions, previewTitle, preview);
     const autoBox = element('div', '', 'dk-gw-sub');
     autoBox.append(element('h6', 'Otomasi n8n (opsional)'));
     autoBox.append(element('p', 'Kunci ini dipakai n8n untuk mengambil daftar pengingat (action automationReminders) tanpa login. Simpan kunci yang sama di workflow n8n.', 'kep-detail-sub'));
@@ -7729,7 +7795,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const copyKeyBtn = kepButton('Salin Kunci', () => void copyKey());
     keyActions.append(saveKeyBtn, genKeyBtn, copyKeyBtn);
     autoBox.append(keyLabel, keyActions);
-    box.append(grid, actions, error, success, status, autoBox);
+    box.append(grid, tplBox, actions, error, success, status, autoBox);
     function showStatus(cfg) {
       status.replaceChildren(
         element('span', 'Terakhir berjalan: ' + (cfg && cfg.lastRun ? dkFormatDateTime(cfg.lastRun) : 'belum pernah') + ' · '),
@@ -7743,8 +7809,13 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       sessionLabel.hidden = !waha;
       deviceLabel.hidden = waha;
       tokenLabelText.textContent = waha ? 'API Key WAHA' : 'Token API';
-      token.placeholder = token.dataset.set === '1' ? 'Token tersimpan — kosongkan bila tidak diubah' : (waha ? 'API key WAHA (kosongkan bila tanpa API key)' : 'Token API gateway');
-      tokenHelp.textContent = waha ? 'API key tidak pernah ditampilkan kembali.' : 'Token tidak pernah ditampilkan kembali.';
+      const tokenSet = token.dataset.set === '1';
+      tokenState.textContent = tokenSet ? 'Token tersimpan' : 'Token belum tersimpan';
+      tokenState.classList.toggle('is-set', tokenSet);
+      token.placeholder = tokenSet ? 'Token sudah tersimpan — isi hanya bila ingin mengganti' : (waha ? 'API key WAHA (kosongkan bila tanpa API key)' : 'Token API gateway');
+      tokenHelp.textContent = tokenSet
+        ? 'Token sudah tersimpan di backend dan tidak ditampilkan kembali demi keamanan. Kolom kosong bukan berarti token hilang; isi hanya bila ingin mengganti token.'
+        : 'Token belum tersimpan. Isi token lalu tekan Simpan Gateway atau Kirim Uji; sesudah tersimpan kolom ini dikosongkan demi keamanan.';
     }
     prov.addEventListener('change', syncProvider);
     function applyCfg(cfg) {
@@ -7755,10 +7826,11 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       session.value = cfg.session || 'default';
       token.value = '';
       token.dataset.set = cfg.tokenSet ? '1' : '';
+      if (typeof cfg.template === 'string' && cfg.template.trim()) { tpl.value = cfg.template; renderPreview(); }
       syncProvider();
       showStatus(cfg);
     }
-    function busy(on) { saveBtn.disabled = on; testBtn.disabled = on; runBtn.disabled = on; saveKeyBtn.disabled = on; genKeyBtn.disabled = on; copyKeyBtn.disabled = on; }
+    function busy(on) { saveBtn.disabled = on; testBtn.disabled = on; runBtn.disabled = on; saveKeyBtn.disabled = on; genKeyBtn.disabled = on; copyKeyBtn.disabled = on; tplResetBtn.disabled = on; }
     function genKey() {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
       const limit = Math.floor(256 / chars.length) * chars.length;
@@ -7804,16 +7876,16 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     }
     async function load() {
       try { applyCfg(await dkRequest({ action: 'waConfigGet', token: dkToken })); }
-      catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = 'Gateway belum dapat dimuat: ' + err.message; }
+      catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } tokenState.textContent = 'Status token belum termuat'; error.textContent = 'Gateway belum dapat dimuat: ' + err.message; }
     }
     async function save() {
       error.textContent = ''; success.textContent = '';
       if (prov.value === 'waha' && !endpoint.value.trim()) { error.textContent = 'Alamat Server WAHA wajib diisi, mis. https://waha.contoh.id.'; endpoint.focus(); return; }
       busy(true);
       try {
-        const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, waToken: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
+        const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, waToken: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default', template: tpl.value });
         applyCfg(cfg);
-        success.textContent = 'Pengaturan gateway tersimpan. Sekarang isi Nomor uji lalu tekan Kirim Uji.';
+        success.textContent = 'Pengaturan gateway tersimpan' + (cfg && cfg.tokenSet ? ' — token tersimpan (kolom token dikosongkan demi keamanan)' : '') + (testNum.value.trim() ? '. Nomor uji tetap terisi, tekan Kirim Uji untuk menguji.' : '. Sekarang isi Nomor uji lalu tekan Kirim Uji.');
       } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
       busy(false);
     }
@@ -7823,7 +7895,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       busy(true); error.textContent = ''; success.textContent = '';
       try {
         if (token.value.trim()) {
-          const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, waToken: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
+          const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, waToken: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default', template: tpl.value });
           applyCfg(cfg);
         }
         const res = await dkRequest({ action: 'waTestSend', token: dkToken, noWa: rmNormalizeWa(raw) });
