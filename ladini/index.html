@@ -7624,7 +7624,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       if (prov.value === 'waha' && !endpoint.value.trim()) { error.textContent = 'Alamat Server WAHA wajib diisi, mis. https://waha.contoh.id.'; endpoint.focus(); return; }
       busy(true);
       try {
-        const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, token: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
+        const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, waToken: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
         applyCfg(cfg);
         success.textContent = 'Pengaturan gateway tersimpan. Sekarang isi Nomor uji lalu tekan Kirim Uji.';
       } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
@@ -7636,7 +7636,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       busy(true); error.textContent = ''; success.textContent = '';
       try {
         if (token.value.trim()) {
-          const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, token: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
+          const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, waToken: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
           applyCfg(cfg);
         }
         const res = await dkRequest({ action: 'waTestSend', token: dkToken, noWa: rmNormalizeWa(raw) });
