@@ -4797,7 +4797,8 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
   }
   function rmNormalizeWa(value) {
     let digits = String(value || '').replace(/[^0-9]/g, '');
-    if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+    if (digits.startsWith('620')) digits = '62' + digits.slice(3);
+    else if (digits.startsWith('0')) digits = '62' + digits.slice(1);
     else if (digits.startsWith('8')) digits = '62' + digits;
     return digits;
   }
@@ -7508,7 +7509,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     deviceLabel.append(device, element('small', 'Hanya untuk Wablas; kosongkan bila tidak dipakai.', 'pg-help'));
     const testLabel = element('label', 'Nomor uji');
     const testNum = element('input'); testNum.type = 'tel'; testNum.autocomplete = 'off'; testNum.placeholder = 'Mis. 081234567890';
-    testLabel.append(testNum);
+    testLabel.append(testNum, element('small', 'Nomor Indonesia diawali 08 atau 62; spasi/strip boleh. Token yang baru dimasukkan disimpan dulu saat Kirim Uji.', 'pg-help'));
     grid.append(provLabel, tokenLabel, endpointLabel, sessionLabel, deviceLabel, testLabel);
     const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
     const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
@@ -7620,9 +7621,13 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     }
     async function test() {
       const raw = testNum.value.trim();
-      if (!raw || !rmValidWa(raw)) { error.textContent = 'Nomor uji tidak valid. Gunakan nomor Indonesia diawali 08 atau 62.'; return; }
+      if (!raw || !rmValidWa(raw)) { error.textContent = 'Nomor uji tidak valid. Gunakan nomor Indonesia diawali 08 atau 62, mis. 081234567890.'; testNum.focus(); return; }
       busy(true); error.textContent = ''; success.textContent = '';
       try {
+        if (token.value.trim()) {
+          const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, token: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
+          applyCfg(cfg);
+        }
         const res = await dkRequest({ action: 'waTestSend', token: dkToken, noWa: rmNormalizeWa(raw) });
         success.textContent = 'Pesan uji terkirim ke ' + rmFormatWa(rmNormalizeWa(raw)) + (res && res.gateway ? ' (' + res.gateway + ')' : '') + '.';
       } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
