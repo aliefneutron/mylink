@@ -5233,7 +5233,167 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       ],
       files: [ { key: 'berkas', label: 'Surat lamaran dan CV dijadikan 1 file PDF', maxMb: 5, required: true } ]
     }
-
+,
+    kpajj: {
+      label: 'KP dan AJJ', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'jenisUsulan', label: 'Jenis Usulan', type: 'select', required: true, options: ['Kenaikan Pangkat','Alih Jabatan Fungsional (AJJ)'] },
+        { key: 'periode', label: 'Periode Pengajuan' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    pensiun: {
+      label: 'Permohonan Pensiun', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'jenisPensiun', label: 'Jenis Pensiun', type: 'select', required: true, options: ['Pensiun BUP','Pensiun Atas Permintaan Sendiri','Pensiun Janda/Duda','Pensiun Karena Sakit'] },
+        { key: 'tmtPensiun', label: 'TMT Pensiun', type: 'date' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    revisiSk: {
+      label: 'Revisi SK ASN', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'nomorSk', label: 'Nomor SK yang Direvisi', required: true },
+        { key: 'alasan', label: 'Alasan / Isi Revisi', type: 'textarea', required: true, wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    jabfungAngkat: {
+      label: 'Pengangkatan Jabatan Fungsional', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'jabatanFungsional', label: 'Jabatan Fungsional yang Dituju', required: true },
+        { key: 'jenjang', label: 'Jenjang' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    jabfungBerhenti: {
+      label: 'Pemberhentian Jabatan Fungsional', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'jabatanFungsional', label: 'Jabatan Fungsional Saat Ini', required: true },
+        { key: 'alasan', label: 'Alasan Pemberhentian', type: 'textarea', required: true, wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    anjab: {
+      label: 'ANJAB ABK', group: 'spreadsheet',
+      note: 'Penyampaian data Analisis Jabatan dan Analisis Beban Kerja instansi.',
+      fields: [
+        { key: 'nama', label: 'Nama Pengirim', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'periode', label: 'Periode / Tahun' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Dokumen ANJAB ABK dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    renbut: {
+      label: 'Perencanaan Kebutuhan Pegawai', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pengirim', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'tahun', label: 'Tahun Perencanaan' },
+        { key: 'kebutuhan', label: 'Kebutuhan Pegawai (jabatan dan jumlah)', type: 'textarea', required: true, wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    kontrak: {
+      label: 'Tenaga Kontrak', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'jenisUsulan', label: 'Jenis Usulan', type: 'select', required: true, options: ['Pengusulan Baru','Perpanjangan','Pemberhentian'] },
+        { key: 'posisi', label: 'Posisi / Tugas' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    tandaTerima: {
+      label: 'Bukti Tanda Terima Dokumen', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Penyerah / Penerima', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'dokumen', label: 'Dokumen yang Diserahkan/Diterima', required: true, wide: true },
+        { key: 'tanggal', label: 'Tanggal Serah Terima', type: 'date' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    disiplin: {
+      label: 'Mekanisme Disiplin dan Izin Perceraian', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pegawai', required: true },
+        { key: 'nip', label: 'NIP', required: true },
+        { key: 'jabatan', label: 'Jabatan' },
+        { key: 'jenisUsulan', label: 'Jenis Usulan', type: 'select', required: true, options: ['Disiplin Pegawai','Izin Perceraian'] },
+        { key: 'uraian', label: 'Uraian Permasalahan / Permohonan', type: 'textarea', required: true, wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    realisasiHukum: {
+      label: 'Realisasi Hukum', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pengirim', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'periode', label: 'Periode Laporan' },
+        { key: 'realisasi', label: 'Realisasi / Kegiatan Hukum', type: 'textarea', required: true, wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    rekapLapor: {
+      label: 'Rekap Lapor', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pengirim', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'periode', label: 'Periode Laporan' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas laporan dijadikan 1 file PDF', maxMb: 5 } ]
+    },
+    koranMedia: {
+      label: 'Koran Media', group: 'spreadsheet',
+      fields: [
+        { key: 'nama', label: 'Nama Pengirim', required: true },
+        { key: 'nip', label: 'NIP' },
+        { key: 'judul', label: 'Judul Berita / Media', required: true, wide: true },
+        { key: 'tanggal', label: 'Tanggal Terbit', type: 'date' },
+        { key: 'tautan', label: 'Tautan Berita' },
+        { key: 'keterangan', label: 'Keterangan', type: 'textarea', wide: true },
+        { key: 'noHP', label: 'No. HP / WA Aktif', required: true }
+      ],
+      files: [ { key: 'berkas', label: 'Berkas pendukung dijadikan 1 file PDF', maxMb: 5 } ]
+    }
   };
   let pgCategory = 'berkala';
   let pgPrefill = null;
@@ -5505,7 +5665,12 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     ['PENELITIAN', 'penelitian'], ['PRAKTIK KERJA', 'praktik'],
     ['MEKANISME PENYUSUNAN SURAT KEPUTUSAN', 'mekanismeSk'],
     ['REKAP ABSEN', 'rekapAbsen'], ['INVERTARISIR', 'inventarisir'], ['INVENTARISIR', 'inventarisir'],
-    ['USULAN MUTASI', 'mutasi'], ['REKAP SURAT TUGAS', 'suratTugas'], ['LAMARAN KERJA', 'lamaran']
+    ['USULAN MUTASI', 'mutasi'], ['REKAP SURAT TUGAS', 'suratTugas'], ['LAMARAN KERJA', 'lamaran'],
+    ['KP DAN AJJ', 'kpajj'], ['PERMOHONAN PENSIUN', 'pensiun'], ['REVISI SK', 'revisiSk'],
+    ['JABATAN FUNGSIONAL', 'jabfungAngkat'],
+    ['ANJAB ABK', 'anjab'], ['PERENCANAAN KEBUTUHAN', 'renbut'], ['TENAGA KONTRAK', 'kontrak'],
+    ['BUKTI TANDA TERIMA', 'tandaTerima'], ['DISIPLIN DAN IZIN PERCERAIAN', 'disiplin'],
+    ['REALISASI HUKUM', 'realisasiHukum'], ['REKAP LAPOR', 'rekapLapor'], ['KORAN MEDIA', 'koranMedia']
   ];
   function pgOpenCategory(key) {
     if (!PG_CATEGORIES[key]) return;
@@ -5521,6 +5686,28 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       const title = (card.querySelector('summary strong')?.textContent || '').trim().toUpperCase();
       const hit = PG_CARD_FORMS.find(([kw]) => title.includes(kw));
       if (!hit) return;
+      const content = card.querySelector('.source-panel-content');
+      if (content && !content.querySelector('a[data-pg-category]')) {
+        const btn = document.createElement('a');
+        btn.className = 'source-action';
+        btn.href = '#dashboard-kepegawaian';
+        btn.dataset.pgCategory = hit[1];
+        const label = document.createElement('span');
+        label.textContent = 'Isi formulir di aplikasi';
+        btn.append(label);
+        content.prepend(btn);
+        if (title === 'JABATAN FUNGSIONAL') {
+          const btn2 = document.createElement('a');
+          btn2.className = 'source-action';
+          btn2.href = '#dashboard-kepegawaian';
+          btn2.dataset.pgCategory = 'jabfungBerhenti';
+          const label2 = document.createElement('span');
+          label2.textContent = 'Isi formulir Pemberhentian Jabfung di aplikasi';
+          btn2.append(label2);
+          btn.after(btn2);
+          label.textContent = 'Isi formulir Pengangkatan Jabfung di aplikasi';
+        }
+      }
       card.querySelectorAll('a[href]').forEach((a) => {
         if (/forms\.gle|docs\.google\.com\/forms|bit\.ly/.test(a.href)) {
           a.href = '#dashboard-kepegawaian';
