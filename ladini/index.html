@@ -2595,15 +2595,15 @@ body.dash-login-mode #admin-kepegawaian, body.dash-login-mode #dash-login { disp
 .dk-form-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .dk-form-tabs button { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--stroke); background: rgba(168,208,193,.1); color: var(--ink); font: inherit; font-weight: 650; cursor: pointer; }
 .dk-form-tabs button[aria-pressed="true"] { background: #a8d0c1; color: #073b3a; box-shadow: inset 0 -2px 0 #e6c87a; }
-.dk-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 0 0 16px; }
-.dk-field-grid label { display: block; font-weight: 650; font-size: 13px; }
-.dk-field-grid input, .dk-field-grid select, .dk-field-grid textarea { display: block; width: 100%; margin-top: 5px; font-weight: 400; }
+.dk-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 16px; margin: 0 0 16px; align-items: start; }
+.dk-field-grid > label { display: block; min-width: 0; font-weight: 650; font-size: 13px; }
+.dk-field-grid input, .dk-field-grid select, .dk-field-grid textarea { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; margin-top: 5px; font-weight: 400; }
 .dk-field-grid input.dk-locked-unit { background: rgba(168,208,193,.28); color: #073b3a; font-weight: 700; cursor: default; }
 .dk-field-grid select.pg-category-select { min-height: 44px; padding: 9px 12px; border: 1px solid rgba(7,59,58,.38); border-radius: 10px; background: #f7f6e9; color: #073b3a; font: inherit; font-weight: 650; cursor: pointer; }
 .pg-wide { grid-column: 1 / -1; }
 .pg-help { display: block; margin-top: 4px; color: #2f4f47; font-weight: 400; }
 .pg-error { color: #b3261e; font-weight: 650; }
-.pg-name-wrap { position: relative; display: block; }
+.pg-name-wrap { position: relative; display: block; width: 100%; min-width: 0; }
 .pg-suggest { position: absolute; z-index: 80; left: 0; right: 0; top: calc(100% + 4px); max-height: 288px; overflow-y: auto; padding: 4px; background: #f7f6e9; border: 1px solid rgba(7,59,58,.38); border-radius: 12px; box-shadow: 0 16px 40px rgba(7,59,58,.25); }
 .pg-suggest[hidden] { display: none; }
 .pg-suggest-item { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 9px 10px; font: inherit; color: #073b3a; cursor: pointer; }
