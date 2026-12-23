@@ -4806,6 +4806,15 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     const digits = rmNormalizeWa(value);
     return /^628\d{7,12}$/.test(digits);
   }
+  function rmWaError(value) {
+    const raw = String(value || '').trim();
+    if (!raw) return 'Nomor uji masih kosong. Isi nomor WhatsApp diawali 08 atau 62, mis. 081234567890.';
+    const digits = rmNormalizeWa(raw);
+    if (!digits.startsWith('628')) return 'Nomor uji harus nomor seluler Indonesia diawali 08 atau 628, mis. 081234567890.';
+    if (digits.length < 10) return 'Nomor uji terlalu pendek (' + digits.length + ' digit). Periksa lagi nomornya, mis. 081234567890.';
+    if (digits.length > 15) return 'Nomor uji terlalu panjang (' + digits.length + ' digit). Cukup tulis 08… atau 62… tanpa mengulang kode negara, mis. 081234567890.';
+    return 'Nomor uji tidak valid. Gunakan nomor Indonesia diawali 08 atau 62, mis. 081234567890.';
+  }
   function rmFormatWa(value) {
     const digits = rmNormalizeWa(value);
     if (!digits) return 'Belum diisi';
@@ -7509,7 +7518,9 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
     deviceLabel.append(device, element('small', 'Hanya untuk Wablas; kosongkan bila tidak dipakai.', 'pg-help'));
     const testLabel = element('label', 'Nomor uji');
     const testNum = element('input'); testNum.type = 'tel'; testNum.autocomplete = 'off'; testNum.placeholder = 'Mis. 081234567890';
-    testLabel.append(testNum, element('small', 'Nomor Indonesia diawali 08 atau 62; spasi/strip boleh. Token yang baru dimasukkan disimpan dulu saat Kirim Uji.', 'pg-help'));
+    testNum.value = sessionStorage.getItem('teras-wa-test-num') || '';
+    testNum.addEventListener('input', () => sessionStorage.setItem('teras-wa-test-num', testNum.value));
+    testLabel.append(testNum, element('small', 'Urutan: isi Token API dan Nomor uji (08… atau 62…/+62…, spasi/strip boleh), lalu tekan Kirim Uji — token tersimpan otomatis sebelum pesan uji dikirim.', 'pg-help'));
     grid.append(provLabel, tokenLabel, endpointLabel, sessionLabel, deviceLabel, testLabel);
     const error = element('p', '', 'kep-error'); error.setAttribute('aria-live', 'polite');
     const success = element('p', '', 'dk-success'); success.setAttribute('aria-live', 'polite');
@@ -7615,13 +7626,13 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
       try {
         const cfg = await dkRequest({ action: 'waConfigSave', token: dkToken, provider: prov.value, token: token.value.trim(), device: device.value.trim(), endpoint: endpoint.value.trim().replace(/\/+$/, ''), session: session.value.trim() || 'default' });
         applyCfg(cfg);
-        success.textContent = 'Pengaturan gateway tersimpan.';
+        success.textContent = 'Pengaturan gateway tersimpan. Sekarang isi Nomor uji lalu tekan Kirim Uji.';
       } catch (err) { if (err.dkCode === 'session') { dkHandleError(err); return; } error.textContent = err.message; }
       busy(false);
     }
     async function test() {
       const raw = testNum.value.trim();
-      if (!raw || !rmValidWa(raw)) { error.textContent = 'Nomor uji tidak valid. Gunakan nomor Indonesia diawali 08 atau 62, mis. 081234567890.'; testNum.focus(); return; }
+      if (!raw || !rmValidWa(raw)) { error.textContent = rmWaError(raw); testNum.focus(); testNum.select(); return; }
       busy(true); error.textContent = ''; success.textContent = '';
       try {
         if (token.value.trim()) {
@@ -7752,7 +7763,7 @@ html:root[data-theme] .thumb img { aspect-ratio: 16 / 9; }
         event.preventDefault();
         const raw = wa.value.trim();
         const digits = raw ? rmNormalizeWa(raw) : '';
-        if (raw && !rmValidWa(raw)) { error.textContent = 'Nomor WhatsApp tidak valid. Gunakan nomor Indonesia diawali 08 atau 62.'; return; }
+        if (raw && !rmValidWa(raw)) { error.textContent = rmWaError(raw).replace('Nomor uji', 'Nomor WhatsApp'); wa.focus(); wa.select(); return; }
         save.disabled = true; error.textContent = '';
         try {
           await dkRequest({ action: 'setWa', token: dkToken, unit, noWa: digits });
